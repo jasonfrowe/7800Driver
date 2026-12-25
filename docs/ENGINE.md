@@ -7,7 +7,7 @@
 | Bank | |
 |---|---|
 | 0 | the road's pictures; mapped at `$8000` whenever a picture is showing |
-| 1-5 | a stage each: scenery, cars, mountains, palettes, the road. Copied to RAM on a black screen |
+| 1-5 | a stage each: scenery, cars, mountains, palettes, the road. Copied to RAM on a black screen when a game starts, then while we drive |
 | 6 | the font, the clock's big numbers and the title's letters |
 | 7 | fixed at `$C000`: all the code, the music, the tables |
 
@@ -41,6 +41,22 @@ tarmac is the background colour.
 
 Pictures are stored from the bottom row up, with a row's upper line a page above its lower one, as MARIA wants them.
 
+## Through a gate
+
+The next stage comes in while this one is on the screen (`load_step`, `src/track.asm`). MARIA reads the road's bank for the 64 rows only, so from
+the bottom of a picture until 28 lines before the rows of the next, another bank can be there: enough for 3 x 64 bytes a picture. The parts that differ have
+pages of their own, in the same place in every stage (`tools/gfx.py`), and each is copied when it's out of sight:
+
+| Segments to the gate | |
+|---|---|
+| 52 | the next road's list; this one's last stretch has been begun |
+| 27 | tall scenery. A stage's last 28 segments have none, and while it's copied its pictures have no rows |
+| 15 | the mountains sink, a row a picture, and are copied |
+| 0 | the gate: palettes, sky, time, music. It waits for the mountains, if it must |
+| after it | the mountains rise, and then low scenery is copied. A stage's first stretch has none |
+
+Segments go on counting, but from the page the last gate was in (`gate_was`, `gate_at`), so they never run out.
+
 ## Time
 
 The game takes a step for every two frames gone by, however long a picture takes, so it's as fast when a picture is late. A picture is
@@ -53,7 +69,7 @@ lines look whether it has got there: on odd rows in one buffer and even ones in 
 every other line.
 
 `steer = (centre - lines) x 3`, 64 at most, so 21 lines either way (`LOCK`) is full lock. On a real paddle clockwise has less resistance, and charges
-sooner. The centre is wherever the wheel is when the button starts the game, within reason (78 to 122 lines).
+sooner. The centre is wherever the wheel is when the button starts the game, within reason (49 to 136 lines).
 
 Both paddles of the pair are timed, and the last one to move by `TURNED` steers; either button is the gas. So it doesn't matter which
 paddle is picked up, or how an adapter orders them. If neither has moved when a game starts, it's the one whose button was pressed.

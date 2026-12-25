@@ -17,6 +17,16 @@ local r = function(n, o) return mem:read_u8(A[n] + (o or 0)) end
 local s8 = function(v) return v > 127 and v - 256 or v end
 local s16 = function(lo, hi) local v = lo + 256 * hi; return v > 32767 and v - 65536 or v end
 local lanes, to = 0, {}
+-- after a gate, once the next stage is all there: is the cartridge's RAM what's in that stage's file? (BOT_GEN: where they are)
+local function whole(stage)
+  local h = io.open(string.format("%s/stage%d.bin", os.getenv("BOT_GEN"), stage + 1), "rb")
+  local b, bad = h:read("*a"), 0
+  h:close()
+  local function same(at, from, n) for i = 0, n - 1 do if mem:read_u8(at + i) ~= b:byte(from + i + 1) then bad = bad + 1 end end end
+  same(0x5E00, 0, 0x2200) same(A.lut_lo, 0x2200, 320) same(A.info, 0x2340, 64) same(A.sections, 0x2380, 128)
+  return bad
+end
+local phase, wrong = 0, 0
 local pv, seen, hand, off = 0, {}, 0, 0
 local f, was, wstage, crashes, bumps, dma, over = 0, -1, -1, 0, 0, 0, 0
 emu.register_frame_done(function()
@@ -25,14 +35,16 @@ emu.register_frame_done(function()
   dma = math.max(dma, o:get_value("maria_peak")); over = over + o:get_value("maria_over")
   if snaps[f] then manager:machine().screens[":screen"]:snapshot() end
   local st, stage = r("state"), r("stage")
+  if phase ~= 0 and r("ph") == 0 and st == 2 then wrong = wrong + whole(stage) end
+  phase = r("ph")
   if f == start - 1 and first > 0 then mem:write_u8(A.first, first) end
-  if st ~= was or stage ~= wstage then
-    out:write(string.format("%d state %d stage %d timer %d score %d0 late %d crashes %d bumps %d off %d lanes %d pics %d dma %d over %d speed %d seg %d pval %d haspad %d\n", f, st, stage, r("timer"), r("score") + 256 * r("score", 1),
-      r("late") + 256 * r("late", 1), crashes, bumps, off, lanes, r("pics") + 256 * r("pics", 1), dma, over, r("speed", 1), r("pos", 2) + 256 * r("pos", 3), r("pval"), r("haspad")))
+  if st ~= was or stage ~= wstage or f == last then
+    out:write(string.format("%d state %d stage %d timer %d score %d0 late %d crashes %d bumps %d off %d lanes %d pics %d dma %d over %d speed %d seg %d bonus %d pval %d haspad %d wrong %d\n", f, st, stage, r("timer"), r("score") + 256 * r("score", 1),
+      r("late") + 256 * r("late", 1), crashes, bumps, off, lanes, r("pics") + 256 * r("pics", 1), dma, over, r("speed", 1), r("pos", 2) + 256 * r("pos", 3) - r("gate_was"), r("bonus"), r("pval"), r("haspad"), wrong))
     out:flush()
     was, wstage, dma, over = st, stage, 0, 0
   end
-  if st == 0 or st == 5 then
+  if st == 0 or st == 4 then
     gas:set_value((f >= start and f % 40 < 6) and 1 or 0)
   elseif st == 2 then
     local px = s16(r("px", 1), r("px", 2))

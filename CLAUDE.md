@@ -14,6 +14,7 @@ tools/play.sh                                   play it; the mouse is the wheel 
 python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all five stages at once, headless (30 s)
 python3 tests/drive.py --hands human            the same with a person's slow eyes and hands. Judge the steering by this one
 python3 tests/drive.py --how off --frames 4700  off the road: it must crash.  --how ram: into the cars, it must bump
+python3 tests/drive.py --tour 6 --hands human   non-stop through six gates, for the clock (2 minutes: run it in the background)
 python3 tests/drive.py --how flat --hands human  never off the gas: it must go off the road
 python3 tests/balance.py OUT                    left and right are worth the same, wherever the paddle starts (10 s)
 python3 tests/paddles.py OUT                    either wheel with either button (5 s)
@@ -32,7 +33,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 | `src/main.asm` | start, main loop, NMI (palettes, the paddle), display lists of lists |
 | `src/road.asm` | the road and the mountains |
 | `src/sprite.asm` | scenery, cars, our car |
-| `src/track.asm` | loading a stage, making its segments |
+| `src/track.asm` | loading a stage, on a black screen or on the move; the gates; making its segments |
 | `src/game.asm` | the states, the controls, driving, traffic, scoring |
 | `src/hud.asm` | text and the HUD |
 | `src/save.asm` | what's kept on a SaveKey |
@@ -45,7 +46,8 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 
 - **The NMI must never touch the math unit.** The main program would find its answers changed.
 - **Never INC, DEC or shift a math unit register**: what's read at `M_A` and `M_B` is the product, not what was written.
-- **Switch banks only on a black screen** (`black`, then `light`): MARIA reads the road from `$8000`.
+- **Switch banks only on a black screen** (`black`, then `light`), or as `load_step` does, with `sky_i` below `TOP`, and back to 0 at once: MARIA reads the road from `$8000`.
+- A stage's last 28 segments have no tall scenery and its first stretch no low: the pictures are replaced then (docs/ENGINE.md, "Through a gate").
 - A picture and a game step together must fit in two frames: about 44,000 cycles after DMA. `drive.py` counts the late ones; profile with
   `A7800_PROFILE` and `tools/pcprof.py`.
 - A step of the game is two frames. Counts of time go down by twos: never test one for an odd number.

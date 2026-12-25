@@ -14,18 +14,23 @@ playing it:
    Then: "game play is getting better".
 5. High score names couldn't be dialled in: the wheel's place was the letter, 3 lines each, and Jason's pot doesn't turn far enough one way for A to E. Now a lean steps through
    the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). **Not tried by Jason yet.**
+6. Non-stop racing: a gate adds time and changes the scenery, without a pause. `load_step` in `src/track.asm`; `docs/ENGINE.md`, "Through a gate". The clock is `time` (a game's
+   start) and `extra` (at each gate) in `tools/stages.py`, less 3 seconds a round. The stage clear screen has gone. **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 
 - `tests/drive.py`: the bot gets home on every stage, and with `--hands human` (sees 9 frames late, turns 2 lines a frame, half expects the
   bends) with 7 to 16 seconds left and never off the road. About 20 to 60 cars change lanes in a stage.
+- `--tour 6 --hands human`: from the start through seven gates without a stop, with 18, 14, 14, 14, 13, 11 and 9 seconds left at them.
+- Each stage's drive goes on through the gate, and then all of the cartridge's RAM that's the stage's is compared with its file: no byte is wrong.
+  Every frame around the five gates was looked at by a script for flashes: none.
 - `--how flat`: never lifting off the gas goes off the road on every stage, with crashes on Red Mesa, Pine Pass and Neon City. It's slower than lifting on every stage.
 - `tests/balance.py`: the wheel is worth the same both ways, to a pixel, at five speeds, from four places the paddle might be when a game starts.
 - The title's sky, over 80 frames in a row: no line of it changes.
 - Late pictures (more than two frames): Palm Coast 10%, Red Mesa 5 to 8%, Pine Pass 15 to 17%, Night Drive 5 to 7%, Neon City 11 to 16%. The game keeps its speed when one is late.
 - `--how off`: driving off the road crashes. `--how ram`: running into cars costs speed.
 - `tests/flow.py`: title, a race, game over, a name, the score still there after a restart, with a paddle and with a joystick; SELECT; all
-  five stages and on into the sixth, where they start again.
+  five gates and on into the second round.
 - `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
 - The paddle, turned slowly by the emulator from end to end: the count follows it evenly, and full lock is within reach both ways.
 
@@ -43,4 +48,4 @@ playing it:
 
 - Neon City's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- About 535 bytes are left in the fixed bank.
+- About 85 bytes are left in the fixed bank.

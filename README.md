@@ -24,14 +24,15 @@ on. The wheel you turn is the one that steers.
 | Turn the wheel's direction round | SELECT | |
 | Back to the title | RESET | RESET |
 
-- **Reach the end of the stage** before the clock runs out. After the fifth they come round again, with less time.
+- **Reach the next gate** before the clock runs out. It adds time, and the scenery changes as you drive through: there's no stopping. After the fifth
+  stage they come round again, with less time at each gate.
 - **Passing** a car is worth 100 points, the next one 200, and so on up to 800, as long as you keep passing: a bump, a crash or a
   couple of seconds without one starts it again. A **close** pass is worth double.
 - **Bends** push you outwards, and the faster you go the harder they push. Smoke and a squeal mean the tyres are letting go: lift off, or you'll slide
   off the road. The tight ones, with signs, want about 180 km/h.
 - **Cars change lanes**, more of them on each stage, and from the middle lane they like to move into yours.
 - **Off the road** is slow. What stands beside it will stop you dead, or if it's small, halve your speed.
-- Each second left at the end is worth 200 points.
+- Each second left at a gate is worth 100 points, and stays on the clock.
 
 The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
 the console is switched off.

@@ -6,9 +6,8 @@
 ST_TITLE = 0
 ST_COUNT = 1
 ST_RACE  = 2
-ST_CLEAR = 3
-ST_OVER  = 4
-ST_ENTRY = 5
+ST_OVER  = 3
+ST_ENTRY = 4
 GRIP     = 256              ; the most the tyres hold in a bend, 1/256 pixel a step
 VMAX     = 48               ; the top speed, 1/256 segment a step
 KERB     = 96
@@ -33,8 +32,8 @@ game_step
     lda st_lo,x
     pha
     rts
-st_lo .byte <[s_title-1],<[s_count-1],<[s_race-1],<[s_clear-1],<[s_over-1],<[s_entry-1]
-st_hi .byte >[s_title-1],>[s_count-1],>[s_race-1],>[s_clear-1],>[s_over-1],>[s_entry-1]
+st_lo .byte <[s_title-1],<[s_count-1],<[s_race-1],<[s_over-1],<[s_entry-1]
+st_hi .byte >[s_title-1],>[s_count-1],>[s_race-1],>[s_over-1],>[s_entry-1]
 
 set_state                   ; A
     sta state
@@ -677,6 +676,10 @@ add
     sta score
     bcc .r
     inc score+1
+    bne .r
+    lda #$FF                ; that's all there's room for: 655350
+    sta score
+    sta score+1
 .r
     rts
 
@@ -1145,12 +1148,7 @@ s_race
     lda #SFX_BEEP
     jsr sfx
 .t
-    lda pos+2               ; the gate
-    cmp i_len
-    lda pos+3
-    sbc i_len+1
-    bcs .home
-    rts
+    rts                     ; (the gate's in load_step)
 .over
     lda #ROW_OVER
     jsr say
@@ -1158,55 +1156,6 @@ s_race
     jsr mus_play
     lda #ST_OVER
     jmp set_state
-.home
-    lda #ROW_CLEAR
-    jsr say
-    lda #SFX_GOAL
-    jsr sfx
-    lda #1
-    sta autop
-    lda timer
-    sta bonus
-    lda #ST_CLEAR
-    jmp set_state
-
-    SUBROUTINE
-s_clear                     ; it drives on by itself, while the time left turns to points
-    jsr drive
-    jsr traffic
-    lda st_t+1
-    bne .late
-    lda st_t
-    cmp #60
-    bcc .r
-    and #3
-    bne .r
-    lda timer
-    beq .r
-    dec timer
-    lda #20
-    jsr add
-    lda #SFX_BEEP
-    jmp sfx
-.late
-    lda st_t
-    cmp #60
-    bcc .r
-    ldx stage
-    inx
-    cpx #NSTAGE
-    bne .s
-    ldx round
-    cpx #6
-    bcs .m
-    inc round
-.m
-    ldx #0
-.s
-    stx stage
-    jmp stage_enter
-.r
-    rts
 
     SUBROUTINE
 s_over

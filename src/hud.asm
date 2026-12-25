@@ -341,7 +341,7 @@ row_name
 ROW_3     = 0
 ROW_GO    = 3
 ROW_OVER  = 4
-ROW_CLEAR = 5
+ROW_EXTRA = 5
 ROW_REV   = 6
 ROW_NAME  = 7
 msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7
@@ -351,7 +351,7 @@ m1 .byte "2",0
 m2 .byte "1",0
 m3 .byte "GO!",0
 m4 .byte "TIME'S UP - GAME OVER",0
-m5 .byte "STAGE CLEAR! TIME BONUS",0
+m5 .byte "EXTRA TIME!",0
 m6 .byte "WHEEL DIRECTION CHANGED",0
 m7 .byte "A HIGH SCORE! TURN AND PRESS",0
 
@@ -484,6 +484,7 @@ hud_start
     TXT s_stage
     AT hudtext+73
     TXT s_kmh
+hud_stage
     INK INK2
     AT hudtext+47
     lda round
@@ -530,9 +531,12 @@ hud_step
     bne *+5
     jmp .time
     ; how far we've come: 12 pieces
+    sec
     lda pos+2
+    sbc gate_was
     sta M_N
     lda pos+3
+    sbc #0
     sta M_N+1
     lda #0
     sta M_N+2

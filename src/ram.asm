@@ -165,6 +165,7 @@ i_time      = info+31
 i_len       = info+32
 i_song      = info+34
 i_name      = info+35
+i_extra     = info+55
 sections    ds 128  ; its road
 textdl      ds 72   ; the text rows' display lists
 huddl       ds 24
@@ -231,7 +232,15 @@ hs_place    ds 1
 ent         ds 1
 ent_t       ds 1    ; steps to the next letter
 initials    ds 3
-bonus       ds 1
+bonus       ds 1    ; seconds left at the last gate
+ph          ds 1    ; the next stage coming in: load_step's jobs
+nbank       ds 1    ; its bank
+ld_lo       ds 1    ; what's being copied, and how many times 64 bytes
+ld_hi       ds 1
+ld_n        ds 1
+hill_dn     ds 1    ; rows the mountains have sunk
+gate_at     ds 2    ; the next gate's segment
+gate_was    ds 1    ; and the last one's
 crside      ds 1    ; the side we crashed on
 lastseg     ds 1
 closep      ds 1

@@ -4,6 +4,8 @@
 
 I_CAR    = 0                ; each has eight sizes
 I_TRUCK  = 8
+I_TALL   = 16
+I_LOW    = 24
 I_US     = 56
 I_BOOM   = 61
 I_DUST   = 63

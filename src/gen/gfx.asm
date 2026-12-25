@@ -61,7 +61,13 @@ patterns
     .byte 194,0,163,0,0,99,0,0      ; street
     .byte 69,130,69,0,69,131,69,0      ; right
     .byte 132,66,132,0,132,67,132,0      ; left
+    .byte 130,0,0,66,0,0,162,98      ; tall
     .byte 195,0,131,99,195,0,67,163      ; low
     .byte 195,0,195,0,195,0,195,0      ; posts
     .byte 130,67,0,131,66,131,0,67      ; lamps
     .byte 198,198,198,198,198,198,198,198      ; gate
+; what's copied for the next stage: its pages in PICS, in pairs
+TALL_AT = 8
+TALL_N  = 6
+LOW_AT  = 30
+LOW_N   = 2

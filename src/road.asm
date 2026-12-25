@@ -749,7 +749,10 @@ hills
     lsr
     sta t2
     ldy yo
-    ldx #0
+    ldx hill_dn             ; as far as they've sunk
+    cpx #8
+    lda cur
+    bcs .bare
 .r
     lda t2
     clc
@@ -791,6 +794,7 @@ hills
     inx
     cpx #8
     bne .r
+.bare
     ora bufr                ; rows with nothing of ours
     tax
 .c

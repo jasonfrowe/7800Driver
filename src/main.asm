@@ -111,6 +111,7 @@ main_loop
     lda #2                  ; hopeless: let it go
     sta due
 .s
+    jsr load_step
     dec due
     dec due
     jsr game_step
@@ -309,6 +310,21 @@ n_end
     beq .nopal
     lda #0
     sta pal_dirty
+    jsr pal_set
+.nopal
+    jsr snd_tick
+    pla
+    tay
+    pla
+    tax
+    pla
+IRQ
+    rti
+
+dll_pages .byte >dll0,>dll1
+
+    SUBROUTINE
+pal_set
     ldx #0
     ldy #0
 .p
@@ -327,17 +343,7 @@ n_end
     inx
     cpx #32
     bne .p
-.nopal
-    jsr snd_tick
-    pla
-    tay
-    pla
-    tax
-    pla
-IRQ
-    rti
-
-dll_pages .byte >dll0,>dll1
+    rts
 
 ; ---------------------------------------------------------------------------
 ; The screen, 243 lines: 10 blank, the HUD (8, 8), 2, six rows of text (8 each), 28 of sky, the 64 rows (128), 11 blank

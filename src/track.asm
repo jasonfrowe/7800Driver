@@ -30,22 +30,19 @@ stage_load                  ; stage, 0-4. Only on a black screen
 .l2
     lda B_LUT+256,x
     sta lut_h,x
-    lda B_INFO,x
-    sta info,x
     dex
     bpl .l2
+    jsr info_get
     ldx #127
 .s
     lda B_ROAD,x
     sta sections,x
     dex
     bpl .s
-    ldx #5
-.c
-    lda i_sky,x
-    sta sky_col+1,x
-    dex
-    bpl .c
+    lda i_len
+    sta gate_at
+    lda i_len+1
+    sta gate_at+1
     lda #0
     sta sky_col
     ; at its start
@@ -64,14 +61,19 @@ stage_load                  ; stage, 0-4. Only on a black screen
     sta gen
     sta gen+1
     sta g_left
-    sta g_i
     sta g_c
     sta g_g
+    sta gate_was
+    sta ph
+    sta ld_n
+    sta hill_dn
     sta crash
     sta offr
     sta skid
     sta lastseg
     sta chain
+    lda #4                  ; past the gate into it
+    sta g_i
     lda #KMAX+4
     sta t7
 .g
@@ -89,6 +91,277 @@ stage_load                  ; stage, 0-4. Only on a black screen
     dex
     bpl .car
     rts
+
+; info_get: the stage's palettes and so on, from its bank, that's there now
+    SUBROUTINE
+info_get
+    ldx #63
+.l
+    lda B_INFO,x
+    sta info,x
+    dex
+    bpl .l
+    ldx #5
+.c
+    lda i_sky,x
+    sta sky_col+1,x
+    dex
+    bpl .c
+    rts
+
+; ---------------------------------------------------------------------------
+; load_step: the next stage comes in while we drive, once a picture. MARIA needs the road's bank for the 64 rows only, so
+; for as long as she's above them another can be there. What's replaced must be out of sight then: the job each part
+; waits for a distance to the gate. (tools/stages.py keeps scenery away from it, tools/gfx.py gives the parts pages of their own.)
+; 0 its road   1, 2 tall scenery   3 the mountains sink, and change   4 THE GATE: colours, time, music   5 they rise   6 low scenery
+TOP = S_FREE+1              ; sky_i is less: 28 lines at least before the rows
+LD_MAX = 3                  ; times 64 bytes a picture: about 3500 cycles
+    SUBROUTINE
+load_step
+    lda state
+    cmp #ST_RACE
+    bne .r
+    lda ld_n
+    beq .job
+    lda #LD_MAX
+    sta t7
+.chunk
+    lda sky_i
+    cmp #TOP
+    bcs .r
+    lda ld_lo
+    sta tp
+    sta sp
+    lda ld_hi
+    sta tp+1
+    sec
+    sbc #>[B_PICS-PICS]
+    sta sp+1
+    lda nbank
+    sta BANKSW
+    ldy #63
+.b
+    lda (tp),y
+    sta (sp),y
+    dey
+    bpl .b
+    iny
+    sty BANKSW
+    lda ld_lo
+    clc
+    adc #64
+    sta ld_lo
+    bcc .same
+    inc ld_hi
+.same
+    dec ld_n
+    beq .r
+    dec t7
+    bne .chunk
+.r
+    rts
+.job
+    lda sky_i
+    cmp #TOP
+    bcs .r
+    sec                     ; how far to the gate: 0 to 254
+    lda gate_at
+    sbc pos+2
+    tay
+    lda gate_at+1
+    sbc pos+3
+    beq .near
+    ldy #0
+    bcc .near
+    ldy #254
+.near
+    tya
+    ldx ph
+    cmp job_at,x
+    bcs .r
+    lda job_hi,x
+    pha
+    lda job_lo,x
+    pha
+    rts
+job_at .byte 53,28,255,16,1,255,255
+job_lo .byte <[j_road-1],<[j_tall-1],<[j_tall2-1],<[j_sink-1],<[j_gate-1],<[j_rise-1],<[j_low2-1]
+job_hi .byte >[j_road-1],>[j_tall-1],>[j_tall2-1],>[j_sink-1],>[j_gate-1],>[j_rise-1],>[j_low2-1]
+
+j_road                      ; the last stretch before the gate has been begun, so its list has been read
+    ldx stage
+    inx
+    cpx #NSTAGE
+    bne .n
+    ldx #0
+.n
+    inx
+    stx nbank
+    stx BANKSW
+    ldx #127
+.s
+    lda B_ROAD,x
+    sta sections,x
+    dex
+    bpl .s
+    lda #0
+    sta BANKSW
+    sta g_i
+    beq .next
+j_tall
+    ldx #I_TALL
+    lda #>B_PICS+TALL_AT
+    ldy #TALL_N*4
+    jsr .hide
+    jmp .next
+j_tall2
+    ldx #I_TALL
+    jsr .shapes
+.next
+    inc ph
+    rts
+j_sink
+    inc hill_dn
+    lda hill_dn
+    cmp #8
+    beq *+5
+    jmp .r
+    lda #>B_PICS
+    ldy #8*4
+    jsr .copy
+    jmp .next
+j_rise
+    dec hill_dn
+    beq *+5
+    jmp .r
+    ldx #I_LOW
+    lda #>B_PICS+LOW_AT
+    ldy #LOW_N*4
+    jsr .hide
+    jmp .next
+j_low2
+    ldx #I_LOW
+    jsr .shapes
+    lda #0
+    sta ph
+    rts
+.hide                       ; pictures X to X + 7 have no rows
+    pha
+    lda #0
+.h
+    sta lut_h,x
+    inx
+    pha
+    txa
+    and #7
+    beq .hidden
+    pla
+    jmp .h
+.hidden
+    pla
+    pla
+.copy                       ; Y times 64 bytes from page A on
+    sta ld_hi
+    sty ld_n
+    lda #0
+    sta ld_lo
+    rts
+.shapes                     ; and now they have the new ones'
+    lda nbank
+    sta BANKSW
+.sh
+    lda B_LUT,x
+    sta lut_lo,x
+    lda B_LUT+64,x
+    sta lut_hi,x
+    lda B_LUT+128,x
+    sta lut_pw,x
+    lda B_LUT+192,x
+    sta lut_w,x
+    lda B_LUT+256,x
+    sta lut_h,x
+    inx
+    txa
+    and #7
+    bne .sh
+    sta BANKSW
+    rts
+
+j_gate                      ; through it
+    lda nbank
+    sta BANKSW
+    jsr info_get
+    lda #0
+    sta BANKSW
+    jsr pal_set
+    lda #5
+    sta ph
+    ldx stage
+    inx
+    cpx #NSTAGE
+    bne .st
+    ldx round
+    cpx #6
+    bcs .m
+    inc round
+.m
+    ldx #0
+.st
+    stx stage
+    ; the next gate. (Segments are counted from the page this one's in)
+    lda pos+3
+    sec
+    sbc gate_at+1
+    sta pos+3
+    lda gate_at
+    sta gate_was
+    clc
+    adc #2
+    sta gate_at
+    lda #0
+    rol
+    sta gate_at+1
+    clc
+    lda gate_at
+    adc i_len
+    sta gate_at
+    lda gate_at+1
+    adc i_len+1
+    sta gate_at+1
+    ; 100 points for each second left, and more time: three seconds less each round
+    lda timer
+    sta bonus
+    ldx #10
+.b10
+    lda bonus
+    jsr add
+    dex
+    bne .b10
+    lda round
+    asl
+    adc round
+    sta t0
+    lda i_extra
+    sec
+    sbc t0
+    clc
+    adc timer
+    cmp #100
+    bcc .t
+    lda #99
+.t
+    sta timer
+    jsr hud_stage
+    lda #ROW_EXTRA
+    jsr say
+    lda #1
+    ldx #<i_name
+    ldy #>i_name
+    jsr row_name
+    lda #SFX_GOAL
+    jsr sfx
+    lda i_song
+    jmp mus_play
 
 ; seg_make: the next segment
     SUBROUTINE

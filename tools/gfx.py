@@ -252,14 +252,14 @@ def tower():
     return p
 
 
-SCENERY = dict(palm=palm, bush=bush, cactus=cactus, rock=rock, pine=pine, lamp=lamp, post=post, tower=tower)
+SCENERY = dict(palm=palm, bush=bush, cactus=cactus, rock=rock, pine=pine, lamp=lamp, post=post, tower=tower, lantern=lamp)
 
 # A picture's biggest width in pixels, and 8 sizes, for half a road of so many pixels
 SIZES = [80, 62, 47, 35, 26, 18, 12, 7]
 # (picture, its width and height in pixels and lines where half the road is 74 pixels)
 CAR, TRUCK, TALL, LOW, CHEVL, CHEVR, GATE, SPARE = range(8)
-WIDE = dict(car=(40, 30), truck=(42, 54), palm=(42, 88), bush=(40, 34), cactus=(28, 70), rock=(44, 34), pine=(36, 92), lamp=(28, 96),
-            post=(8, 30), tower=(40, 96), chevron=(36, 40), gate=(24, 80))
+WIDE = dict(car=(40, 30), truck=(42, 54), palm=(42, 88), bush=(40, 34), cactus=(28, 70), rock=(40, 34), pine=(36, 92), lamp=(28, 96),
+            post=(8, 30), lantern=(20, 56), tower=(40, 96), chevron=(36, 40), gate=(24, 80))
 
 
 def rows(a):
@@ -277,7 +277,7 @@ def sizes(name, pic):
         k = (s if name == "car" else min(s, 60)) / 78     # (what's nearest is no bigger than this: there's no room)
         px = max(4, int(round(w * k / 4 + .1)) * 4)
         n = max(2, int(round(h * k / 2)) * 2)
-        out.append(rows(pic.sample(px, n, .2 if name in ("lamp", "gate", "palm", "cactus") else .42)))
+        out.append(rows(pic.sample(px, n, .2 if name in ("lamp", "lantern", "gate", "palm", "cactus") else .42)))
     return out
 
 
@@ -308,39 +308,27 @@ class Space:
             return self.base + s[0] * 256 + lo
         return None
 
-    def fill(self, pics):
-        """All of {key: picture}, end to end; a row must not run over the end of a page, so the next is the one that wastes least"""
-        out, left = {}, dict(pics)
-        for s in self.at:
-            while s[1] >= 208:                  # beside the mountains
-                k = max((k for k in left if w_n(left[k]) <= 256 - s[1]), key=lambda k: w_n(left[k]), default=None)
-                if k is None:
-                    break
-                out[k] = self.base + s[0] * 256 + s[1]
-                self.store(s[0], s[1], left[k])
-                s[1] += w_n(left.pop(k))
-        page, lo = next((p, a) for p, a, _ in self.at if a == 0)
-        while left:
-            def waste(q):
-                w, n = len(q[0][0]), w_n(q)
-                if n <= 256 - lo:
-                    return 0
-                over = (256 - lo) % w           # and what goes on in the next pair must fit in it
-                return over if n - (256 - lo - over) <= 256 // w * w else 256 - lo + 256 % w * (n > 256)
-            k = min(left, key=lambda k: (waste(left[k]), -w_n(left[k])))
-            pic = left.pop(k)
-            lo += waste(pic)
-            if lo >= 256:
-                page, lo = page + 2, lo - 256
-            if page // 2 * 256 + lo + w_n(pic) > len(self.mem) // 2:
-                sys.exit(f"no room: {len(left) + 1} pictures left, {sum(map(w_n, left.values())) + w_n(pic)} bytes a line")
-            out[k] = self.base + page * 256 + lo
-            self.store(page, lo, pic)
-            lo += w_n(pic)
-            while lo >= 256:
-                page, lo = page + 2, lo - 256
-        self.at = [[p, 256 if p < page else (lo if p == page else 0), 256] for p, _, _ in self.at]
-        return out
+
+def fill(mem, start, pics):
+    """All of {key: picture} end to end into mem, from byte start of a line on: (their places, the end). A row must not run over the
+    end of a page. Of many orders, the one that ends first"""
+    def lay(order):
+        at, x = {}, start
+        for k in order:
+            w, n, lo = len(pics[k][0][0]), w_n(pics[k]), x % 256
+            if n > 256 - lo:
+                over = (256 - lo) % w               # and what goes on in the next pair must fit in it
+                x += over if n - (256 - lo - over) <= 256 // w * w else 256 - lo + 256 % w * (n > 256)
+            at[k] = x
+            x += n
+        return at, x
+    rng = np.random.default_rng(1)
+    keys = sorted(pics, key=lambda k: -w_n(pics[k]))
+    at, end = min((lay(keys if t == 0 else [keys[i] for i in rng.permutation(len(keys))]) for t in range(3000)), key=lambda r: r[1])
+    sp = Space(mem, 0, 34)
+    for k, x in at.items():
+        sp.store(x // 256 * 2, x % 256, pics[k])
+    return {k: 0x5E00 + x // 256 * 512 + x % 256 for k, x in at.items()}, end
 
 
 def w_n(pic):
@@ -477,8 +465,6 @@ def main():
     road = road_bank()
     gaps = Space(road, 0x8000, 64)
     gaps.at = [[p, 208, 256] for p in range(0, 64, 2)]
-    common = {}
-    kept = []
     def keep(pic):
         a = gaps.put(pic) if w_n(pic) <= 48 else None
         return (a, pic)
@@ -489,35 +475,40 @@ def main():
     gates = [keep(p) for p in sizes("gate", gate())]
     players = [(None, rows(player(t).sample(40, 30))) for t in (-2, -1, 0, 1, 2)]
     fx = [keep(boom(0)), keep(boom(1)), keep(dust(0))]
-    scen = {}
-    report = []
-    for n, st in enumerate(STAGES, 1):
-        ram = np.zeros(0x2200, np.uint8)
-        sp = Space(ram, 0x5E00, 34)
-        mt = mountains(st["mountains"], n)
-        for i in range(8):
-            sp.store(i // 2 * 2, i % 2 * 104, [mt[i]])
-        for i in range(4):
-            sp.at[i][1] = 208
-        for nm in (st["tall"], st["low"]):
-            if nm not in scen:
-                scen[nm] = [keep(p) for p in sizes(nm, SCENERY[nm]())]
-        every = cars + trucks + scen[st["tall"]] + scen[st["low"]] + cl + cr + gates + players + fx
-        at = [a for a, _ in every]
-        same = {}
-        for i, (a, q) in enumerate(every):
+    scen = {nm: [keep(p) for p in sizes(nm, SCENERY[nm]())] for st in STAGES for nm in (st["tall"], st["low"])}
+    # The next stage comes in while this one's still on the screen, so what they share has the same place in all of them:
+    # mountains (8 pages), tall scenery, what's shared, low scenery. Each part is copied by whole pages.
+    shared = cars + trucks + cl + cr + gates + players + fx
+    def place(start, pairs):                    # pictures, places and the end of those that aren't beside the road
+        mem, same = np.zeros(0x2200, np.uint8), {}
+        for a, q in pairs:
             if a is None:
-                same.setdefault(b"".join(bytes(l) + bytes(h) for l, h in q) + bytes([len(q)]), []).append(i)
-        for k, a in sp.fill({k: every[v[0]][1] for k, v in same.items()}).items():
-            for i in same[k]:
-                at[i] = a
+                same[b"".join(bytes(l) + bytes(h) for l, h in q) + bytes([len(q)])] = q
+        at, end = fill(mem, start, same)
+        return mem, [a or at[b"".join(bytes(l) + bytes(h) for l, h in q) + bytes([len(q)])] for a, q in pairs], end
+    talls = {st["tall"]: place(4 * 256, scen[st["tall"]]) for st in STAGES}
+    t_end = max(e for _, _, e in talls.values())
+    s_mem, s_at, s_end = place(t_end, shared)
+    lows = {st["low"]: place(s_end, scen[st["low"]]) for st in STAGES}
+    l_end = max(e for _, _, e in lows.values())
+    if l_end > 17 * 256:
+        sys.exit(f"no room: {l_end - 17 * 256} bytes a line too many")
+    for n, st in enumerate(STAGES, 1):
+        (t_mem, t_at, _), (l_mem, l_at, _) = talls[st["tall"]], lows[st["low"]]
+        ram = np.zeros(0x2200, np.uint8)
+        for i, r in enumerate(mountains(st["mountains"], n)):
+            Space(ram, 0x5E00, 34).store(i // 2 * 2, i % 2 * 104, [r])
+        for m in (t_mem, s_mem, l_mem):
+            assert not (ram.astype(bool) & m.astype(bool)).any()
+            ram |= m
+        every = cars + trucks + scen[st["tall"]] + scen[st["low"]] + cl + cr + gates + players + fx
+        at = s_at[:16] + t_at + l_at + s_at[16:]
         pals = [4] * 8 + [5] * 8 + [6] * 16 + [7] * 24 + [3] * 5 + [7, 7, 3]
         assert len(at) == 64
         lut = bytes(a & 255 for a in at) + bytes(a >> 8 for a in at)
         lut += bytes(pals[i] << 5 | (-len(every[i][1][0][0]) & 31) for i in range(64))
         lut += bytes(len(p[0][0]) for _, p in every) + bytes(len(p) for _, p in every)
         (GEN / f"stage{n}.bin").write_bytes(ram.tobytes() + lut + data(st))
-        report.append(sum(s[2] - s[1] for s in sp.at))
     (GEN / "road.bin").write_bytes(road.tobytes())
     f = font()
     f[:, 192:] = big_digits()
@@ -539,8 +530,10 @@ def main():
         out += ["    .byte " + ",".join(map(str, t[i:i + 20])) for i in range(0, len(t), 20)]
     out.append("patterns")
     out += ["    .byte " + ",".join(map(str, p)) + f"      ; {n}" for n, p in PATTERNS.items()]
+    out += ["; what's copied for the next stage: its pages in PICS, in pairs", f"TALL_AT = {4 * 2}", f"TALL_N  = {(t_end + 255) // 256 * 2 - 8}",
+            f"LOW_AT  = {s_end // 256 * 2}", f"LOW_N   = {(l_end + 255) // 256 * 2 - s_end // 256 * 2}"]
     (GEN / "gfx.asm").write_text("\n".join(out) + "\n")
-    print(f"pictures: free {report} bytes a line in the stages, {sum(s[2] - s[1] for s in gaps.at)} beside the road")
+    print(f"pictures: free {17 * 256 - l_end} bytes a line in the stages, {sum(s[2] - s[1] for s in gaps.at)} beside the road")
     if "--sheet" in sys.argv:
         sheet(sys.argv[sys.argv.index("--sheet") + 1], cars, trucks, scen, cr, gates, players, fx)
 

@@ -2,7 +2,7 @@
 """The other screens, headless, with pictures: tests/flow.py OUTDIR
 
 Three runs at once: a game that's lost, with a crash, a high score and its name, dialled in, kept on a SaveKey and there again after
-a restart; the same with a joystick; and all five stages one after another, cut short, into the second round."""
+a restart; the same with a joystick; and through all five gates, cut short, into the second round."""
 import os
 import subprocess
 import sys
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
-TITLE, COUNT, RACE, CLEAR, OVER, ENTRY = range(6)
+TITLE, COUNT, RACE, OVER, ENTRY = range(5)
 s = symbols()
 BTN = "P1 Button 1"
 A = ord("A")
@@ -87,9 +87,12 @@ def lost(out, joy, pad):
 def through(out):
     q = Script().do(0, "press Select").do(6, "release Select").do(20, "snap").expect("rev", 1)
     q.do(1, "press Select").do(6, "release Select").do(5).expect("rev", 0).tap()
-    for n in range(6):
-        q.do(230).expect("state", RACE).expect("stage", n % 5).expect("round", n // 5).do(60, "snap")
-        q.poke(1, "pos", 0, 0, 0xFF, 2).do(20).expect("state", CLEAR).do(60, "snap").do(262)
+    q.do(230).expect("state", RACE).expect("stage", 0).do(1, f"press {BTN}").do(200)
+    for n in range(1, 7):                       # from 60 segments before each gate, on into the next stage
+        q.poke(1, "px", 0, 0, 0).poke(1, "gate_at", 90, 1).poke(0, "pos", 0, 0, 30, 1).poke(0, "timer", 20).poke(0, "speed", 0, 40)
+        for _ in range(13):
+            q.do(40).poke(1, "px", 0, 0, 0).poke(0, "car_h", *[30] * 6)      # and nothing in the way
+        q.expect("state", RACE).expect("stage", n % 5).expect("round", n // 5).expect("ph", 0).expect("timer", lambda t: 40 < t < 80).do(1, "snap")
     return q.run(out)
 
 
