@@ -123,6 +123,8 @@ dll1    = $1E00
 DLLROWS = 12*3      ; where the rows' entries begin in them
 
 KMAX    = 24        ; how far we see
+CLEAR   = KMAX+1
+GHOST   = 4         ; in fog, what's further is only a shape
 
     SEG.U vars
     ORG $1F00
@@ -172,6 +174,7 @@ i_len       = info+32
 i_song      = info+34
 i_name      = info+35
 i_extra     = info+55
+i_far       = info+56 ; how far we see: CLEAR, or less in fog
 sections    ds 128  ; its road
 textdl      ds 72   ; the text rows' display lists
 huddl       ds 24
@@ -242,6 +245,8 @@ bonus       ds 1    ; seconds left at the last gate
 ph          ds 1    ; the next stage coming in: load_step's jobs
 nbank       ds 1    ; its bank
 hill_dn     ds 1    ; rows the mountains have sunk
+far_k       ds 1    ; the first corner that isn't there
+fog_row     ds 1    ; the road goes no higher than this
 gate_at     ds 2    ; the next gate's segment
 gate_was    ds 1    ; and the last one's
 crside      ds 1    ; the side we crashed on

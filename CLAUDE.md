@@ -11,7 +11,7 @@ python3 tools/build.py                          assemble: build/7800_Driver.a78,
 .venv/bin/python tools/build.py --assets        make src/gen again first (stages, pictures, music)
 python3 tools/fixbranches.py                    when dasm says a branch is out of range
 tools/play.sh                                   play it; the mouse is the wheel (JOY=1: a joystick)
-python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all five stages at once, headless (30 s)
+python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all six stages at once, headless (30 s)
 python3 tests/drive.py --hands human            the same with a person's slow eyes and hands. Judge the steering by this one
 python3 tests/drive.py --how off --frames 5200  off the road: it must crash.  --how ram: into the cars, it must bump
 python3 tests/drive.py --tour 6 --hands human   non-stop through six gates, for the clock (2 minutes: run it in the background)

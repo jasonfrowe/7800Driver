@@ -8,7 +8,7 @@ two lines: a picture's upper line is one page above its lower line, and its rows
 
   bank 0       the road: 64 widths, two to a pair of pages, each 104 bytes (docs/ENGINE.md). What's left of each page,
                48 bytes, takes small pictures.
-  banks 1-5    a stage: what goes to the cartridge's RAM at $5E00 (pictures, mountains), and where it all is
+  banks 1-6    a stage: what goes to the cartridge's RAM at $5E00 (pictures, mountains), and where it all is
 """
 import sys
 from pathlib import Path
@@ -458,6 +458,25 @@ def logo():
     return cells(out)
 
 
+TEXT = {'s_pass': '    PASS',
+        's_close': '  CLOSE!',
+        'm0': '3',
+        'm1': '2',
+        'm2': '1',
+        'm3': 'GO!',
+        'm4': "TIME'S UP - GAME OVER",
+        'm5': 'EXTRA TIME!',
+        'm6': 'WHEEL DIRECTION CHANGED',
+        'm7': 'A HIGH SCORE! TURN AND PRESS',
+        's_turn': 'CENTRE THE PADDLE AND PRESS ITS BUTTON',
+        's_joy': 'PLUG IN A PADDLE, OR USE THE JOYSTICK',
+        's_press': 'THE BUTTON IS THE GAS',
+        's_score': 'SCORE',
+        's_time': 'TIME',
+        's_stage': 'STAGE',
+        's_kmh': 'KM/H'}
+
+
 # ----------------------------------------------------------------
 
 def main():
@@ -509,6 +528,16 @@ def main():
         lut += bytes(pals[i] << 5 | (-len(every[i][1][0][0]) & 31) for i in range(64))
         lut += bytes(len(p[0][0]) for _, p in every) + bytes(len(p) for _, p in every)
         (GEN / f"stage{n}.bin").write_bytes(ram.tobytes()[:0x2000] + lut + data(st))
+    # the text the program shows, in what's left there: any byte of those tails, on either line's page
+    holes = [[0x8000 + (s[0] + k) * 256 + s[1], s[2] - s[1]] for s in gaps.at for k in (0, 1)]
+    strings = []
+    for nm, t in sorted(TEXT.items(), key=lambda t: -len(t[1])):
+        h = min((h for h in holes if h[1] > len(t)), key=lambda h: h[1])
+        a = h[0] - 0x8000
+        assert not road[a:a + len(t) + 1].any()
+        road[a:a + len(t)] = list(t.encode())
+        strings.append(f"{nm:8}= ${h[0]:04X}   ; {t}")
+        h[0], h[1] = h[0] + len(t) + 1, h[1] - len(t) - 1
     (GEN / "road.bin").write_bytes(road.tobytes())
     f = font()
     f[:, 192:] = big_digits()
@@ -530,6 +559,7 @@ def main():
         out += ["    .byte " + ",".join(map(str, t[i:i + 20])) for i in range(0, len(t), 20)]
     out.append("patterns")
     out += ["    .byte " + ",".join(map(str, p)) + f"      ; {n}" for n, p in PATTERNS.items()]
+    out += ["; text, each ending with a 0"] + strings
     out += ["; what's copied for the next stage: its pages in PICS, in pairs", f"TALL_AT = {4 * 2}", f"TALL_N  = {(t_end + 255) // 256 * 2 - 8}",
             f"LOW_AT  = {s_end // 256 * 2}", f"LOW_N   = {(l_end + 255) // 256 * 2 - s_end // 256 * 2}"]
     (GEN / "gfx.asm").write_text("\n".join(out) + "\n")

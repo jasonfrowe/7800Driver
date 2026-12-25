@@ -2,7 +2,7 @@
 """The other screens, headless, with pictures: tests/flow.py OUTDIR
 
 Three runs at once: a game that's lost, with a crash, a high score and its name, dialled in, kept on a SaveKey and there again after
-a restart; the same with a joystick; and through all five gates, cut short, into the second round."""
+a restart; the same with a joystick; and through all six gates, cut short, into the second round."""
 import os
 import shutil
 import subprocess
@@ -60,7 +60,7 @@ def lost(out, joy, pad):
     q.do(0, "snap").expect("state", TITLE).expect("haspad", pad).tap().expect("state", COUNT, wait=20)
     q.do(1, "snap").do(200).expect("state", RACE).do(1, f"press {BTN}").do(240, "snap")
     # into the scenery on the right, at speed: a crash, and back on the road after it
-    q.poke(1, "crash", 100).do(30, "snap").do(80, "snap").expect("crash", 0)
+    q.poke(1, "crash", 100).do(30, "snap").do(110, "snap").expect("crash", 0)
     q.poke(1, "score", 0x88, 0x13).poke(1, "timer", 2).do(150).expect("state", OVER).do(1, "snap", f"release {BTN}")
     q.do(300).expect("state", ENTRY).do(20, "snap")
     q.do(30).expect("initials", A)
@@ -90,11 +90,11 @@ def through(out):
     q = Script().do(0, "press Select").do(6, "release Select").do(20, "snap").expect("rev", 1)
     q.do(1, "press Select").do(6, "release Select").do(5).expect("rev", 0).tap()
     q.do(230).expect("state", RACE).expect("stage", 0).do(1, f"press {BTN}").do(200)
-    for n in range(1, 7):                       # from 60 segments before each gate, on into the next stage
+    for n in range(1, 8):                       # from 60 segments before each gate, on into the next stage
         q.poke(1, "px", 0, 0, 0).poke(1, "gate_at", 90, 1).poke(0, "pos", 0, 0, 30, 1).poke(0, "timer", 20).poke(0, "speed", 0, 40)
-        for _ in range(13):
-            q.do(40).poke(1, "px", 0, 0, 0).poke(0, "car_h", *[30] * 6)      # and nothing in the way
-        q.expect("state", RACE).expect("stage", n % 5).expect("round", n // 5).expect("ph", 0).expect("timer", lambda t: 40 < t < 80).do(1, "snap")
+        for _ in range(32):                     # held in the middle, so that no bend throws it off
+            q.do(20).poke(1, "px", 0, 0, 0).poke(0, "car_h", *[30] * 6)      # and nothing in the way
+        q.expect("state", RACE).expect("stage", n % 6).expect("round", n // 6).expect("ph", 0).expect("timer", lambda t: 40 < t < 80).do(1, "snap")
     return q.run(out)
 
 

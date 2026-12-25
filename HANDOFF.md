@@ -1,6 +1,6 @@
 # Handoff
 
-2026-12-25. The game is complete, from the title to the high scores: five stages, music, a SaveKey. Now it's being tuned, by what Jason says after
+2026-12-25. The game is complete, from the title to the high scores: six stages, music, a SaveKey. Now it's being tuned, by what Jason says after
 playing it:
 
 1. One paddle steered and the other's button was the gas. Now the wheel that's turned steers, and either button is the gas.
@@ -22,16 +22,20 @@ playing it:
    well now". The SD card hasn't been tried.
 8. Jason finished all five stages at the first try, with 120620: the bends didn't look hard, crashes were rare, and it hardly got harder. Now bends look twice as sharp and the hard ones
    tighten, up to 127; sliding points the nose into the bend and goes on into the signs; lifting off slows it twice as fast; and cars change lanes from 2 (stage 1) to 14 (stage 5)
-   times in 256 steps, where it was 2 to 6. **Not tried by Jason yet.**
+   times in 256 steps, where it was 2 to 6. Then: "skidding and corners are a bit better now", but still beaten at the first try.
+9. Jason: cars hardly change lanes, "maybe once off in the distance"; wants left, right, left, right on later stages, and a stage in fog with headlights. Most changes were too far off to see:
+   now they're 5 to 16 segments ahead, 12 to 32 in 256 steps, and mostly into our way. Bends ease faster, and Pine Pass, Night Drive and Neon City have runs of them. Foggy Moor is the new
+   stage 4 (docs/ENGINE.md, "Fog"). **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 
-- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): home on every stage, never off the road. 24
-  cars change lanes on Palm Coast, 110 on Neon City.
-- `--tour 7 --hands human`: non-stop, with 12, 11, 13, 12 and 9 seconds left at the first round's gates, then 6 and 3. No crashes in that; one costs about 4 seconds.
+- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): home on every stage from a standing start, 2 to 9 s left, never off the
+  road. 48 to 81 cars change lanes near enough to see. **It knows where cars are in the fog, so it says nothing of how hard that is for a person.**
+- `--tour 7 --hands human`: non-stop, with 8, 5, 6, 10, 10 and 8 seconds left at the first round's gates, then 1. No crashes in that.
 - Each stage's drive goes on through the gate, and then all of the cartridge's RAM that's the stage's is compared with its file: no byte is wrong.
-  Every frame around the five gates was looked at by a script for flashes: none.
-- `--how flat`: never lifting off the gas crashes 5 times on Palm Coast, and 12 to 17 times on the others, where the time runs out.
+  Every frame around the six gates was looked at by a script for flashes in the sky: none.
+- `--how flat`: never lifting off the gas gets home on Palm Coast with 3 crashes, and runs out of time on the others with 4 (Foggy Moor) to 16.
+- Late pictures: none in the fog, 2 to 9% on most stages, 16% on Palm Coast, where more cars are close together now.
 - `tests/lost.py`: the count of interrupts made wrong 57 times in each of two stages; right again within 3 frames, with the paddle's reading.
 - `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
 - The paddle, turned slowly by the emulator from end to end: the count follows it evenly, and full lock is within reach both ways.
@@ -48,6 +52,6 @@ playing it:
 
 ## Next
 
-- Neon City's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
+- Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- About 50 bytes are left in the fixed bank.
+- About 130 bytes are left in the fixed bank.

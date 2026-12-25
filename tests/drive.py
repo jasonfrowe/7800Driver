@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A bot drives, headless: tests/drive.py [--stage N] [--frames N] [--snaps 600,900] [--out DIR]
 
-By default it drives the five stages, each from its own start, at once, and says how long each took and how many pictures
+By default it drives the six stages, each from its own start, at once, and says how long each took and how many pictures
 were late (more than two frames). With --tour N it's one drive from the first stage through N gates."""
 import argparse
 import os
@@ -56,8 +56,8 @@ def main():
         print(f"score {log[-1]['score']}, {wrong} bytes of the new stages wrong")
         gates = sum(x["state"] == 2 for x in log) - 1
         sys.exit(wrong > 0 or any(x["over"] for x in log) or gates < a.tour - 1)
-    stages = [a.stage - 1] if a.stage else range(5)
-    with ThreadPoolExecutor(5) as ex:
+    stages = [a.stage - 1] if a.stage else range(6)
+    with ThreadPoolExecutor(6) as ex:
         logs = list(ex.map(lambda n: drive(Path(a.out) / f"stage{n + 1}", n, a.frames, snaps, how=a.how, hands=a.hands), stages))
     bad = 0
     for n, log in zip(stages, logs):

@@ -10,9 +10,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 from drive import drive  # noqa: E402
 from PIL import Image  # noqa: E402
 
-NAMES = "palm_coast red_mesa pine_pass night_drive neon_city".split()
-FROM = [1250, 1100, 1240, 1500, 1200]           # the frame each stage's shot begins at
-STILL = [24, 30, 12, 20, 36]
+NAMES = "palm_coast red_mesa pine_pass foggy_moor night_drive neon_city".split()
+FROM = [1250, 1100, 1240, 1020, 1500, 1200]           # the frame each stage's shot begins at
+STILL = [24, 30, 12, 20, 20, 36]
 N = 42
 tmp = ROOT / "build/film"
 
@@ -32,8 +32,8 @@ def still(p, name):
 
 
 (ROOT / "docs").mkdir(exist_ok=True)
-with ThreadPoolExecutor(5) as ex:
-    ps = [p for s in ex.map(film, range(5)) for p in s]
+with ThreadPoolExecutor(6) as ex:
+    ps = [p for s in ex.map(film, range(6)) for p in s]
 (tmp / "all").mkdir(exist_ok=True)
 for i, p in enumerate(ps):
     Image.open(p).convert("RGB").resize((480, 364), 0).save(tmp / f"all/{i:04}.png")

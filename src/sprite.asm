@@ -195,7 +195,7 @@ place
 ; things: scenery and cars, the farthest first
     SUBROUTINE
 things
-    lda #KMAX+1
+    lda far_k
     sta kk
     beq *+5
     jmp .next
@@ -313,7 +313,9 @@ bucket
     adc pos+1
     lda car_h,x
     adc #0
-    cmp #KMAX-5             ; (a car's two pixels there)
+    cmp #KMAX-8             ; (further off it's only a dot or two)
+    bcs .no
+    cmp far_k
     bcs .no
     tay
 .put
@@ -507,12 +509,23 @@ car_draw
     bmi .d
     sta sclip
 .d
-    bit t5
-    bpl .draw
-    ldy img                 ; the other colour
+    ldy img
     lda lut_pw,y
     pha
-    eor #$20
+    ldx far_k
+    cpx #CLEAR
+    bcs .clear
+    ldx kk
+    cpx #GHOST
+    bcc .clear
+    and #$1F                ; a shape in the fog
+    ora #$40
+    bne .draw
+.clear
+    bit t5
+    bpl .draw
+    eor #$20                ; the other colour
+.draw
     sta lut_pw,y
     jsr sprite
     ldy img
@@ -520,8 +533,6 @@ car_draw
     sta lut_pw,y
 .r
     rts
-.draw
-    jmp sprite
 
 ; us: our car, its dust, a crash
     SUBROUTINE

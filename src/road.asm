@@ -22,6 +22,12 @@ HNEAR = 52                  ; rows from there to the horizon
 
     SUBROUTINE
 road
+    lda #(-21)&31           ; (stretch changes these in fog)
+    sta RL_PAL+1
+    lda #<rw_mask
+    sta RL_MASK+1
+    lda #>rw_mask
+    sta RL_MASK+2
     ; the rows being built: pointers to the eight bytes of their first
     lda shown
     eor #1
@@ -44,6 +50,10 @@ road
     sta bufr                ; 0 or 64
     jsr rows_init
 
+    lda far_k               ; the wall of fog: 7 is row 38, and CLEAR is past the top
+    asl
+    adc #24
+    sta fog_row
     lda #0
     sta yo
     sta cur
@@ -279,6 +289,10 @@ road
     jmp .low
     bcs *+5
     jmp .low
+    lda cur                 ; or it's behind the fog
+    cmp fog_row
+    bcc *+5
+    jmp .low
     lda #<[2*WNEAR]
     sta M_B
     lda #>[2*WNEAR]
@@ -326,11 +340,23 @@ road
     lda t_it,y
     sta pt_it,x
 .vis
+    lda fog_row
+    cmp rb+1
+    bcs .whole
+    sbc cur                 ; (carry clear: one less, so)
+    adc #1
+    sta nrow
+    jsr stretch_s
+    lda fog_row
+    sta cur
+    jmp .drawn
+.whole
     lda rb+1
     sec
     sbc cur
     sta nrow
     jsr stretch
+.drawn
     lda vb+0
     sta va+0
     lda vb+1
@@ -475,7 +501,7 @@ road
     sta pt_w,x
     inx
     stx kk
-    cpx #KMAX+1
+    cpx far_k
     bcs .end
     jmp .corner
 .end
@@ -512,6 +538,7 @@ stretch
     sta sw
     sta sw+1
     jmp .rows
+stretch_s                   ; (not all of it)
 .slopes
     sec
     lda rb
@@ -580,6 +607,19 @@ stretch
     adc M_P+2
     sta wa+1
 .rows
+    ldy far_k
+    cpy #CLEAR
+    bcs .pal
+    ldy kk                  ; in fog the far part has the mountains' palette, and no stripes: the widths there are
+    cpy #GHOST+1            ; 18 to 47, and the table's first 30 are noughts
+    bcc .pal
+    lda #$40|[(-21)&31]
+    sta RL_PAL+1
+    lda #<[rw_mask-18]
+    sta RL_MASK+1
+    lda #>[rw_mask-18]
+    sta RL_MASK+2
+.pal
     lda sv                  ; what doesn't change in a stretch goes into the loop itself
     sta RL_SV+1
     lda sv+1
@@ -605,7 +645,9 @@ rowloop_rom
     clc
     RLAB RL_PH
     adc #0
+    RLAB RL_MASK
     and rw_mask,x
+    RLAB RL_PAL
     ora #(-21)&31
     RLAB RL_1
     sta ROWDL+1,y

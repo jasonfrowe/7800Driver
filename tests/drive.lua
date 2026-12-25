@@ -93,7 +93,7 @@ emu.register_frame_done(function()
     if r("offr") > 0 then off = off + 1 end
     for i = 0, 5 do                                         -- cars that change lanes in sight
       local t, h = r("car_to", i), s8(r("car_h", i))
-      if to[i] and t ~= to[i] and h >= 3 and h < 24 then lanes = lanes + 1 end
+      if to[i] and t ~= to[i] and h >= 3 and h < 17 then lanes = lanes + 1 end
       to[i] = t
     end
     if v < pv - 8 then bumps = bumps + 1 end

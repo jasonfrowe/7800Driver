@@ -2,7 +2,7 @@
 ; Text. The font is 3 x 7 in cells of 4 x 8, ASCII 32-95; a code's top bits are its
 ; ink: 0, 64, 128 for the palette's colours 1-3. 64 more cells, 192-255, are the clock's
 ; big numbers, or the title.
-; Text goes to (dst), which moves along.
+; Text goes to (dst), which moves along. The strings are in tools/gfx.py, and beside the road in bank 0.
 ; ===========================================================================
 
 INK1 = 0
@@ -300,8 +300,6 @@ say_pass
     lda M_P+1
     sta t1
     jmp tens
-s_pass  .byte "    PASS",0
-s_close .byte "  CLOSE!",0
 
 ; row_name: the string of 20 at X, Y, in the middle of row A
     SUBROUTINE
@@ -346,14 +344,6 @@ ROW_REV   = 6
 ROW_NAME  = 7
 msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7
 msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7
-m0 .byte "3",0
-m1 .byte "2",0
-m2 .byte "1",0
-m3 .byte "GO!",0
-m4 .byte "TIME'S UP - GAME OVER",0
-m5 .byte "EXTRA TIME!",0
-m6 .byte "WHEEL DIRECTION CHANGED",0
-m7 .byte "A HIGH SCORE! TURN AND PRESS",0
 
 ; ---------------------------------------------------------------------------
     SUBROUTINE
@@ -444,9 +434,6 @@ title_text
     bne .s
     rts
 sc_at   .byte 120+6,160+6,200+6,120+22,160+22
-s_turn  .byte "CENTRE THE PADDLE AND PRESS ITS BUTTON",0
-s_joy   .byte "PLUG IN A PADDLE, OR USE THE JOYSTICK",0
-s_press .byte "THE BUTTON IS THE GAS",0
 
 entry_text
     ROW 4,18
@@ -487,10 +474,10 @@ hud_start
 hud_stage
     INK INK2
     AT hudtext+47
-    lda round
-    asl
+    lda round               ; x 6
     asl
     adc round
+    asl
     adc stage
     adc #1
     jmp num2
@@ -502,10 +489,6 @@ hud_clear
     dex
     bpl .c
     rts
-s_score .byte "SCORE",0
-s_time  .byte "TIME",0
-s_stage .byte "STAGE",0
-s_kmh   .byte "KM/H",0
 
 ; hud_step: once a picture; a part each time
     SUBROUTINE

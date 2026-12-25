@@ -66,6 +66,24 @@ patterns
     .byte 195,0,195,0,195,0,195,0      ; posts
     .byte 130,67,0,131,66,131,0,67      ; lamps
     .byte 198,198,198,198,198,198,198,198      ; gate
+; text, each ending with a 0
+s_turn  = $B4D0   ; CENTRE THE PADDLE AND PRESS ITS BUTTON
+s_joy   = $B5D0   ; PLUG IN A PADDLE, OR USE THE JOYSTICK
+m7      = $B2E2   ; A HIGH SCORE! TURN AND PRESS
+m6      = $B3E2   ; WHEEL DIRECTION CHANGED
+m4      = $B6D0   ; TIME'S UP - GAME OVER
+s_press = $B6E6   ; THE BUTTON IS THE GAS
+m5      = $B7D0   ; EXTRA TIME!
+s_pass  = $B4F7   ;     PASS
+s_close = $B5F6   ;   CLOSE!
+s_score = $B3FA   ; SCORE
+s_stage = $B7DC   ; STAGE
+s_time  = $B7E2   ; TIME
+s_kmh   = $B7E7   ; KM/H
+m3      = $B6FC   ; GO!
+m0      = $B7EC   ; 3
+m1      = $B7EE   ; 2
+m2      = $B7F0   ; 1
 ; what's copied for the next stage: its pages in PICS, in pairs
 TALL_AT = 8
 TALL_N  = 6

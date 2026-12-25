@@ -7,9 +7,6 @@ stage_load                  ; stage, 0-4. Only on a black screen
     lda stage
     clc
     adc #1
-    tay
-    
-    tya
     sta BANKSW
     lda #<B_PICS
     sta tp
@@ -20,6 +17,8 @@ stage_load                  ; stage, 0-4. Only on a black screen
     sta sp+1
     ldx #$22
     jsr copy_pages
+    lda #0                  ; the strings are there
+    sta BANKSW
     ldx #0
 .l
     lda T_LUT,x
@@ -66,12 +65,18 @@ stage_load                  ; stage, 0-4. Only on a black screen
     sta gate_was
     sta ph
     sta ld_n
-    sta hill_dn
     sta crash
     sta offr
     sta skid
     sta lastseg
     sta chain
+    ldx i_far
+    stx far_k
+    cpx #CLEAR
+    bcs .hills
+    lda #8                  ; no mountains in fog
+.hills
+    sta hill_dn
     lda #4                  ; past the gate into it
     sta g_i
     lda #KMAX+4
@@ -186,17 +191,21 @@ j_tall2
 j_sink
     inc hill_dn
     lda hill_dn
-    cmp #8
-    beq *+5
+    cmp #8                  ; (they may be down already)
+    bcs *+5
     jmp .r
     lda #>B_PICS
     ldy #8*2
     jsr .copy
     jmp .next
 j_rise
+    lda i_far
+    cmp #CLEAR
+    bcc .down
     dec hill_dn
-    beq *+5
+    beq .down
     jmp .r
+.down
     ldx #I_LOW
     lda #>B_PICS+LOW_AT
     ldy #LOW_N*2
@@ -350,7 +359,7 @@ seg_make
     dec g_left
     lda g_tc                ; ease into it
     ldy g_c
-    ldx #6
+    ldx #14
     jsr ease
     sta g_c
     lda g_tg
@@ -453,7 +462,7 @@ car_new
     lda M_RND
     sta car_l,x
     and #7
-    adc #28
+    adc #24
     sta car_h,x
     lda #0
     sta car_f,x

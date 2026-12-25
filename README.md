@@ -1,15 +1,16 @@
 # 7800 Driver
 
-A driving game for the **Atari 7800 and a paddle**: five roads, a clock, and a lot of slow cars in the way. It's a nod to *Night
+A driving game for the **Atari 7800 and a paddle**: six roads, a clock, and a lot of slow cars in the way. It's a nod to *Night
 Driver*, with hills. Built for the **[AstroCart](https://github.com/jasonfrowe/Atari_AstroCart_v4)**: its math unit draws the road, and
 two POKEYs play the rock.
 
-![7800 Driver: the five stages](docs/driver.gif)
+![7800 Driver: the six stages](docs/driver.gif)
 
 | | | |
 |---|---|---|
 | ![The title](docs/title.png) | ![Palm Coast](docs/palm_coast.png) | ![Red Mesa](docs/red_mesa.png) |
-| ![Pine Pass](docs/pine_pass.png) | ![Night Drive](docs/night_drive.png) | ![Neon City](docs/neon_city.png) |
+| ![Pine Pass](docs/pine_pass.png) | ![Foggy Moor](docs/foggy_moor.png) | ![Night Drive](docs/night_drive.png) |
+| ![Neon City](docs/neon_city.png) | | |
 
 ## Playing
 
@@ -24,13 +25,15 @@ on. The wheel you turn is the one that steers.
 | Turn the wheel's direction round | SELECT | |
 | Back to the title | RESET | RESET |
 
-- **Reach the next gate** before the clock runs out. It adds time, and the scenery changes as you drive through: there's no stopping. After the fifth
+- **Reach the next gate** before the clock runs out. It adds time, and the scenery changes as you drive through: there's no stopping. After the sixth
   stage they come round again, with less time at each gate.
 - **Passing** a car is worth 100 points, the next one 200, and so on up to 800, as long as you keep passing: a bump, a crash or a
   couple of seconds without one starts it again. A **close** pass is worth double.
 - **Bends** push you outwards, and the faster you go the harder they push. Smoke and a squeal mean the tyres are letting go: lift off, or you'll slide
   into the signs. The hard ones tighten as you go in, and the tightest want about 130 km/h.
-- **Cars change lanes**, more of them on each stage, and from the middle lane they like to move into yours.
+  Later stages have runs of them: left, right, left, right.
+- **Cars change lanes** in front of you, more often on each stage, and more like to move into your way than out of it.
+- **In the fog** a car is a dim red shape until your headlights reach it.
 - **Off the road** is slow. What stands beside it will stop you dead, or if it's small, halve your speed.
 - Each second left at a gate is worth 100 points, and stays on the clock.
 
@@ -41,7 +44,7 @@ the console is switched off.
 
 An AstroCart, or an emulator that has its math unit and both POKEYs (`$0440` and `$0450`). It's a 128K SuperGame image, NTSC.
 
-**It has only been run in an emulator so far**, not on a console. If the wheel turns the wrong way, press SELECT, and please open an
+It has been played on a console with an AstroCart, loaded over USB. If the wheel turns the wrong way, press SELECT, and please open an
 issue.
 
 ## Building

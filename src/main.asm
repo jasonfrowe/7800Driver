@@ -123,6 +123,15 @@ main_loop
     jmp main_loop
 
 picture
+    lda far_k               ; the fog comes in, or lifts
+    cmp i_far
+    beq .seen
+    bcc .lifts
+    dec far_k
+    bne .seen
+.lifts
+    inc far_k
+.seen
     jsr bucket
     jsr road
     lda cur
@@ -593,8 +602,8 @@ light
     sta CTRL
     rts
 
-font_rom = $8000
-logo_rom = $8800
+font_rom = $A200           ; (after the sixth stage)
+logo_rom = $AA00
 
 END_C000 = .
     if . > $FF7A

@@ -4,7 +4,7 @@
     python3 tools/build.py            assemble what's in src/ (needs wasmtime only)
     python3 tools/build.py --assets   first make src/gen again (the pictures need numpy and Pillow)
 
-The cart is 128K: seven 16K banks at $8000 (the road, five stages, the font), and 16K fixed at $C000.
+The cart is 128K: seven 16K banks at $8000 (the road, six stages, the font after the last), and 16K fixed at $C000.
 """
 import re
 import subprocess
@@ -55,8 +55,8 @@ def main():
     main16 = out.read_bytes()
     if len(main16) != 0x4000:
         sys.exit(f"the main part is {len(main16)} bytes, not 16K")
-    banks = [(GEN / "road.bin").read_bytes()] + [(GEN / f"stage{n}.bin").read_bytes() for n in range(1, 6)]
-    banks.append((GEN / "font.bin").read_bytes() + (GEN / "logo.bin").read_bytes())
+    banks = [(GEN / "road.bin").read_bytes()] + [(GEN / f"stage{n}.bin").read_bytes() for n in range(1, 7)]
+    banks[6] += ((GEN / "font.bin").read_bytes() + (GEN / "logo.bin").read_bytes())
     out.write_bytes(b"".join(b.ljust(0x4000, b"\0") for b in banks) + main16)
     r = wasm(B, str(ROOT / "tools/dasm/7800sign.wasm"), "-w", "driver.bin")
     if r.returncode:

@@ -11,7 +11,7 @@ ST_ENTRY = 4
 GRIP     = 256              ; the most the tyres hold in a bend, 1/256 pixel a step
 VMAX     = 48               ; the top speed, 1/256 segment a step
 KERB     = 96
-NSTAGE   = 5
+NSTAGE   = 6
 
     SUBROUTINE
 game_step
@@ -746,18 +746,17 @@ traffic
     lda car_h,x             ; in sight, and not too near to be fair
     cmp #5
     bcc .near
-    cmp #24
+    cmp #17                 ; (further off it's too small to notice)
     bcs .near
-    lda round               ; more of them the further we get: 2 in 256 steps, and 3 more a stage
+    lda round               ; more of them the further we get: 12 in 256 steps, and 4 more a stage
     beq .r0
-    lda #5
+    lda #NSTAGE
 .r0
     clc
     adc stage
-    sta t2
     asl
-    adc t2
-    adc #2
+    asl
+    adc #12
     sta t2
     lda M_RND
     cmp t2
@@ -797,6 +796,13 @@ traffic
 ; change: car X goes to the next lane, if there's room. From the middle one, it's likely to be ours
     SUBROUTINE
 change
+    jsr gap                 ; it's in our way: one in four gets out of it
+    cmp #30
+    bcs .go
+    lda M_RND
+    and #3
+    bne .stay
+.go
     ldy #1
     lda car_x,x
     bne .to
@@ -848,6 +854,7 @@ change
     adc stage
     sta car_vh,x
 .r
+.stay
     rts
 
 ; gap: how far to the side of us car X is, in A

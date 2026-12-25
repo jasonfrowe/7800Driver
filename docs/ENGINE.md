@@ -7,8 +7,8 @@
 | Bank | |
 |---|---|
 | 0 | the road's pictures; mapped at `$8000` whenever a picture is showing |
-| 1-5 | a stage each: scenery, cars, mountains, palettes, the road. Copied to RAM on a black screen when a game starts, then while we drive |
-| 6 | the font, the clock's big numbers and the title's letters |
+| 1-6 | a stage each: scenery, cars, mountains, palettes, the road. Copied to RAM on a black screen when a game starts, then while we drive |
+| 6 | (after the sixth stage, from `$A200`) the font, the clock's big numbers and the title's letters |
 | 7 | fixed at `$C000`: all the code, the music, the tables |
 
 Cart RAM: two sets of the rows' display lists (`$4000`, `$4B00`), the font (`$5600`), the stage's pictures (`$5E00-$7FFF`). `src/ram.asm` has
@@ -57,6 +57,14 @@ when it's out of sight:
 
 Segments go on counting, but from the page the last gate was in (`gate_was`, `gate_at`), so they never run out.
 
+## Fog
+
+`sight` in `tools/stages.py`, `far_k` in the program: the first corner that isn't there, 7 on Foggy Moor and `CLEAR` (25) elsewhere. It goes there by one a picture, so the fog comes in and
+lifts. The perspective puts segment 9 only ten rows under the horizon, so that alone hides little: the road also stops at row `fog_row`, always the same one, or its edge would shake as the
+segments pass. Above it is the last colour of the sky. The mountains stay sunk. From `GHOST` segments on, cars have the mountains' palette (dark, with red lights).
+
+The strings the program shows are in bank 0, beside the pictures of the road (`TEXT` in `tools/gfx.py`), so bank 0 must be in when text is written.
+
 ## Bank switches on the AstroCart
 
 Not like the emulator's. The cart copies the new bank into fast memory, which takes 243 us, four lines and a bit. MARIA can't read the bank until that's
@@ -97,12 +105,12 @@ smoke and squeal, and the car's nose goes right round into the bend. Full lock i
 | km/h, of 240 | 220 | 190 | 170 | 155 | 145 | 130 |
 
 About a seventh more can be held with the wheel. Past that the car goes off, and as long as it slides the grass doesn't slow it, so it reaches the signs. Lifting off
-takes the speed from top to 130 in just over a second, and a bend is in sight for two. The hard ones have a gentler stretch first, and the road eases by 6 a segment, so they tighten.
+takes the speed from top to 130 in just over a second, and a bend is in sight for two. The hard ones have a gentler stretch first, and the road eases by up to 14 a segment, quick enough for left, right, left, right, so they tighten.
 
 ## Traffic
 
-Six cars, that keep to a lane's speed. One that's from 5 to 24 segments ahead may move to the next lane if there's room (`change`, `src/game.asm`). The chance, each step, is
-2 in 256 on the first stage, 3 more on each after it, and 15 more from the second round on. One we've passed is
+Six cars, that keep to a lane's speed. One that's from 5 to 16 segments ahead, where it can be seen to, may move to the next lane if there's room (`change`, `src/game.asm`). The chance, each step, is
+12 in 256 on the first stage, 4 more on each after it, and 24 more from the second round on. One that's in our way only takes one in four of its chances. One we've passed is
 used again, far ahead, as soon as it's out of sight: if it stayed, it would come past when we'd hit something, and look like a second copy of the car we hit.
 
 ## The sky
