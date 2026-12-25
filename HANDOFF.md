@@ -13,7 +13,7 @@ playing it:
    `tools/music.py`, and the engine (`eng_v`) and the squeal are quieter.
    Then: "game play is getting better".
 5. High score names couldn't be dialled in: the wheel's place was the letter, 3 lines each, and Jason's pot doesn't turn far enough one way for A to E. Now a lean steps through
-   the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). **Not tried by Jason yet.**
+   the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). Jason hasn't said how that is.
 6. Non-stop racing: a gate adds time and changes the scenery, without a pause. `load_step` in `src/track.asm`; `docs/ENGINE.md`, "Through a gate". The clock is `time` (a game's
    start) and `extra` (at each gate) in `tools/stages.py`, less 8 seconds a round (item 12). The stage clear screen has gone.
 7. On the real console with the AstroCart, the sky went black or grey at a gate and the car stuck, though the game went on. What fits: bank switches in the middle of the picture cost
@@ -38,7 +38,10 @@ playing it:
    and 10, 8, 6, 4 and 2 s more for levels 2 to 6, then 8 less a round. By sums, traffic that costs 4 s a stage ends it on level 12, 6 s on level 10, 8 s on 7, 10 s on 6, and none at all
    on 15. Jason's about 6, from 17 s left on level 1. If bends, lengths or the top speed change, measure again.
 13. Jason ran out of time on level 5, 133340 points, with 4 or 5 cars hit a level: by the sums (10 s a stage) it's level 6, and `--hands good` ends on 5 too. In the fog, cars were seen
-   too soon to surprise: now from 4 segments, not 7, with the road as before (`HIDE` in `src/ram.asm`). The clock is as it was. **Not tried by Jason yet.**
+   too soon to surprise: now from 4 segments, not 7, with the road as before (`HIDE` in `src/ram.asm`). The clock is as it was. Jason: "Okay. This is good."
+
+**So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Next is a two-player mode, on the branch `two-player`:
+see `docs/TWO_PLAYER.md` there.
 
 ## What has been checked, in the emulator
 
@@ -59,7 +62,7 @@ playing it:
 - **The paddle on a real console**: its direction, its range, how steady it is. By the circuit, clockwise charges sooner, and the game takes
   that as right. The emulator's own paddle goes the other way, so `tools/play.sh` reverses it, in a `cfg/` of its own. SELECT swaps it
   if that's wrong.
-- **How it feels now**: the numbers are `LOCK`, `GRIP` and `VMAX` (`src/game.asm`), how often cars change lanes (`.steady` there), and `time` in `tools/stages.py`.
+- **To tune how it feels**: the numbers are `LOCK`, `GRIP` and `VMAX` (`src/game.asm`), how often cars change lanes (`.steady` there), and `time` in `tools/stages.py`.
 - **How the music sounds to a person.** It was recorded from the emulator and measured: the bass is in tune, and under 1% of it clips.
 - The SaveKey on a real console. `$7A80-$7A9C` isn't reserved in AtariAge's list.
 - PAL. The header says NTSC.
@@ -68,4 +71,4 @@ playing it:
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- 10 bytes are left in the fixed bank: make room before adding anything.
+- 10 bytes are left in the fixed bank: make room before adding anything. The songs and their tables are the biggest thing in it, nearly 5K.

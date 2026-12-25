@@ -44,6 +44,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 | `src/gen/` | made by the tools, and committed so that a build needs no numpy |
 | `tools/stages.py` | the stages: colours, scenery, bends, hills, times |
 | `tools/gfx.py` | draws everything, and packs it |
+| `docs/MANUAL.md` | the player's manual: keep it true when the rules, the clock or the stages change |
 
 ## Rules
 

@@ -25,19 +25,13 @@ on. The wheel you turn is the one that steers.
 | Turn the wheel's direction round | SELECT | |
 | Back to the title | RESET | RESET |
 
-- **Reach the next gate** before the clock runs out. It adds time, and the scenery changes as you drive through: there's no stopping. After the sixth
-  stage they come round again, with much less time at each gate.
-- **Passing** a car is worth 100 points, the next one 200, and so on up to 800, as long as you keep passing: a bump, a crash or a
-  couple of seconds without one starts it again. A **close** pass is worth double.
-- **Bends** push you outwards, and the faster you go the harder they push. Smoke and a squeal mean the tyres are letting go: lift off, or you'll slide
-  into the signs. The hard ones tighten as you go in, and the tightest want about 130 km/h.
-  Later stages have runs of them: left, right, left, right.
-- **Cars change lanes** in front of you, more often and more quickly on each stage, and more like to move into your way than out of it.
-- **In the fog** a car is a dim red shape until your headlights reach it.
-- **A bump** halves your speed, and the gas does nothing for most of a second: about two seconds lost. **A crash** stops you dead for three, and you start again
-  from nothing: more than five lost.
-- **Off the road** is slow. What stands beside it is a crash, or if it's small, a bump.
-- Each second left at a gate is worth 100 points, and stays on the clock (99 at most). You'll need them: each gate adds less than the last, for the road it opens.
+- **Reach the next gate** before the clock runs out. It adds time, what you had left stays on the clock, and the scenery changes as you drive through: there's no
+  stopping. Each gate gives less than the last. After the sixth stage they come round again, with more traffic and much less time.
+- **Passing** cars in a row is worth more each time, and a close pass is worth double.
+- **Lift off for bends**: smoke and a squeal mean the tyres are letting go.
+- **Bumps** cost about two seconds, and **crashes** more than five.
+
+**[The manual](docs/MANUAL.md)** has the rest: scoring, the stages, high scores, and how to get further.
 
 The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
 the console is switched off.
@@ -69,7 +63,7 @@ music again (`tools/build.py --assets`), it also needs `pip install -r requireme
   different palette.
 - **The paddle** is timed by interrupts all the way down the screen, while the main program gets on with the next picture.
 
-[docs/ENGINE.md](docs/ENGINE.md) has the details.
+[docs/ENGINE.md](docs/ENGINE.md) has the details, and [HANDOFF.md](HANDOFF.md) says where the project stands.
 
 ## Licence
 
