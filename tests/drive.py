@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
 EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
-NAMES = "state stage timer score late pics speed pos px crash hurt pval haspad car_h cars car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections round".split()
+NAMES = "state stage timer score late pics speed pos px crash hurt pval haspad car_h cars car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections round car_vh".split()
 
 
 def drive(out, stage=0, frames=5500, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lap=0, lua=ROOT / "tests/drive.lua"):
@@ -37,15 +37,15 @@ def main():
     ap.add_argument("--stage", type=int)
     ap.add_argument("--frames", type=int, default=5500)
     ap.add_argument("--snaps", default="")
-    ap.add_argument("--hands", default="", choices=("human",), help="slow to see and slow to turn, as a person is")
-    ap.add_argument("--how", default="", choices=("off", "ram", "flat"), help="drive badly: off the road, into the cars, or without ever lifting off the gas. That must cost crashes, bumps, or time off the road")
+    ap.add_argument("--hands", default="", choices=("human", "good"), help="human: slow to see and slow to turn, as a person is. good: a good player, who lifts off rather than hit a car")
+    ap.add_argument("--how", default="", choices=("off", "ram", "flat", "clear"), help="clear: no traffic, for the best time there is. Or drive badly: off the road, into the cars, or without ever lifting off the gas. That must cost crashes, bumps, or time off the road")
     ap.add_argument("--out", default=str(ROOT / "build/drive"))
     ap.add_argument("--tour", type=int, default=0, metavar="N", help="non-stop, from the first stage through N gates")
     ap.add_argument("--round", type=int, default=1, help="2: each stage with the second round's traffic")
     a = ap.parse_args()
     snaps = [int(x) for x in a.snaps.split(",") if x]
     if a.tour:
-        log = [x for x in drive(Path(a.out) / "tour", 0, 400 + 4000 * a.tour, snaps, how=a.how, hands=a.hands) if x["state"] in (2, 3)]
+        log = [x for x in drive(Path(a.out) / "tour", 0, 400 + 4000 * a.tour, snaps, how=a.how, hands=a.hands, lap=a.round - 1) if x["state"] in (2, 3)]
         log = log[:next((i + 1 for i, x in enumerate(log) if x["state"] == 3), len(log))]       # (the bot would play again)
         for x, y in zip(log, log[1:]):
             if y["state"] == 2 and y["stage"] == x["stage"]:         # the last frame, between gates
@@ -68,7 +68,7 @@ def main():
             print(f"stage {n + 1}: didn't finish: {log[-1] if log else 'nothing'}")
             bad += 1
             continue
-        ok = end["over"] == 0 and (end["state"] == 2 if not a.how else end["crashes"] > 0 if a.how == "off" else end["bumps"] > 0 if a.how == "ram" else end["off"] > 0)
+        ok = end["over"] == 0 and (end["state"] == 2 if a.how in ("", "clear") else end["crashes"] > 0 if a.how == "off" else end["bumps"] > 0 if a.how == "ram" else end["off"] > 0)
         got = log[-1]["stage"] != race["stage"]        # it has gone on into the next stage: is that all there?
         ok = ok and log[-1]["wrong"] == 0
         bad += not ok

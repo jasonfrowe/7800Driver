@@ -27,6 +27,7 @@ local function whole(stage)
   return bad
 end
 local phase, wrong = 0, 0
+local lap = tonumber(os.getenv("BOT_ROUND") or "0")
 local pv, pc, seen, hand, off = 0, 0, {}, 0, 0
 local f, was, wstage, crashes, bumps, dma, over = 0, -1, -1, 0, 0, 0, 0
 emu.register_frame_done(function()
@@ -47,7 +48,7 @@ emu.register_frame_done(function()
   if st == 0 or st == 4 then
     gas:set_value((f >= start and f % 40 < 6) and 1 or 0)
   elseif st == 2 then
-    if tonumber(os.getenv("BOT_ROUND") or 0) > 0 then mem:write_u8(A.round, tonumber(os.getenv("BOT_ROUND"))) end
+    if lap > 0 then mem:write_u8(A.round, lap); lap = 0 end
     local px = s16(r("px", 1), r("px", 2))
     local seg = r("pos", 2)
     local v = r("speed", 1)
@@ -75,6 +76,24 @@ emu.register_frame_done(function()
     for i = 1, 14 do bend = math.max(bend, math.abs(s16(mem:read_u8(A.t_cl + (seg + i) % 256), mem:read_u8(A.t_ch + (seg + i) % 256)))) end
     local lift = how ~= "flat" and v > math.sqrt(1.1 * GRIP * 256 / math.max(bend, 1) * 32 / (2 * PUSH))
     local steer = hold + (best - px) * 1.4
+    if os.getenv("BOT_HANDS") == "good" then                -- a good player: looks further for a way through, and lifts off rather than hit
+      local bc = 1e9
+      for _, lane in ipairs({-62, -31, 0, 31, 62}) do
+        local c = math.abs(lane - px) * .5
+        for i = 0, r("cars") do
+          local h = s8(r("car_h", i))
+          local x, t = s8(r("car_x", i)), s8(r("car_to", i))
+          if h >= 0 and h < 9 and math.min(math.abs(x - lane), math.abs(t - lane)) < 46 then c = c + 900 / (h + 1) end
+        end
+        if c < bc then best, bc = lane, c end
+      end
+      steer = hold + (best - px) * 1.6
+      for i = 0, r("cars") do
+        local h = s8(r("car_h", i))
+        if h >= 0 and h < 2 and math.abs(s8(r("car_x", i)) - px) < 44 and r("car_vh", i) < v then lift = true end
+      end
+    end
+    if how == "clear" then for i = 0, 8 do mem:write_u8(A.car_h + i, 20) end; steer = hold - px * 1.4 end
     if how == "ram" then                                    -- after the nearest car
       local near = 99
       for i = 0, r("cars") do

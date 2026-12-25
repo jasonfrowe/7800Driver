@@ -298,7 +298,7 @@ j_gate                      ; through it
     lda gate_at+1
     adc i_len+1
     sta gate_at+1
-    ; 100 points for each second left, and more time: three seconds less each round
+    ; 100 points for each second left, and more time: eight seconds less each round
     lda timer
     sta bonus
     ldx #10
@@ -309,7 +309,8 @@ j_gate                      ; through it
     bne .b10
     lda round
     asl
-    adc round
+    asl
+    asl
     sta t0
     lda i_extra
     sec

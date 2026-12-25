@@ -15,7 +15,7 @@ playing it:
 5. High score names couldn't be dialled in: the wheel's place was the letter, 3 lines each, and Jason's pot doesn't turn far enough one way for A to E. Now a lean steps through
    the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). **Not tried by Jason yet.**
 6. Non-stop racing: a gate adds time and changes the scenery, without a pause. `load_step` in `src/track.asm`; `docs/ENGINE.md`, "Through a gate". The clock is `time` (a game's
-   start) and `extra` (at each gate) in `tools/stages.py`, less 3 seconds a round. The stage clear screen has gone.
+   start) and `extra` (at each gate) in `tools/stages.py`, less 8 seconds a round (item 12). The stage clear screen has gone.
 7. On the real console with the AstroCart, the sky went black or grey at a gate and the car stuck, though the game went on. What fits: bank switches in the middle of the picture cost
    display list interrupts, and nothing put the count of them right. One dropped on purpose in the emulator did much the same. Now switches are in `n_end` only, and the count mends itself
    (docs/ENGINE.md, "Bank switches on the AstroCart"). Jason, on the console, loaded over USB: "It's working
@@ -32,16 +32,21 @@ playing it:
 11. Jason got to stage 7, and the clock ended it: a bump and a crash should take longer to get over, a crash the longest; more lane changes on later stages; "we want the player active on the
    paddles (think of Kaboom!)". A bump now costs 2.2 s (it was 1.0) and a crash 5.4 s (3.2), measured on a straight: `HURT` and `CRASHED` in `src/ram.asm`. What kept changes down wasn't the
    chance but the second each took, so cars cross faster as well (`cstep`): 60 to 102 changes a stage near us, 76 to 147 in the second round. 3 seconds more at the start and 5 at each
-   gate, or the test's driver, who bumps eight times a stage, stopped at the second. **Not tried by Jason yet.**
+   gate, or the test's driver, who bumps eight times a stage, stopped at the second.
+12. Jason was at level 20 "and still going strong", with 15 to 18 s left at every gate: tune what a gate gives. It had been set by the test's driver, ten seconds a stage slower than Jason,
+   and fell by only 3 a round. **The clock is now set from an empty road's times** (`drive.py --how clear`): 56, 62, 62, 57, 64 and 72 s from a standstill, 2.4 less through a gate. `extra` is that
+   and 10, 8, 6, 4 and 2 s more for levels 2 to 6, then 8 less a round. By sums, traffic that costs 4 s a stage ends it on level 12, 6 s on level 10, 8 s on 7, 10 s on 6, and none at all
+   on 15. Jason's about 6, from 17 s left on level 1. If bends, lengths or the top speed change, measure again. **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 
-- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): from a standing start, home on four stages with 2 to 7 s left, and just out of time on Red Mesa and
-  Foggy Moor (a real game brings seconds along to those), never off the road, 3 to 11 bumps. `--round 2`: home on all but Red Mesa. **It knows where cars are in the fog, so it says nothing of how hard that is for a person.**
-- `--tour 6 --hands human`: non-stop, with 7, 4, 4, 1 and 5 seconds left at the first five gates; the run ends before the sixth.
+- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): from a standing start, home on four stages, out of time on Red Mesa
+  and Pine Pass, never off the road, 3 to 10 bumps. **It knows where cars are in the fog, so it says nothing of how hard that is for a person.**
+- `--tour 6`, non-stop: `--hands human` runs out on level 3 (with 2 s more a gate than now), `--hands good` on level 5, after 11, 10, 14 and 2 s left. On an empty road the clock comes out as the sums say, in
+  the second round too.
 - Each stage's drive goes on through the gate, and then all of the cartridge's RAM that's the stage's is compared with its file: no byte is wrong.
   Every frame around the six gates was looked at by a script for flashes in the sky: none.
-- `--how flat`: never lifting off the gas runs out of time on every stage.
+- `--how flat`: never lifting off the gas gets home on Palm Coast only.
 - Late pictures: none in the fog, 1 to 13% on the others, and 29% on Palm Coast in the second round, with nine cars.
 - `tests/lost.py`: the count of interrupts made wrong 57 times in each of two stages; right again within 3 frames, with the paddle's reading.
 - `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
@@ -61,4 +66,4 @@ playing it:
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- **No bytes are left in the fixed bank**: make room before adding anything.
+- 14 bytes are left in the fixed bank: make room before adding anything.

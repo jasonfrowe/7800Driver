@@ -26,7 +26,7 @@ on. The wheel you turn is the one that steers.
 | Back to the title | RESET | RESET |
 
 - **Reach the next gate** before the clock runs out. It adds time, and the scenery changes as you drive through: there's no stopping. After the sixth
-  stage they come round again, with less time at each gate.
+  stage they come round again, with much less time at each gate.
 - **Passing** a car is worth 100 points, the next one 200, and so on up to 800, as long as you keep passing: a bump, a crash or a
   couple of seconds without one starts it again. A **close** pass is worth double.
 - **Bends** push you outwards, and the faster you go the harder they push. Smoke and a squeal mean the tyres are letting go: lift off, or you'll slide
@@ -37,7 +37,7 @@ on. The wheel you turn is the one that steers.
 - **A bump** halves your speed, and the gas does nothing for most of a second: about two seconds lost. **A crash** stops you dead for three, and you start again
   from nothing: more than five lost.
 - **Off the road** is slow. What stands beside it is a crash, or if it's small, a bump.
-- Each second left at a gate is worth 100 points, and stays on the clock.
+- Each second left at a gate is worth 100 points, and stays on the clock (99 at most). You'll need them: each gate adds less than the last, for the road it opens.
 
 The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
 the console is switched off.

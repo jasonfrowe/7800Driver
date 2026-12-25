@@ -1102,15 +1102,7 @@ stage_enter
     lda #0
     sta autop
     jsr stage_load
-    lda i_time              ; later rounds have less time
-    ldx round
-    beq .t
-    sec
-    sbc #4
-    dex
-    beq .t
-    sbc #3
-.t
+    lda i_time
     sta timer
     lda #60
     sta tsub
