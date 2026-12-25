@@ -13,14 +13,14 @@ two POKEYs play the music.
 
 ## Playing
 
-Plug the paddles into the **first port**. Turn the wheel to the middle and press its button: where it is then is straight on, and
-that button is the gas.
+Plug the paddles into the **first port**. Turn either wheel to the middle and press a button: where it is then is straight
+on. The wheel you turn is the one that steers.
 
 | | paddle | joystick |
 |---|---|---|
 | Steer | the wheel | left / right |
-| Gas | the button you started with | button |
-| Brake | the other paddle's button | down |
+| Gas | either paddle's button | button |
+| Brake | lift off the gas | down |
 | Turn the wheel's direction round | SELECT | |
 | Back to the title | RESET | RESET |
 

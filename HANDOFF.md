@@ -1,16 +1,18 @@
 # Handoff
 
 2026-12-24. The game is complete, from the title to the high scores: five stages, music, a SaveKey. **It has only been run in the
-a7800 emulator, headless, by scripts and a bot. Nobody has played it yet, by hand or on a console.**
+a7800 emulator, by scripts and a bot, but for one try by hand.** That one couldn't be played: one paddle steered and the other's button
+was the gas. Now the wheel that's turned steers, and either button is the gas. That fix has yet to be tried by hand.
 
 ## What has been checked, in the emulator
 
-- `tests/drive.py`: the bot gets home on every stage, with 11 to 14 seconds left. No line of the screen runs out of DMA time.
-- Late pictures (more than two frames), of about 1,600 a stage: Palm Coast 5%, Red Mesa 3%, Pine Pass 6%, Night Drive 2%, Neon City 12%. The
+- `tests/drive.py`: the bot gets home on every stage, with 11 to 16 seconds left. No line of the screen runs out of DMA time.
+- Late pictures (more than two frames), of about 1,600 a stage: Palm Coast 9%, Red Mesa 6%, Pine Pass 8%, Night Drive 4%, Neon City 16%. The
   game keeps its speed when one is late.
 - `--how off`: driving off the road crashes. `--how ram`: running into cars costs speed.
 - `tests/flow.py`: title, a race, game over, a name, the score still there after a restart, with a paddle and with a joystick; SELECT; all
   five stages and on into the sixth, where they start again.
+- `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
 - The paddle, turned slowly by the emulator from end to end: the count follows it evenly, and full lock is within reach both ways.
 
 ## What hasn't

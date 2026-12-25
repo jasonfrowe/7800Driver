@@ -24,7 +24,7 @@ sky_i       ds 1
 ev_cnt      ds 1    ; interrupts to the next colour change
 ev_i        ds 1
 shown       ds 1    ; the display lists on the screen, 0 or 1
-pcnt        ds 1    ; interrupts before the paddle's capacitor was charged
+pcnt        ds 2    ; interrupts before each paddle's capacitor was charged
 
 ; the road being drawn (road.asm)
 p_lo1       ds 2    ; a pointer to each byte of a row's two headers
@@ -196,11 +196,14 @@ rowdli      ds 2    ; the row with an extra interrupt, or $FF
 grows       ds 1    ; and of the one being built
 sky_col     ds 7
 pal_dirty   ds 1
-pval        ds 1    ; the paddle: lines to charge it, over two frames
-pt_a        ds 1
-pt_b        ds 1
+pval        ds 2    ; the two paddles: lines to charge them, over two frames
+pt_a        ds 2
+pt_b        ds 2
+wref        ds 2    ; where each was when it last counted as turned
+wheel       ds 1    ; the paddle that steers, 0 or 1: the last one turned
+turned      ds 1    ; one has been, since the title came up
 pgood       ds 1    ; frames it has charged in
-wcentre     ds 1
+wcentre     ds 2    ; straight on, for each
 haspad      ds 1
 inp_b       ds 1
 gen         ds 2    ; the next segment to make
@@ -228,7 +231,6 @@ ent         ds 1
 initials    ds 3
 bonus       ds 1
 crside      ds 1    ; the side we crashed on
-gasbit      ds 1    ; the paddle button that started the game: the gas. The other's the brake
 lastseg     ds 1
 closep      ds 1
 round       ds 1

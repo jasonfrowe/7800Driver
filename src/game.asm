@@ -43,6 +43,7 @@ set_state                   ; A
     rts
 
 ; ---------------------------------------------------------------------------
+TURNED = 10                 ; a paddle that has moved this far is being turned
 ; inputs: joy, joyhit, steer. The wheel is a paddle in the first port, or a joystick
 ; that turns one for you.
     SUBROUTINE
@@ -80,27 +81,37 @@ inputs
     ora #$10
     sta t0
     bne .got
-.pad                        ; its buttons are a joystick's right and left
+.pad                        ; the paddles' buttons are a joystick's right and left. Either is the gas
+    lda t0
+    and #$0C
+    beq .ng
+    lda #$10
+.ng
+    sta t1
     lda t0
     and #$C0
-    sta t1
-    lda t0
-    and gasbit
-    beq .ng
-    lda t1
-    ora #$10
-    sta t1
-.ng
-    lda gasbit
-    eor #$0C
-    and t0
-    beq .nb
-    lda t1
-    ora #$02                ; the brake, as a joystick's down
-    sta t1
-.nb
-    lda t1
+    ora t1
     sta t0
+    ; and the wheel is the one that was last turned: whichever is in your hands
+    ldx #1
+.turn
+    sec
+    lda pval,x
+    sbc wref,x
+    bcs .up
+    eor #$FF
+    adc #1
+.up
+    cmp #TURNED
+    bcc .still
+    lda pval,x
+    sta wref,x
+    stx wheel
+    lda #1
+    sta turned
+.still
+    dex
+    bpl .turn
 .got
     lda t0
     sta joy
@@ -121,9 +132,10 @@ inputs
     lda haspad
     beq .joy
     ; the paddle: clockwise charges faster. 45 lines either way is full lock
-    lda wcentre
+    ldx wheel
+    lda wcentre,x
     sec
-    sbc pval
+    sbc pval,x
     ldx rev
     beq .r1
     eor #$FF
@@ -843,6 +855,15 @@ title_enter
 s_title
     lda pgood               ; is there a paddle? It charges, frame after frame
     cmp #24
+    bcs .there
+    ldx pval                ; they're not steady yet
+    stx wref
+    ldx pval+1
+    stx wref+1
+    ldx #0
+    stx wheel
+    stx turned
+.there
     lda #0
     rol
     cmp haspad
@@ -867,12 +888,20 @@ s_title
     lsr
     lsr
     lsr
-    and #$0C                ; either button; it's the gas from now on
+    and #$0C                ; either button
     beq .go
-    cmp #$0C
-    beq .go
-    sta gasbit
-    lda pval                ; and where the wheel is now is straight on
+    ldx turned              ; no wheel turned yet: the one that button's on
+    bne .known
+    ldx #0
+    and #$08
+    bne .first
+    inx
+.first
+    stx wheel
+.known
+    ldx #1                  ; and where the wheels are now is straight on
+.cen
+    lda pval,x
     cmp #78
     bcs .c1
     lda #78
@@ -881,7 +910,9 @@ s_title
     bcc .c2
     lda #122
 .c2
-    sta wcentre
+    sta wcentre,x
+    dex
+    bpl .cen
     bne .start
 .stick
     lda joyhit

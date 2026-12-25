@@ -55,6 +55,9 @@ every other line.
 `steer = (centre - lines) x 1.5`, 64 at most, so 45 lines either way is full lock. On a real paddle clockwise has less resistance, and charges
 sooner. The centre is wherever the wheel is when the button starts the game, within reason (78 to 122 lines).
 
+Both paddles of the pair are timed, and the last one to move by `TURNED` steers; either button is the gas. So it doesn't matter which
+paddle is picked up, or how an adapter orders them. If neither has moved when a game starts, it's the one whose button was pressed.
+
 A paddle is only looked for on the title: `pgood` counts the frames in which something charged. Turned nearly all the way to the left it
 takes longer than the screen lasts, and the title asks for one. In a race that's full lock, as it should be.
 

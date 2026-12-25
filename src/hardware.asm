@@ -3,6 +3,7 @@
 INPTCTRL = $01
 VBLANK   = $01      ; the TIA's, once INPTCTRL is locked: bit 7 grounds the paddles' capacitors
 INPT0    = $08
+INPT1    = $09
 INPT4    = $0C
 AUDC0    = $15
 AUDC1    = $16

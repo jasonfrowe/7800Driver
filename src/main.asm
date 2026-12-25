@@ -148,8 +148,12 @@ n_row
     beq .ev
 .poll
     lda INPT0
-    bmi .r
+    bmi .p1
     inc pcnt
+.p1
+    lda INPT1
+    bmi .r
+    inc pcnt+1
 .r
     pla
     rti
@@ -191,6 +195,7 @@ n_sky
     sta VBLANK
     lda #0
     sta pcnt
+    sta pcnt+1
 .r1
     cpx #S_ROWS
     bne .r
@@ -204,8 +209,12 @@ n_sky
     lda ev_n,x
     sta ev_cnt
     lda INPT0
-    bmi .r
+    bmi .p1
     inc pcnt
+.p1
+    lda INPT1
+    bmi .r
+    inc pcnt+1
 .r
     pla
     tax
@@ -229,31 +238,40 @@ n_end
     lda #>n_sky
     sta nmi_vec+1
 
-    ; the paddle: the lines it took, from this frame and the one before last, as the two
+    ; the paddles: the lines each took, from this frame and the one before last, as the two
     ; buffers' interrupts are two lines apart
-    lda pcnt
+    ldy #0                  ; is there one?
+    ldx #1
+.pot
+    lda pcnt,x
     asl
     adc #14
     adc shown               ; in 2 lines: 14 + 2 n, 15 + 2 n
     pha
     clc
-    adc pt_b
-    sta pval
-    lda pt_a
-    sta pt_b
+    adc pt_b,x
+    sta pval,x
+    lda pt_a,x
+    sta pt_b,x
     pla
-    sta pt_a
-    lda INPT0
-    bpl .nopad
-    lda pcnt
-    beq .nopad              ; high all along: it's not a paddle
+    sta pt_a,x
+    lda INPT0,x
+    bpl .low
+    lda pcnt,x
+    beq .low                ; high all along: it's not a paddle
+    iny
+.low
+    dex
+    bpl .pot
     lda pgood
+    cpy #0
+    beq .nopad
     cmp #255
     beq .pd
     inc pgood
     bne .pd
 .nopad
-    lda pgood
+    cmp #0
     beq .pd
     dec pgood
 .pd
