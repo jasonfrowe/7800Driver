@@ -18,7 +18,7 @@ EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
 NAMES = "state stage timer score late pics speed pos px crash pval haspad car_h car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections".split()
 
 
-def drive(out, stage=0, frames=4600, snaps=(), start=150, joy="paddle", cfg=None, how="", hands=""):
+def drive(out, stage=0, frames=4600, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lua=ROOT / "tests/drive.lua"):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     for p in (out / "a7800").glob("*.png"):
@@ -28,7 +28,7 @@ def drive(out, stage=0, frames=4600, snaps=(), start=150, joy="paddle", cfg=None
                BOT_SNAPS=",".join(map(str, snaps)), BOT_STAGE=str(stage), BOT_START=str(start), BOT_HOW=how, BOT_HANDS=hands, BOT_GEN=str(ROOT / "src/gen"))
     subprocess.run([str(EMU / "mame64"), "a7800", "-cart", str(ROOT / "build/7800_Driver.a78"), "-joy1", joy, "-video", "none", "-sound", "none", "-nothrottle",
                     "-seconds_to_run", str(frames // 60 + 5), "-snapshot_directory", str(out), "-cfg_directory", str(cfg or out / "cfg"), "-nvram_directory", str(out / "nv"),
-                    "-autoboot_script", str(ROOT / "tests/drive.lua"), "-skip_gameinfo", "-nomouse"], cwd=EMU, env=env, stdin=subprocess.DEVNULL, capture_output=True)
+                    "-autoboot_script", str(lua), "-skip_gameinfo", "-nomouse"], cwd=EMU, env=env, stdin=subprocess.DEVNULL, capture_output=True)
     return [dict(zip(w[1::2], map(int, w[2::2])), f=int(w[0])) for w in (x.split() for x in (out / "log.txt").read_text().splitlines())]
 
 

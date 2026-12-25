@@ -41,10 +41,13 @@ M_RND   = $043E
 PKA     = $0450
 PKB     = $0440
 
+TIMINT  = $0285     ; bit 7: the timer has run out
+TIM64T  = $0296
+
 ; --- the banks ----------------------------------------------------------------
 BANKSW  = $8000
 ; 0 is the road (tools/gfx.py), and is in whenever there's a picture. 1-5 are the stages, copied from while it's black:
 B_PICS  = $8000     ; $2200 bytes for PICS
-B_LUT   = $A200     ; 320: where the pictures are
-B_INFO  = $A340     ; 64: palettes and so on
-B_ROAD  = $A380     ; 128: the road's sections
+B_LUT   = $A000     ; the last two of those pages. 320: where the pictures are
+B_INFO  = $A140     ; 64: palettes and so on
+B_ROAD  = $A180     ; 128: the road's sections

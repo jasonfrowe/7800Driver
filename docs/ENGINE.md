@@ -43,9 +43,9 @@ Pictures are stored from the bottom row up, with a row's upper line a page above
 
 ## Through a gate
 
-The next stage comes in while this one is on the screen (`load_step`, `src/track.asm`). MARIA reads the road's bank for the 64 rows only, so from
-the bottom of a picture until 28 lines before the rows of the next, another bank can be there: enough for 3 x 64 bytes a picture. The parts that differ have
-pages of their own, in the same place in every stage (`tools/gfx.py`), and each is copied when it's out of sight:
+The next stage comes in while this one is on the screen: `load_step` (`src/track.asm`) says what, and `n_end`, the interrupt at the bottom of the
+picture, copies 128 bytes of it a frame. The parts that differ have pages of their own, in the same place in every stage (`tools/gfx.py`), and each is copied
+when it's out of sight:
 
 | Segments to the gate | |
 |---|---|
@@ -56,6 +56,16 @@ pages of their own, in the same place in every stage (`tools/gfx.py`), and each 
 | after it | the mountains rise, and then low scenery is copied. A stage's first stretch has none |
 
 Segments go on counting, but from the page the last gate was in (`gate_was`, `gate_at`), so they never run out.
+
+## Bank switches on the AstroCart
+
+Not like the emulator's. The cart copies the new bank into fast memory, which takes 243 us, four lines and a bit. MARIA can't read the bank until that's
+done, and if the cart was loaded over USB the 6502 is stopped meanwhile: a display list interrupt that comes then is lost. So the only place for a switch while
+there's a picture is `n_end`, which has no other interrupt for 58 lines.
+
+The interrupts are told apart by counting, and one lost used to leave the sky's colours and the paddle wrong for good. Now `n_end` starts a timer of 43 lines, which must have
+run out by the next interrupt. If not, `n_sync` looks for the one that does come after such a gap: it's the first of a frame. `tests/lost.py` upsets the count and
+sees that it comes right.
 
 ## Time
 

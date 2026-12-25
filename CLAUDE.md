@@ -17,13 +17,14 @@ python3 tests/drive.py --how off --frames 4700  off the road: it must crash.  --
 python3 tests/drive.py --tour 6 --hands human   non-stop through six gates, for the clock (2 minutes: run it in the background)
 python3 tests/drive.py --how flat --hands human  never off the gas: it must go off the road
 python3 tests/balance.py OUT                    left and right are worth the same, wherever the paddle starts (10 s)
+python3 tests/lost.py OUT                       interrupts lost, as on the real cart: the count must come right (20 s)
 python3 tests/paddles.py OUT                    either wheel with either button (5 s)
 python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
 .venv/bin/python tools/shots.py DIR OUT.png     a run's pictures side by side
 .venv/bin/python tools/make_gif.py              the README's pictures and GIF
 ```
 
-Run `drive.py`, with `--hands human` too, the `--how`s, `balance.py`, `paddles.py` and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
+Run `drive.py`, with `--hands human` too, the `--how`s, `balance.py`, `lost.py`, `paddles.py` and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
 a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /dev/null`, or it hangs.
 
 ## Where things are
@@ -46,7 +47,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 
 - **The NMI must never touch the math unit.** The main program would find its answers changed.
 - **Never INC, DEC or shift a math unit register**: what's read at `M_A` and `M_B` is the product, not what was written.
-- **Switch banks only on a black screen** (`black`, then `light`), or as `load_step` does, with `sky_i` below `TOP`, and back to 0 at once: MARIA reads the road from `$8000`.
+- **Switch banks only on a black screen** (`black`, then `light`), or in `n_end`. On the AstroCart a switch takes four lines and can cost an interrupt, which the emulator doesn't show (docs/ENGINE.md).
 - A stage's last 28 segments have no tall scenery and its first stretch no low: the pictures are replaced then (docs/ENGINE.md, "Through a gate").
 - A picture and a game step together must fit in two frames: about 44,000 cycles after DMA. `drive.py` counts the late ones; profile with
   `A7800_PROFILE` and `tools/pcprof.py`.

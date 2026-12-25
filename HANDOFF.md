@@ -15,7 +15,10 @@ playing it:
 5. High score names couldn't be dialled in: the wheel's place was the letter, 3 lines each, and Jason's pot doesn't turn far enough one way for A to E. Now a lean steps through
    the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). **Not tried by Jason yet.**
 6. Non-stop racing: a gate adds time and changes the scenery, without a pause. `load_step` in `src/track.asm`; `docs/ENGINE.md`, "Through a gate". The clock is `time` (a game's
-   start) and `extra` (at each gate) in `tools/stages.py`, less 3 seconds a round. The stage clear screen has gone. **Not tried by Jason yet.**
+   start) and `extra` (at each gate) in `tools/stages.py`, less 3 seconds a round. The stage clear screen has gone.
+7. On the real console with the AstroCart, the sky went black or grey at a gate and the car stuck, though the game went on. What fits: bank switches in the middle of the picture cost
+   display list interrupts, and nothing put the count of them right. One dropped on purpose in the emulator did much the same. Now switches are in `n_end` only, and the count mends itself
+   (docs/ENGINE.md, "Bank switches on the AstroCart"). **Not yet tried on the console.**
 
 ## What has been checked, in the emulator
 
@@ -31,6 +34,7 @@ playing it:
 - `--how off`: driving off the road crashes. `--how ram`: running into cars costs speed.
 - `tests/flow.py`: title, a race, game over, a name, the score still there after a restart, with a paddle and with a joystick; SELECT; all
   five gates and on into the second round.
+- `tests/lost.py`: the count of interrupts made wrong 57 times in each of two stages; right again within 3 frames, with the paddle's reading.
 - `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
 - The paddle, turned slowly by the emulator from end to end: the count follows it evenly, and full lock is within reach both ways.
 
@@ -48,4 +52,4 @@ playing it:
 
 - Neon City's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- About 85 bytes are left in the fixed bank.
+- About 80 bytes are left in the fixed bank.

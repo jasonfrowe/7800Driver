@@ -23,7 +23,7 @@ local function whole(stage)
   local b, bad = h:read("*a"), 0
   h:close()
   local function same(at, from, n) for i = 0, n - 1 do if mem:read_u8(at + i) ~= b:byte(from + i + 1) then bad = bad + 1 end end end
-  same(0x5E00, 0, 0x2200) same(A.lut_lo, 0x2200, 320) same(A.info, 0x2340, 64) same(A.sections, 0x2380, 128)
+  same(0x5E00, 0, 0x2200) same(A.lut_lo, 0x2000, 320) same(A.info, 0x2140, 64) same(A.sections, 0x2180, 128)
   return bad
 end
 local phase, wrong = 0, 0

@@ -491,8 +491,8 @@ def main():
     s_mem, s_at, s_end = place(t_end, shared)
     lows = {st["low"]: place(s_end, scen[st["low"]]) for st in STAGES}
     l_end = max(e for _, _, e in lows.values())
-    if l_end > 17 * 256:
-        sys.exit(f"no room: {l_end - 17 * 256} bytes a line too many")
+    if l_end > 16 * 256:                        # (the last two pages take the tables, just as they are in the bank)
+        sys.exit(f"no room: {l_end - 16 * 256} bytes a line too many")
     for n, st in enumerate(STAGES, 1):
         (t_mem, t_at, _), (l_mem, l_at, _) = talls[st["tall"]], lows[st["low"]]
         ram = np.zeros(0x2200, np.uint8)
@@ -508,7 +508,7 @@ def main():
         lut = bytes(a & 255 for a in at) + bytes(a >> 8 for a in at)
         lut += bytes(pals[i] << 5 | (-len(every[i][1][0][0]) & 31) for i in range(64))
         lut += bytes(len(p[0][0]) for _, p in every) + bytes(len(p) for _, p in every)
-        (GEN / f"stage{n}.bin").write_bytes(ram.tobytes() + lut + data(st))
+        (GEN / f"stage{n}.bin").write_bytes(ram.tobytes()[:0x2000] + lut + data(st))
     (GEN / "road.bin").write_bytes(road.tobytes())
     f = font()
     f[:, 192:] = big_digits()
@@ -533,7 +533,7 @@ def main():
     out += ["; what's copied for the next stage: its pages in PICS, in pairs", f"TALL_AT = {4 * 2}", f"TALL_N  = {(t_end + 255) // 256 * 2 - 8}",
             f"LOW_AT  = {s_end // 256 * 2}", f"LOW_N   = {(l_end + 255) // 256 * 2 - s_end // 256 * 2}"]
     (GEN / "gfx.asm").write_text("\n".join(out) + "\n")
-    print(f"pictures: free {17 * 256 - l_end} bytes a line in the stages, {sum(s[2] - s[1] for s in gaps.at)} beside the road")
+    print(f"pictures: free {16 * 256 - l_end} bytes a line in the stages, {sum(s[2] - s[1] for s in gaps.at)} beside the road")
     if "--sheet" in sys.argv:
         sheet(sys.argv[sys.argv.index("--sheet") + 1], cars, trucks, scen, cr, gates, players, fx)
 

@@ -22,20 +22,20 @@ stage_load                  ; stage, 0-4. Only on a black screen
     jsr copy_pages
     ldx #0
 .l
-    lda B_LUT,x
+    lda T_LUT,x
     sta lut_lo,x
     dex
     bne .l
     ldx #63
 .l2
-    lda B_LUT+256,x
+    lda T_LUT+256,x
     sta lut_h,x
     dex
     bpl .l2
     jsr info_get
     ldx #127
 .s
-    lda B_ROAD,x
+    lda T_ROAD,x
     sta sections,x
     dex
     bpl .s
@@ -92,12 +92,12 @@ stage_load                  ; stage, 0-4. Only on a black screen
     bpl .car
     rts
 
-; info_get: the stage's palettes and so on, from its bank, that's there now
+; info_get: the stage's palettes and so on, from its tables
     SUBROUTINE
 info_get
     ldx #63
 .l
-    lda B_INFO,x
+    lda T_INFO,x
     sta info,x
     dex
     bpl .l
@@ -110,12 +110,10 @@ info_get
     rts
 
 ; ---------------------------------------------------------------------------
-; load_step: the next stage comes in while we drive, once a picture. MARIA needs the road's bank for the 64 rows only, so
-; for as long as she's above them another can be there. What's replaced must be out of sight then: the job each part
-; waits for a distance to the gate. (tools/stages.py keeps scenery away from it, tools/gfx.py gives the parts pages of their own.)
-; 0 its road   1, 2 tall scenery   3 the mountains sink, and change   4 THE GATE: colours, time, music   5 they rise   6 low scenery
-TOP = S_FREE+1              ; sky_i is less: 28 lines at least before the rows
-LD_MAX = 3                  ; times 64 bytes a picture: about 3500 cycles
+; load_step: the next stage comes in while we drive. n_end does the copying; this says what, once a picture. What's replaced
+; must be out of sight then, so each job waits for a distance to the gate. (tools/stages.py keeps scenery away from it, tools/gfx.py gives
+; the parts pages of their own.)
+; 0, 1 its tables, its road   2, 3 tall scenery   4 the mountains sink, and change   5 THE GATE: colours, time, music   6 they rise   7 low scenery
     SUBROUTINE
 load_step
     lda state
@@ -123,47 +121,9 @@ load_step
     bne .r
     lda ld_n
     beq .job
-    lda #LD_MAX
-    sta t7
-.chunk
-    lda sky_i
-    cmp #TOP
-    bcs .r
-    lda ld_lo
-    sta tp
-    sta sp
-    lda ld_hi
-    sta tp+1
-    sec
-    sbc #>[B_PICS-PICS]
-    sta sp+1
-    lda nbank
-    sta BANKSW
-    ldy #63
-.b
-    lda (tp),y
-    sta (sp),y
-    dey
-    bpl .b
-    iny
-    sty BANKSW
-    lda ld_lo
-    clc
-    adc #64
-    sta ld_lo
-    bcc .same
-    inc ld_hi
-.same
-    dec ld_n
-    beq .r
-    dec t7
-    bne .chunk
 .r
     rts
 .job
-    lda sky_i
-    cmp #TOP
-    bcs .r
     sec                     ; how far to the gate: 0 to 254
     lda gate_at
     sbc pos+2
@@ -184,9 +144,9 @@ load_step
     lda job_lo,x
     pha
     rts
-job_at .byte 53,28,255,16,1,255,255
-job_lo .byte <[j_road-1],<[j_tall-1],<[j_tall2-1],<[j_sink-1],<[j_gate-1],<[j_rise-1],<[j_low2-1]
-job_hi .byte >[j_road-1],>[j_tall-1],>[j_tall2-1],>[j_sink-1],>[j_gate-1],>[j_rise-1],>[j_low2-1]
+job_at .byte 53,255,28,255,16,1,255,255
+job_lo .byte <[j_road-1],<[j_road2-1],<[j_tall-1],<[j_tall2-1],<[j_sink-1],<[j_gate-1],<[j_rise-1],<[j_low2-1]
+job_hi .byte >[j_road-1],>[j_road2-1],>[j_tall-1],>[j_tall2-1],>[j_sink-1],>[j_gate-1],>[j_rise-1],>[j_low2-1]
 
 j_road                      ; the last stretch before the gate has been begun, so its list has been read
     ldx stage
@@ -197,21 +157,24 @@ j_road                      ; the last stretch before the gate has been begun, s
 .n
     inx
     stx nbank
-    stx BANKSW
+    lda #>B_LUT
+    ldy #2*2
+    jsr .copy
+    jmp .next
+j_road2
     ldx #127
 .s
-    lda B_ROAD,x
+    lda T_ROAD,x
     sta sections,x
     dex
     bpl .s
-    lda #0
-    sta BANKSW
-    sta g_i
+    inx
+    stx g_i
     beq .next
 j_tall
     ldx #I_TALL
     lda #>B_PICS+TALL_AT
-    ldy #TALL_N*4
+    ldy #TALL_N*2
     jsr .hide
     jmp .next
 j_tall2
@@ -227,7 +190,7 @@ j_sink
     beq *+5
     jmp .r
     lda #>B_PICS
-    ldy #8*4
+    ldy #8*2
     jsr .copy
     jmp .next
 j_rise
@@ -236,7 +199,7 @@ j_rise
     jmp .r
     ldx #I_LOW
     lda #>B_PICS+LOW_AT
-    ldy #LOW_N*4
+    ldy #LOW_N*2
     jsr .hide
     jmp .next
 j_low2
@@ -260,41 +223,38 @@ j_low2
 .hidden
     pla
     pla
-.copy                       ; Y times 64 bytes from page A on
-    sta ld_hi
-    sty ld_n
+.copy                       ; Y times 128 bytes from page A on
+    sta ld_src+1
+    sec
+    sbc #>[B_PICS-PICS]
+    sta ld_dst+1
     lda #0
-    sta ld_lo
+    sta ld_src
+    sta ld_dst
+    sty ld_n                ; (last: it's what n_end looks at)
     rts
 .shapes                     ; and now they have the new ones'
-    lda nbank
-    sta BANKSW
 .sh
-    lda B_LUT,x
+    lda T_LUT,x
     sta lut_lo,x
-    lda B_LUT+64,x
+    lda T_LUT+64,x
     sta lut_hi,x
-    lda B_LUT+128,x
+    lda T_LUT+128,x
     sta lut_pw,x
-    lda B_LUT+192,x
+    lda T_LUT+192,x
     sta lut_w,x
-    lda B_LUT+256,x
+    lda T_LUT+256,x
     sta lut_h,x
     inx
     txa
     and #7
     bne .sh
-    sta BANKSW
     rts
 
 j_gate                      ; through it
-    lda nbank
-    sta BANKSW
     jsr info_get
-    lda #0
-    sta BANKSW
     jsr pal_set
-    lda #5
+    lda #6
     sta ph
     ldx stage
     inx

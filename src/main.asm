@@ -139,6 +139,12 @@ picture
 ;   n_row   every second row (4 lines): is the paddle's capacitor charged? And the ground's colour
 ;   n_end   the bottom edge: the next picture, the inputs, the sound
 ; None of it may touch the math unit.
+;   n_sync  the count's wrong: waits for the first of a frame
+;
+; They're told apart by counting, so one that's lost (the AstroCart may stop the 6502) or one too many would put everything after it
+; wrong for good. But the first of a frame comes 58 lines after n_end, and no other more than 28 after the one before: a timer
+; of 43 lines knows it. n_end starts it, and if it hasn't run out by the next interrupt, that n_end was in the wrong place.
+SYNC_T = 76                 ; x 64 cycles
 NMI
     jmp (nmi_vec)
 
@@ -160,7 +166,8 @@ n_row
     rti
 .ev
     lda ev_i
-    bne n_end
+    beq *+5
+    jmp n_end
     inc ev_i
     lda i_road
     sta BACKGRND
@@ -181,6 +188,24 @@ n_row
     jmp .poll
 
     SUBROUTINE
+n_sync
+    bit TIMINT
+    bmi .first
+    pha
+    lda #SYNC_T
+    sta TIM64T
+    pla
+    rti
+.first
+    pha
+    lda #<n_sky
+    sta nmi_vec
+    lda #>n_sky
+    sta nmi_vec+1
+    lda #1
+    sta sky_i
+    pla                     ; and on into n_sky
+
 n_sky
     pha
     txa
@@ -194,6 +219,17 @@ n_sky
     sta WSYNC
     sta BACKGRND
     inc sky_i
+    cpx #1
+    bne .n1
+    bit TIMINT
+    bmi .n1
+    lda #<n_sync
+    sta nmi_vec
+    lda #>n_sync
+    sta nmi_vec+1
+    lda #SYNC_T
+    sta TIM64T
+.n1
     cpx #S_FREE
     bne .r1
     lda #$06                ; let the capacitors charge
@@ -236,6 +272,8 @@ n_end
     lda #0
     sta WSYNC
     sta BACKGRND
+    lda #SYNC_T
+    sta TIM64T
     lda #1                  ; (0's black, which it is)
     sta sky_i
     lda #<n_sky
@@ -312,6 +350,29 @@ n_end
     sta pal_dirty
     jsr pal_set
 .nopal
+    ; The next stage, 128 bytes at a time (load_step). Here, and nowhere else: a bank switch takes the AstroCart 243 us, four
+    ; lines, in which MARIA can't read the bank, and the 6502 may be stopped, and lose an interrupt. There's none for 58 lines now
+    lda ld_n
+    beq .noload
+    lda nbank
+    sta BANKSW
+    ldy #127
+.ld
+    lda (ld_src),y
+    sta (ld_dst),y
+    dey
+    bpl .ld
+    iny
+    sty BANKSW              ; the road
+    dec ld_n
+    lda ld_src
+    eor #$80
+    sta ld_src
+    sta ld_dst
+    bne .noload
+    inc ld_src+1
+    inc ld_dst+1
+.noload
     jsr snd_tick
     pla
     tay

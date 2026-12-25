@@ -73,6 +73,9 @@ joyold      ds 1
 joyhit      ds 1
 ink         ds 1
 sk_scr      ds 1
+ld_src      ds 2    ; n_end copies this from bank nbank, 128 bytes a frame
+ld_dst      ds 2
+ld_n        ds 1    ; and so many more times
 ZP_END = .
     if . > $B0
         echo "zero page overflows by", [. - $B0]d
@@ -103,7 +106,10 @@ ZP2_END = .
 ROWDL   = $4000     ; 64 rows of 40 bytes, six to a page: 11 pages, twice
 ROWDL2  = $4B00
 FONTRAM = $5600     ; 8 pages
-PICS    = $5E00     ; the stage's mountains and pictures: 34 pages
+PICS    = $5E00     ; the stage's mountains and pictures: 32 pages, and its tables, as they are in its bank:
+T_LUT   = $7E00
+T_INFO  = $7F40
+T_ROAD  = $7F80
 ROWS    = 64
 
 ; --- the console's -------------------------------------------------------------
@@ -235,9 +241,6 @@ initials    ds 3
 bonus       ds 1    ; seconds left at the last gate
 ph          ds 1    ; the next stage coming in: load_step's jobs
 nbank       ds 1    ; its bank
-ld_lo       ds 1    ; what's being copied, and how many times 64 bytes
-ld_hi       ds 1
-ld_n        ds 1
 hill_dn     ds 1    ; rows the mountains have sunk
 gate_at     ds 2    ; the next gate's segment
 gate_was    ds 1    ; and the last one's
