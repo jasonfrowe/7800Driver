@@ -905,6 +905,8 @@ picture_done
     sec
     sbc t0
     lsr
+    clc
+    adc t1                  ; and buffer 1's extra one
     sta ev_n,y
     lda t0                  ; and from it to the bottom's
     clc

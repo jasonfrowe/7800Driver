@@ -16,6 +16,7 @@ end
 local r = function(n, o) return mem:read_u8(A[n] + (o or 0)) end
 local s8 = function(v) return v > 127 and v - 256 or v end
 local s16 = function(lo, hi) local v = lo + 256 * hi; return v > 32767 and v - 65536 or v end
+local lanes, to = 0, {}
 local pv, seen, hand, off = 0, {}, 0, 0
 local f, was, wstage, crashes, bumps, dma, over = 0, -1, -1, 0, 0, 0, 0
 emu.register_frame_done(function()
@@ -26,8 +27,8 @@ emu.register_frame_done(function()
   local st, stage = r("state"), r("stage")
   if f == start - 1 and first > 0 then mem:write_u8(A.first, first) end
   if st ~= was or stage ~= wstage then
-    out:write(string.format("%d state %d stage %d timer %d score %d0 late %d crashes %d bumps %d off %d pics %d dma %d over %d speed %d seg %d pval %d haspad %d\n", f, st, stage, r("timer"), r("score") + 256 * r("score", 1),
-      r("late") + 256 * r("late", 1), crashes, bumps, off, r("pics") + 256 * r("pics", 1), dma, over, r("speed", 1), r("pos", 2) + 256 * r("pos", 3), r("pval"), r("haspad")))
+    out:write(string.format("%d state %d stage %d timer %d score %d0 late %d crashes %d bumps %d off %d lanes %d pics %d dma %d over %d speed %d seg %d pval %d haspad %d\n", f, st, stage, r("timer"), r("score") + 256 * r("score", 1),
+      r("late") + 256 * r("late", 1), crashes, bumps, off, lanes, r("pics") + 256 * r("pics", 1), dma, over, r("speed", 1), r("pos", 2) + 256 * r("pos", 3), r("pval"), r("haspad")))
     out:flush()
     was, wstage, dma, over = st, stage, 0, 0
   end
@@ -48,11 +49,19 @@ emu.register_frame_done(function()
       if c < bestc then best, bestc = lane, c end
     end
     local curve = s16(mem:read_u8(A.t_cl + (seg + 1) % 256), mem:read_u8(A.t_ch + (seg + 1) % 256))
+    local how, GRIP = os.getenv("BOT_HOW"), 256
     -- what holds the car in this bend, in the wheel's units
     local GAIN, PUSH = tonumber(os.getenv("BOT_GAIN") or "3"), tonumber(os.getenv("BOT_PUSH") or "0.375")
-    local hold = curve * (2 * v * v / 32 * PUSH) / 65536 * 512 / math.max(v, 4)
+    local push = function(c, v)                             -- pixels a step, in 1/256
+      local d = math.abs(c) * (2 * v * v / 32 * PUSH) / 256
+      if d > GRIP then d = d + 16 * (d - GRIP) end
+      return c < 0 and -d or d
+    end
+    local hold = push(curve, v) / 256 * 512 / math.max(v, 4)
+    local bend = 0                                          -- the worst of what's in sight
+    for i = 1, 9 do bend = math.max(bend, math.abs(s16(mem:read_u8(A.t_cl + (seg + i) % 256), mem:read_u8(A.t_ch + (seg + i) % 256)))) end
+    local lift = how ~= "flat" and v > math.sqrt(1.1 * GRIP * 256 / math.max(bend, 1) * 32 / (2 * PUSH))
     local steer = hold + (best - px) * 1.4
-    local how = os.getenv("BOT_HOW")
     if how == "ram" then                                    -- after the nearest car
       local near = 99
       for i = 0, 5 do
@@ -70,11 +79,16 @@ emu.register_frame_done(function()
     end
     if how == "off" then steer = 64 end                      -- off the road
     if r("offr") > 0 then off = off + 1 end
+    for i = 0, 5 do                                         -- cars that change lanes in sight
+      local t, h = r("car_to", i), s8(r("car_h", i))
+      if to[i] and t ~= to[i] and h >= 3 and h < 24 then lanes = lanes + 1 end
+      to[i] = t
+    end
     if v < pv - 8 then bumps = bumps + 1 end
     pv = v
     steer = math.max(-64, math.min(64, steer))
     if first >= 0 then mem:write_u8(A.wcentre, math.floor(r("pval") + steer / GAIN + .5) % 256) end
-    gas:set_value(1)
+    gas:set_value(lift and 0 or 1)
     if r("crash") == 98 then crashes = crashes + 1 end
   else
     gas:set_value(0)

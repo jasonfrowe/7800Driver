@@ -9,6 +9,7 @@ ST_RACE  = 2
 ST_CLEAR = 3
 ST_OVER  = 4
 ST_ENTRY = 5
+GRIP     = 256              ; the most the tyres hold in a bend, 1/256 pixel a step
 VMAX     = 48               ; the top speed, 1/256 segment a step
 KERB     = 96
 NSTAGE   = 5
@@ -245,7 +246,7 @@ drive
     sec
     sbc speed+1
     clc
-    adc #7
+    adc #10
     asl
     clc
     adc speed
@@ -285,6 +286,8 @@ drive
     lda autop
     beq .steer
     ; it finds the middle by itself, and shows its wheel turned
+    lda #0
+    sta skid
     ldy lastseg
     iny
     lda t_ch,y
@@ -385,29 +388,74 @@ drive
     sta M_A
     lda t_ch,y
     sta M_A+1
+    lda M_P+3
+    sta t2                  ; its sign
+    bpl .pos
+    sec
+    lda #0
+    sbc M_P+1
+    sta t0
+    lda #0
+    sbc M_P+2
+    jmp .size
+.pos
+    lda M_P+1
+    sta t0
     lda M_P+2
+.size
     sta t1
+    ; more than the tyres can hold, and they slide: seventeen times as far for what's over
+    ldx #0
+    sec
+    lda t0
+    sbc #<GRIP
+    sta t3
+    lda t1
+    sbc #>GRIP
+    bcc .grip
+    sta t4
+    inx
+    asl t3                  ; x 16
+    rol t4
+    asl t3
+    rol t4
+    asl t3
+    rol t4
+    asl t3
+    rol t4
+    clc
+    lda t0
+    adc t3
+    sta t0
+    lda t1
+    adc t4
+    sta t1
+.grip
+    stx skid                ; smoke, and a squeal
+    bit t2
+    bmi .outr
     sec
     lda px
-    sbc M_P+1
+    sbc t0
     sta px
     lda px+1
     sbc t1
     sta px+1
     lda px+2
-    sbc M_P+3
+    sbc #0
+    jmp .slid
+.outr
+    clc
+    lda px
+    adc t0
+    sta px
+    lda px+1
+    adc t1
+    sta px+1
+    lda px+2
+    adc #0
+.slid
     sta px+2
-    ; the tyres sing in a hard bend
-    lda t1
-    bpl .sk
-    eor #$FF
-.sk
-    ldx #0
-    cmp #2
-    bcc .sk1
-    inx
-.sk1
-    stx skid
 .move
     ; the shoulder's end
     jsr px_abs
@@ -612,6 +660,8 @@ crash_now
     bne .r
     lda #100
     sta crash
+    lda #0
+    sta skid
     lda px+2
     sta crside
     lda #0
@@ -684,24 +734,27 @@ traffic
 .v
     bmi .rt
     dec car_x,x
+    dec car_x,x
     jmp .near
 .rt
     inc car_x,x
+    inc car_x,x
     jmp .near
 .steady
+    lda car_h,x             ; in sight, and not too near to be fair
+    cmp #5
+    bcc .near
+    cmp #24
+    bcs .near
+    lda stage               ; more of them the further we get
+    clc
+    adc round
+    adc #2
+    sta t2
     lda M_RND
-    bne .near
-    lda M_RND
-    and #3
-    beq .near
-    tay
-    lda stage               ; (never on the first stage)
-    ora round
-    beq .near
-    lda g_c                 ; nor in a bend
-    bne .near
-    lda lanes-1,y
-    sta car_to,x
+    cmp t2
+    bcs .near
+    jsr change
 .near
     lda car_h,x
     bne .next
@@ -718,14 +771,74 @@ traffic
     bne .was
     jsr passed
 .was
-    lda car_h,x
-    cmp #$FC
+    lda car_h,x             ; out of sight: it's somewhere ahead now. (If it stayed there it would come past
+    cmp #$FF                ; when we've hit something, and look like another of the one we hit)
+    bne .gone
+    lda car_l,x
+    cmp #$90
     bcs .next
+.gone
     jsr car_new
 .next
     dex
     bmi .r
     jmp .car
+.r
+    rts
+
+; change: car X goes to the next lane, if there's room. From the middle one, it's likely to be ours
+    SUBROUTINE
+change
+    ldy #1
+    lda car_x,x
+    bne .to
+    lda stage
+    beq .any
+    jsr px_abs
+    cmp #30
+    bcc .any
+    lda px+2
+    jmp .side
+.any
+    lda M_RND
+.side
+    asl                     ; left 0, right 2
+    lda #1
+    rol
+    eor #1
+    asl
+    and #2
+    tay
+.to
+    sty t3
+    lda lanes,y
+    sta t4
+    stx t5
+    ldy #NCAR-1
+.o
+    cpy t5
+    beq .n
+    lda car_to,y
+    cmp t4
+    bne .n
+    lda car_h,y
+    sec
+    sbc car_h,x
+    clc
+    adc #2
+    cmp #5
+    bcc .r                  ; there's one there
+.n
+    dey
+    bpl .o
+    lda t4
+    sta car_to,x
+    ldy t3
+    lda lane_v,y
+    clc
+    adc round
+    adc stage
+    sta car_vh,x
 .r
     rts
 
@@ -905,13 +1018,13 @@ s_title
     ldx #1                  ; and where the wheels are now is straight on
 .cen
     lda pval,x
-    cmp #78
+    cmp #28+LOCK            ; (it's 28 to 157, and there must be room to turn both ways)
     bcs .c1
-    lda #78
+    lda #28+LOCK
 .c1
-    cmp #122
+    cmp #157-LOCK
     bcc .c2
-    lda #122
+    lda #157-LOCK
 .c2
     sta wcentre,x
     dex

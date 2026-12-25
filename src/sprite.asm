@@ -7,7 +7,7 @@ I_TRUCK  = 8
 I_US     = 56
 I_BOOM   = 61
 I_DUST   = 63
-SMALL    = 17               ; half the road's width x 2 where scenery begins
+SMALL    = 21               ; half the road's width x 2 where scenery begins
 
     MAC HEADER              ; a header for each row from X up to send. {1}: room for this many bytes before it, or 0
 .row

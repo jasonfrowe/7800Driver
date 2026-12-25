@@ -184,6 +184,10 @@ n_sky
     pha
     txa
     pha
+    ldx #SKYWAIT            ; not so near the line's end that it's sometimes this one and sometimes the next
+.wait
+    dex
+    bne .wait
     ldx sky_i
     lda sky_col,x
     sta WSYNC
@@ -246,7 +250,8 @@ n_end
     lda pcnt,x
     asl
     adc #14
-    adc shown               ; in 2 lines: 14 + 2 n, 15 + 2 n
+    sec
+    sbc shown               ; in 2 lines: 14 + 2 n, or with buffer 1's one more at the top, 13 + 2 n
     pha
     clc
     adc pt_b,x
@@ -336,6 +341,7 @@ dll_pages .byte >dll0,>dll1
 
 ; ---------------------------------------------------------------------------
 ; The screen, 243 lines: 10 blank, the HUD (8, 8), 2, six rows of text (8 each), 28 of sky, the 64 rows (128), 11 blank
+SKYWAIT = 4
 S_FREE = 4                  ; the sky's colour changes: this one's 28 lines before the rows
 S_ROWS = 6
     SUBROUTINE
@@ -391,6 +397,8 @@ display_init
     inx
     dey
     bpl .rows
+    lda #$81                ; both have one on the top row, for the last of the sky
+    sta dll1+DLLROWS
     ldx #5
 .b
     lda dll_bottom,x

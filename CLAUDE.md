@@ -14,13 +14,15 @@ tools/play.sh                                   play it; the mouse is the wheel 
 python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all five stages at once, headless (30 s)
 python3 tests/drive.py --hands human            the same with a person's slow eyes and hands. Judge the steering by this one
 python3 tests/drive.py --how off --frames 4700  off the road: it must crash.  --how ram: into the cars, it must bump
+python3 tests/drive.py --how flat --hands human  never off the gas: it must go off the road
+python3 tests/balance.py OUT                    left and right are worth the same, wherever the paddle starts (10 s)
 python3 tests/paddles.py OUT                    either wheel with either button (5 s)
 python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
 .venv/bin/python tools/shots.py DIR OUT.png     a run's pictures side by side
 .venv/bin/python tools/make_gif.py              the README's pictures and GIF
 ```
 
-Run `drive.py`, with `--hands human` too, both `--how`s, `paddles.py` and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
+Run `drive.py`, with `--hands human` too, the `--how`s, `balance.py`, `paddles.py` and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
 a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /dev/null`, or it hangs.
 
 ## Where things are

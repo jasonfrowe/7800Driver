@@ -513,7 +513,16 @@ sfx_tick
     lda #0
     sta sfx_id,x
 .off
-    lda #0
+    lda skid                ; channel 1 has the tyres
+    beq .quiet
+    lda #4
+    sta AUDC1
+    lda frame
+    and #3
+    adc #6
+    sta AUDF1
+    lda #5
+.quiet
     cpx #0                  ; channel 0 has the engine, when there's nothing louder
     bne .v
     lda #3

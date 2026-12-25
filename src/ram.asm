@@ -116,7 +116,7 @@ dll0    = $1D00     ; the two display list lists
 dll1    = $1E00
 DLLROWS = 12*3      ; where the rows' entries begin in them
 
-KMAX    = 26        ; how far we see
+KMAX    = 24        ; how far we see
 
     SEG.U vars
     ORG $1F00

@@ -63,8 +63,19 @@ takes longer than the screen lasts, and the title asks for one. In a race that's
 
 ## Bends
 
-At top speed full lock moves the car 6 pixels a step, and a lane is 62. A bend pushes outwards by its curve times the speed squared: 2.5 pixels a step in the
-tightest at top speed, so there are always 3.5 left to get to the inside. Cars don't change lanes when the road ahead is about to bend.
+A bend pushes outwards by its curve times the speed squared. Up to `GRIP` (1 pixel a step) that's all; what's over it counts seventeen times, and the tyres
+smoke and squeal. Full lock is worth 6 pixels a step at top speed. So the gentlest bends can be taken flat out, a curve of 60 wants less than about 215 km/h, 80 less than 180, and
+95, the tightest, less than 165; a little more can be caught with the wheel. Then there's enough wheel left to get round a car.
+
+## Traffic
+
+Six cars, that keep to a lane's speed. One that's from 5 to 24 segments ahead may move to the next lane if there's room (`change`, `src/game.asm`). One we've passed is
+used again, far ahead, as soon as it's out of sight: if it stayed, it would come past when we'd hit something, and look like a second copy of the car we hit.
+
+## The sky
+
+Its colours change in interrupts, right after a WSYNC. A row of text can take MARIA so long that the interrupt reaches the WSYNC just as a line ends, some
+frames before it and some after. `SKYWAIT` moves it away from there. Both buffers have an interrupt on the top row of the 64, for the last change.
 
 ## Sound
 
