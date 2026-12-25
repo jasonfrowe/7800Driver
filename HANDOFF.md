@@ -6,19 +6,21 @@ playing it:
 1. One paddle steered and the other's button was the gas. Now the wheel that's turned steers, and either button is the gas.
 2. The music didn't suit a racing game; the paddle took too much turning; passing in a bend was next to impossible. New player and songs, full lock in 21 lines,
    gentler bends. Then: "paddle feels much better", "overall this is very good".
-3. More steering to the right than the left; too easy; cars never changed lanes; a second car appeared beside one that was hit; the sky's edges flickered. **Jason hasn't
-   tried the answers to these yet**: any paddle position from 49 to 136 lines can be the centre (it was 78 to 122, and beyond that the car pulled to one side: the
-   likely cause, not one seen on Jason's paddle); the tyres slide over `GRIP`; `change`; passed cars don't come back; `SKYWAIT`. `docs/ENGINE.md` explains them.
+3. More steering to the right than the left; too easy; cars never changed lanes; a second car appeared beside one that was hit; the sky's edges flickered. Answers: a wider
+   range for the paddle's centre; the tyres slide over `GRIP`; `change`; passed cars don't come back; `SKYWAIT`. `docs/ENGINE.md` explains them.
+4. Left was still much slower than right; cars leaving the bottom of the screen appeared up at the horizon; the music should be louder. **Jason hasn't tried these answers
+   yet.** Left: over speed 32 (of 48), an `inc M_B+1` read the product back instead of what was written, and steering left was a tenth to a half as strong. The cars: the road's
+   last corner can be `KMAX+2`, one past the end of `pt_xl`, `pt_xh`, `pt_nl` and `pt_nh`, so it wrote over the next one's first entry. Sound: `MUSIC_VOL` and `SFX_VOL` in
+   `tools/music.py`, and the engine (`eng_v`) and the squeal are quieter.
 
 ## What has been checked, in the emulator
 
 - `tests/drive.py`: the bot gets home on every stage, and with `--hands human` (sees 9 frames late, turns 2 lines a frame, half expects the
-  bends) with 5 to 9 seconds left and never off the road. 22 to 65 cars change lanes in a stage.
-- `--how flat`: never lifting off the gas goes off the road on every stage, with crashes on Red Mesa and Neon City. It's no quicker than lifting, but on Palm Coast,
-  the easy one.
-- `tests/balance.py`: the wheel is worth the same both ways, to a pixel, from four places the paddle might be when a game starts.
+  bends) with 7 to 16 seconds left and never off the road. About 20 to 60 cars change lanes in a stage.
+- `--how flat`: never lifting off the gas goes off the road on every stage, with crashes on Red Mesa, Pine Pass and Neon City. It's slower than lifting on every stage.
+- `tests/balance.py`: the wheel is worth the same both ways, to a pixel, at five speeds, from four places the paddle might be when a game starts.
 - The title's sky, over 80 frames in a row: no line of it changes.
-- Late pictures (more than two frames): Palm Coast 10%, Red Mesa 5%, Pine Pass 11%, Night Drive 4%, Neon City 10%. The game keeps its speed when one is late.
+- Late pictures (more than two frames): Palm Coast 10%, Red Mesa 5 to 8%, Pine Pass 15 to 17%, Night Drive 5 to 7%, Neon City 11 to 16%. The game keeps its speed when one is late.
 - `--how off`: driving off the road crashes. `--how ram`: running into cars costs speed.
 - `tests/flow.py`: title, a race, game over, a name, the score still there after a restart, with a paddle and with a joystick; SELECT; all
   five stages and on into the sixth, where they start again.

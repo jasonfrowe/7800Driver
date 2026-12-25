@@ -121,16 +121,16 @@ KMAX    = 24        ; how far we see
     SEG.U vars
     ORG $1F00
 rowcur      ds 128  ; where each row's next header goes: 64 for each buffer
-pt_xl       ds KMAX+2 ; the corners' places, for the cars between them
-pt_xh       ds KMAX+2
-pt_nl       ds KMAX+2
+pt_xl       ds KMAX+3 ; the corners' places, for the cars between them. (The last may be KMAX+2)
+pt_xh       ds KMAX+3
+pt_nl       ds KMAX+3
     if . > $2000
         echo "vars overflow"
         err
     endif
     SEG.U vars2
     ORG $2000
-pt_nh       ds KMAX+2
+pt_nh       ds KMAX+3
 VARS2_END = .
     if . > $2040
         err

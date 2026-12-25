@@ -331,14 +331,14 @@ drive
     stx M_A+1
     lda speed+1
     ldy #0
-    sty M_B+1
     asl                     ; x 64 / 256
     asl
     asl
     sta M_B
     bcc .st2
-    inc M_B+1
+    iny                     ; (not INC M_B+1: what's read there is the product)
 .st2
+    sty M_B+1
     lda M_P+2               ; steer x speed x 8, / 16
     cmp #$80
     ror
@@ -572,11 +572,11 @@ drive
     lda #0
     ldy autop
     bne .ev
-    lda #5
+    lda #3
     ldy speed+1             ; not so loud on a long run
     cpy #40
     bcc .ev
-    lda #3
+    lda #2
 .ev
     sta eng_v
     rts
@@ -1112,7 +1112,7 @@ s_count
     lda #SFX_BEEP
     jsr sfx
 .r
-    lda #3                  ; ticking over
+    lda #2                  ; ticking over
     sta eng_v
     lda #18
     ldx joy

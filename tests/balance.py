@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The wheel is worth as much to the left as to the right, wherever the paddle was when the game started. tests/balance.py OUTDIR
 
-The pot is held at several places by the emulator's settings; then "straight on" is moved, as in drive.lua, by as much each way."""
+The pot is held at several places by the emulator's settings; then "straight on" is moved, as in drive.lua, by as much each way, at speeds from 12 to 48. (Left was once a tenth as strong over 32.)"""
 import os
 import subprocess
 import sys
@@ -29,12 +29,13 @@ emu.register_frame_done(function()
   gas:set_value(f >= PRESS and f < PRESS + 8 and 1 or 0)
   if f == PRESS + 60 then c = r("wcentre") out = out .. " " .. r("pval") .. " " .. c end
   if f > PRESS + 210 then
-    mem:write_u8(A.speed + 1, 30)
     for i = 0, 5 do mem:write_u8(A.car_h + i, 30) end
     mem:write_u8(A.pos + 2, 2)                      -- on the straight at the start
     local t = f - PRESS - 210
-    local turn = ({21, -21, 10, -10})[math.floor(t / 40) + 1]
-    if not turn then print(out) manager:machine():exit() return end
+    local k = math.floor(t / 40)
+    local turn, v = ({21, -21, 10, -10})[k %% 4 + 1], ({12, 24, 33, 40, 48})[math.floor(k / 4) + 1]
+    if not v then print(out) manager:machine():exit() return end
+    mem:write_u8(A.speed + 1, v)
     if t %% 40 < 8 then mem:write_u8(A.px + 1, 0) mem:write_u8(A.px + 2, 0) end
     if t %% 40 == 9 then from = px() end
     if t %% 40 == 29 then out = out .. " " .. (px() - from) end
@@ -52,14 +53,14 @@ def run(out, press, way):
     names = "px pval wcentre speed car_h pos".split()
     (d / "t.lua").write_text((LUA % ", ".join(f"{n} = {s[n]}" for n in names)).replace("PRESS", str(press)))
     r = subprocess.run([str(EMU / "mame64"), "a7800", "-cart", str(ROOT / "build/7800_Driver.a78"), "-joy1", "paddle", "-video", "none", "-sound", "none", "-nothrottle",
-                        "-seconds_to_run", "20", "-cfg_directory", str(d / "cfg"), "-nvram_directory", str(d / "nv"), "-autoboot_script", str(d / "t.lua"),
+                        "-seconds_to_run", "30", "-cfg_directory", str(d / "cfg"), "-nvram_directory", str(d / "nv"), "-autoboot_script", str(d / "t.lua"),
                         "-skip_gameinfo", "-nomouse"], cwd=EMU, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     got = next(([int(x) for x in w.split()[1:]] for w in r.stdout.splitlines() if w.startswith("BAL")), None)
-    if not got or len(got) != 6:
+    if not got or len(got) != 22:
         return False, f"no answer: {got}"
-    at, centre, fr, fl, hr, hl = got
-    ok = 49 <= centre <= 136 and abs(fr + fl) <= 3 and abs(hr + hl) <= 3 and fr > 30 and hr > 10
-    return ok, f"centre {centre}: full lock {fr} and {fl} pixels, half {hr} and {hl}"
+    centre, ways = got[1], [got[i:i + 4] for i in range(2, 22, 4)]
+    ok = 49 <= centre <= 136 and all(abs(fr + fl) <= 3 and abs(hr + hl) <= 3 and fr > 10 and hr > 5 for fr, fl, hr, hl in ways)
+    return ok, f"centre {centre}: full lock, at five speeds, " + ", ".join(f"{w[0]}/{w[1]}" for w in ways) + " pixels; half " + ", ".join(f"{w[2]}/{w[3]}" for w in ways)
 
 
 out = Path(sys.argv[1]).resolve()

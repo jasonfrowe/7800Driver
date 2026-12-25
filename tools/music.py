@@ -18,6 +18,7 @@ QUALITIES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 
 BASE = 24                                     # note 0 is C1
 
 # name: wave (square, or the 4-bit polynomial's rasp), vibrato, volumes a frame (the last is held), and semitones a frame at the start
+MUSIC_VOL = 1.12
 INSTR = {
     "lead": ("square", 1, [12, 12, 11, 11, 10, 10, 10, 9], [-2, -1]),      # a bend up into the note
     "synth": ("square", 1, [8, 10, 12, 12, 11, 11, 10, 10, 9, 9, 8], [12]),
@@ -186,6 +187,7 @@ def tune(c, fs, each, v):
     return [(c, f, v) for f in fs for _ in range(each)]
 
 
+SFX_VOL = .6                                  # under the music
 SFX = [
     ("BUMP", 1, 5, [(12, 20, 13), (8, 12, 12), (8, 16, 9), (8, 20, 6), (8, 24, 3)]),
     ("PASS", 1, 3, sweep(8, 2, 9, 9, 1, 14)),
@@ -225,7 +227,7 @@ def main():
         out += ["    .byte " + ",".join(c + n for n in short[i:i + 16]) for i in range(0, len(short), 16)]
     out += bars.lines
     for i, (wave, vib, env, bend) in enumerate(INSTR.values()):
-        table(f"ins_env_{i}", [str(x) for x in env] + ["$FF"])
+        table(f"ins_env_{i}", [str(min(15, round(x * MUSIC_VOL))) for x in env] + ["$FF"])
         table(f"ins_arp_{i}", [str(x & 255) for x in bend] + ["$80"])
     n = range(len(INSTR))
     for t in ("env", "arp"):
@@ -243,7 +245,7 @@ def main():
     for i, (nm, _, _, data) in enumerate(SFX):
         out.append(f"SFX_{nm} = {i + 1}")
         out.append(f"sfxd_{i + 1}")
-        b = [v for f in data for v in f] + [255]
+        b = [v for c, f, vol in data for v in (c, f, round(vol * SFX_VOL))] + [255]
         out += ["    .byte " + ",".join(map(str, b[k:k + 24])) for k in range(0, len(b), 24)]
     m = range(1, len(SFX) + 1)
     table("sfx_chan", ["0"] + [str(s[1]) for s in SFX])

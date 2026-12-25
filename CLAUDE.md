@@ -44,6 +44,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 ## Rules
 
 - **The NMI must never touch the math unit.** The main program would find its answers changed.
+- **Never INC, DEC or shift a math unit register**: what's read at `M_A` and `M_B` is the product, not what was written.
 - **Switch banks only on a black screen** (`black`, then `light`): MARIA reads the road from `$8000`.
 - A picture and a game step together must fit in two frames: about 44,000 cycles after DMA. `drive.py` counts the late ones; profile with
   `A7800_PROFILE` and `tools/pcprof.py`.
