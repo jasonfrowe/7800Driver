@@ -125,6 +125,7 @@ DLLROWS = 12*3      ; where the rows' entries begin in them
 KMAX    = 24        ; how far we see
 CLEAR   = KMAX+1
 GHOST   = 4         ; in fog, what's further is only a shape
+HIDE    = 3         ; and cars come out of it this many segments nearer than the road does
 
     SEG.U vars
     ORG $1F00

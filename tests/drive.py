@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
 EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
-NAMES = "state stage timer score late pics speed pos px crash hurt pval haspad car_h cars car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections round car_vh".split()
+NAMES = "state stage timer score late pics speed pos px crash hurt pval haspad car_h cars car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections round car_vh far_k HIDE".split()
 
 
 def drive(out, stage=0, frames=5500, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lap=0, lua=ROOT / "tests/drive.lua"):

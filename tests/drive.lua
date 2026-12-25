@@ -53,12 +53,13 @@ emu.register_frame_done(function()
     local seg = r("pos", 2)
     local v = r("speed", 1)
     -- a lane without a car just ahead, as near as may be
+    local see = math.min(9, r("far_k") - A.HIDE)            -- in fog it sees no more than we do
     local best, bestc = 0, 1e9
     for _, lane in ipairs({-58, 0, 58}) do
       local c = math.abs(lane - px) + math.abs(lane) * .1
       for i = 0, r("cars") do
         local h = s8(r("car_h", i))
-        if h >= 0 and h < 9 and math.abs(s8(r("car_x", i)) - lane) < 56 then c = c + 900 / (h + 1) end
+        if h >= 0 and h < see and math.abs(s8(r("car_x", i)) - lane) < 56 then c = c + 900 / (h + 1) end
       end
       if c < bestc then best, bestc = lane, c end
     end
@@ -83,7 +84,7 @@ emu.register_frame_done(function()
         for i = 0, r("cars") do
           local h = s8(r("car_h", i))
           local x, t = s8(r("car_x", i)), s8(r("car_to", i))
-          if h >= 0 and h < 9 and math.min(math.abs(x - lane), math.abs(t - lane)) < 46 then c = c + 900 / (h + 1) end
+          if h >= 0 and h < see and math.min(math.abs(x - lane), math.abs(t - lane)) < 46 then c = c + 900 / (h + 1) end
         end
         if c < bc then best, bc = lane, c end
       end

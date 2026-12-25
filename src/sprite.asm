@@ -315,8 +315,10 @@ bucket
     adc #0
     cmp #KMAX-10            ; (further off it's only a dot or two)
     bcs .no
+    adc #HIDE               ; (carry's clear)
     cmp far_k
     bcs .no
+    sbc #HIDE-1
     tay
 .put
     lda pt_car,y
@@ -516,7 +518,7 @@ car_draw
     cpx #CLEAR
     bcs .clear
     ldx kk
-    cpx #GHOST
+    cpx #GHOST+2-HIDE       ; (the farthest that shows)
     bcc .clear
     and #$1F                ; a shape in the fog
     ora #$40
