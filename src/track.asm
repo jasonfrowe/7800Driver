@@ -68,6 +68,7 @@ stage_load                  ; stage, 0-4. Only on a black screen
     sta crash
     sta offr
     sta skid
+    sta hurt
     sta lastseg
     sta chain
     ldx i_far

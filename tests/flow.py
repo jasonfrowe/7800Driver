@@ -60,7 +60,7 @@ def lost(out, joy, pad):
     q.do(0, "snap").expect("state", TITLE).expect("haspad", pad).tap().expect("state", COUNT, wait=20)
     q.do(1, "snap").do(200).expect("state", RACE).do(1, f"press {BTN}").do(240, "snap")
     # into the scenery on the right, at speed: a crash, and back on the road after it
-    q.poke(1, "crash", 100).do(30, "snap").do(110, "snap").expect("crash", 0)
+    q.poke(1, "crash", 190).do(30, "snap").do(110, "snap").do(80, "snap").expect("crash", 0)
     q.poke(1, "score", 0x88, 0x13).poke(1, "timer", 2).do(150).expect("state", OVER).do(1, "snap", f"release {BTN}")
     q.do(300).expect("state", ENTRY).do(20, "snap")
     q.do(30).expect("initials", A)

@@ -94,7 +94,7 @@ st_t        ds 2
 stage       ds 1    ; 0-4
 timer       ds 1    ; seconds
 tsub        ds 1
-crash       ds 1    ; steps left of a crash
+crash       ds 1    ; frames left of a crash
 offr        ds 1    ; off the road
 autop       ds 1
 ZP2_END = .
@@ -188,6 +188,8 @@ pt_car      ds KMAX+2 ; the first car past it, + 1
 VARS4A_END = .
 
 NCAR = 9
+CRASHED = 190       ; frames a crash takes: 3.2 s
+HURT = 24           ; steps without the gas after a bump: 0.8 s
 cars        ds 1    ; the last one that's in use: 5 to 8
 early       ds 1    ; the next picture's step has been taken already
 swap        ds 1    ; how likely a lane change is
@@ -235,6 +237,9 @@ chain_t     ds 1
 msg_t       ds 1
 clears      ds 1
 skid        ds 1
+hurt        ds 1    ; steps until the gas works again, after a bump
+cstep       ds 1    ; pixels a step when a car changes lanes, right
+cstepl      ds 1    ; and left
 gear        ds 1
 eng_f       ds 1
 eng_v       ds 1

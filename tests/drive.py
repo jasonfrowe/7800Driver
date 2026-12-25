@@ -15,17 +15,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
 EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
-NAMES = "state stage timer score late pics speed pos px crash pval haspad car_h cars car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections".split()
+NAMES = "state stage timer score late pics speed pos px crash hurt pval haspad car_h cars car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections round".split()
 
 
-def drive(out, stage=0, frames=5200, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lua=ROOT / "tests/drive.lua"):
+def drive(out, stage=0, frames=5500, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lap=0, lua=ROOT / "tests/drive.lua"):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     for p in (out / "a7800").glob("*.png"):
         p.unlink()
     s = symbols()
     env = dict(os.environ, BOT_SYMS=" ".join(f"{n}={s[n]:x}" for n in NAMES), BOT_OUT=str(out / "log.txt"), BOT_FRAMES=str(frames),
-               BOT_SNAPS=",".join(map(str, snaps)), BOT_STAGE=str(stage), BOT_START=str(start), BOT_HOW=how, BOT_HANDS=hands, BOT_GEN=str(ROOT / "src/gen"))
+               BOT_SNAPS=",".join(map(str, snaps)), BOT_STAGE=str(stage), BOT_START=str(start), BOT_HOW=how, BOT_HANDS=hands, BOT_ROUND=str(lap), BOT_GEN=str(ROOT / "src/gen"))
     subprocess.run([str(EMU / "mame64"), "a7800", "-cart", str(ROOT / "build/7800_Driver.a78"), "-joy1", joy, "-video", "none", "-sound", "none", "-nothrottle",
                     "-seconds_to_run", str(frames // 60 + 5), "-snapshot_directory", str(out), "-cfg_directory", str(cfg or out / "cfg"), "-nvram_directory", str(out / "nv"),
                     "-autoboot_script", str(lua), "-skip_gameinfo", "-nomouse"], cwd=EMU, env=env, stdin=subprocess.DEVNULL, capture_output=True)
@@ -35,12 +35,13 @@ def drive(out, stage=0, frames=5200, snaps=(), start=150, joy="paddle", cfg=None
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", type=int)
-    ap.add_argument("--frames", type=int, default=5200)
+    ap.add_argument("--frames", type=int, default=5500)
     ap.add_argument("--snaps", default="")
     ap.add_argument("--hands", default="", choices=("human",), help="slow to see and slow to turn, as a person is")
     ap.add_argument("--how", default="", choices=("off", "ram", "flat"), help="drive badly: off the road, into the cars, or without ever lifting off the gas. That must cost crashes, bumps, or time off the road")
     ap.add_argument("--out", default=str(ROOT / "build/drive"))
     ap.add_argument("--tour", type=int, default=0, metavar="N", help="non-stop, from the first stage through N gates")
+    ap.add_argument("--round", type=int, default=1, help="2: each stage with the second round's traffic")
     a = ap.parse_args()
     snaps = [int(x) for x in a.snaps.split(",") if x]
     if a.tour:
@@ -58,7 +59,7 @@ def main():
         sys.exit(wrong > 0 or any(x["over"] for x in log) or gates < a.tour - 1)
     stages = [a.stage - 1] if a.stage else range(6)
     with ThreadPoolExecutor(6) as ex:
-        logs = list(ex.map(lambda n: drive(Path(a.out) / f"stage{n + 1}", n, a.frames, snaps, how=a.how, hands=a.hands), stages))
+        logs = list(ex.map(lambda n: drive(Path(a.out) / f"stage{n + 1}", n, a.frames, snaps, how=a.how, hands=a.hands, lap=a.round - 1), stages))
     bad = 0
     for n, log in zip(stages, logs):
         race = next((x for x in log if x["state"] == 2), None)

@@ -13,7 +13,8 @@ python3 tools/fixbranches.py                    when dasm says a branch is out o
 tools/play.sh                                   play it; the mouse is the wheel (JOY=1: a joystick)
 python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all six stages at once, headless (30 s)
 python3 tests/drive.py --hands human            the same with a person's slow eyes and hands. Judge the steering by this one
-python3 tests/drive.py --how off --frames 5200  off the road: it must crash.  --how ram: into the cars, it must bump
+python3 tests/drive.py --round 2                 the same stages with the second round's traffic
+python3 tests/drive.py --how off --frames 5500  off the road: it must crash.  --how ram: into the cars, it must bump
 python3 tests/drive.py --tour 6 --hands human   non-stop through six gates, for the clock (2 minutes: run it in the background)
 python3 tests/drive.py --how flat --hands human  never off the gas: it must go off the road
 python3 tests/balance.py OUT                    left and right are worth the same, wherever the paddle starts (10 s)

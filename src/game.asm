@@ -139,9 +139,7 @@ inputs
     sbc pval,x
     ldx rev
     beq .r1
-    eor #$FF
-    clc
-    adc #1
+    jsr neg
 .r1
     sta wpos
     cmp #0                  ; (the flags were rev's)
@@ -211,11 +209,10 @@ drive
     sta speed+1
     lda crash
     bne .cr
-    lda #0                  ; back on the road
+    lda #0                  ; back on the road, from a standstill
     sta px
     sta px+2
     sta speed
-    lda #8
     sta speed+1
     lda #50
     bit crside
@@ -228,6 +225,11 @@ drive
 .cr
     jmp .move
 .go
+    lda hurt                ; bumped: the gas does nothing for a while. The wheel still does
+    beq .well
+    dec hurt
+    bpl .sp
+.well
     ; the gas: the pull is less the faster we go
     lda autop
     bne .gas
@@ -586,6 +588,7 @@ px_abs
     lda px+1
     bit px+2
     bpl .r
+neg
     eor #$FF
     clc
     adc #1
@@ -646,9 +649,7 @@ new_seg
     bne crash_now
     lda speed+1             ; something low: it only slows us
     lsr
-    sta speed+1
-    lda #SFX_BUMP
-    jmp sfx
+    jmp bumped
 .r
     rts
 FAR_ = $20
@@ -656,7 +657,7 @@ FAR_ = $20
 crash_now
     lda crash
     bne .r
-    lda #100
+    lda #CRASHED
     sta crash
     lda #0
     sta skid
@@ -693,12 +694,13 @@ traffic
     lda #0
     sta chain
 .nc
-    lda round               ; lane changes: the further we get, the more. 24 in 256 steps, and 6 more a stage
+    lda round               ; lane changes: the further we get, the more. 24 in 256 steps, and 12 more a stage
     beq .r0
     lda #NSTAGE
 .r0
     clc
     adc stage
+    asl
     asl
     sta swap
     asl
@@ -714,6 +716,11 @@ traffic
     tax
 .all
     stx cars
+    txa                     ; and the quicker they are about it: 2 to 4 pixels a step
+    lsr
+    sta cstep
+    jsr neg
+    sta cstepl
 .car
     ; its speed, less ours
     sec
@@ -746,21 +753,23 @@ traffic
     sta car_h,x
 .see
     ; it changes lanes now and then
-    lda car_x,x
-    cmp car_to,x
-    beq .steady
+    lda car_to,x            ; (the lanes are 58 apart: there's no overflow)
     sec
-    sbc car_to,x
-    bvc .v
-    eor #$80
-.v
-    bmi .rt
-    dec car_x,x
-    dec car_x,x
-    jmp .near
-.rt
-    inc car_x,x
-    inc car_x,x
+    sbc car_x,x
+    beq .steady
+    bmi .lt
+    cmp cstep
+    bcc .mv
+    lda cstep
+    bcs .mv
+.lt
+    cmp cstepl
+    bcs .mv
+    lda cstepl
+.mv
+    clc
+    adc car_x,x
+    sta car_x,x
     jmp .near
 .steady
     lda car_h,x             ; in sight
@@ -891,10 +900,7 @@ gap_a                       ; (or a car at A)
     sbc px+2
     bpl .r
     lda t0
-    eor #$FF
-    clc
-    adc #1
-    rts
+    jmp neg
 .r
     lda t0
     rts
@@ -910,18 +916,21 @@ touch                       ; car X is right in front of us
     lda car_vh,x
     cmp speed+1
     bcs .r
-    sbc #6                  ; into the back of it: we drop back, and it's pushed on
-    sta speed+1
+    lsr                     ; into the back of it: we drop to half its speed, and it's pushed on
+    tay
     lda #$58
     sta car_l,x
+    tya
+bumped                      ; (into something low, too. A: the speed that's left)
+    sta speed+1
+    lda #HURT
+    sta hurt
     lda #0
     sta chain
     txa
     pha
     lda #SFX_BUMP
-    jsr sfx
-    pla
-    tax
+    bne sfx_x
 .r
     rts
 
@@ -963,6 +972,7 @@ passed                      ; car X: 100 points, times the passes in a row; twic
     bne .s
     lda #SFX_CLOSE
 .s
+sfx_x
     jsr sfx
     pla
     tax
@@ -1147,18 +1157,13 @@ s_count
 .r
     lda #2                  ; ticking over
     sta eng_v
-    lda #18
-    ldx joy
-    beq .i
+    ldx #18
     lda joy
     and #$10
-    beq .i2
-    lda #9
-    .byte $2C
-.i2
-    lda #18
+    beq .i
+    ldx #9
 .i
-    sta eng_f
+    stx eng_f
     rts
 
     SUBROUTINE

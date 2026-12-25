@@ -32,9 +32,11 @@ on. The wheel you turn is the one that steers.
 - **Bends** push you outwards, and the faster you go the harder they push. Smoke and a squeal mean the tyres are letting go: lift off, or you'll slide
   into the signs. The hard ones tighten as you go in, and the tightest want about 130 km/h.
   Later stages have runs of them: left, right, left, right.
-- **Cars change lanes** in front of you, more often on each stage, and more like to move into your way than out of it.
+- **Cars change lanes** in front of you, more often and more quickly on each stage, and more like to move into your way than out of it.
 - **In the fog** a car is a dim red shape until your headlights reach it.
-- **Off the road** is slow. What stands beside it will stop you dead, or if it's small, halve your speed.
+- **A bump** halves your speed, and the gas does nothing for most of a second: about two seconds lost. **A crash** stops you dead for three, and you start again
+  from nothing: more than five lost.
+- **Off the road** is slow. What stands beside it is a crash, or if it's small, a bump.
 - Each second left at a gate is worth 100 points, and stays on the clock.
 
 The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until

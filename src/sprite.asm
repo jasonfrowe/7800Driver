@@ -575,6 +575,10 @@ us
     ldx #I_US+2
     lda crash
     beq .steer
+    ldy speed+1             ; it spins until it stops
+    bne .spins
+    lda #8
+.spins
     lsr
     lsr
     and #3
@@ -583,6 +587,14 @@ us
     tax
     jmp .pic
 .steer
+    lda hurt                ; bumped, it wags its tail
+    beq .fine
+    dex
+    and #4
+    beq .pic
+    ldx #I_US+3
+    bne .pic
+.fine
     lda skid                ; sliding, its nose is right round into the bend
     beq .grips
     ldy lastseg
@@ -614,10 +626,10 @@ us
     jsr sprite_us
     lda crash
     beq .nocrash
-    cmp #60
-    bcc .r
+    cmp #CRASHED-40
+    bcc .smoke
     ldx #I_BOOM
-    cmp #76
+    cmp #CRASHED-24
     bcs .b1
     inx
 .b1
@@ -628,10 +640,12 @@ us
 .nocrash
     lda offr
     ora skid
+    ora hurt
     beq .r
     lda speed+1
     cmp #6
     bcc .r
+.smoke
     lda #I_DUST
     sta img
     lda #4

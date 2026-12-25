@@ -27,7 +27,7 @@ local function whole(stage)
   return bad
 end
 local phase, wrong = 0, 0
-local pv, seen, hand, off = 0, {}, 0, 0
+local pv, pc, seen, hand, off = 0, 0, {}, 0, 0
 local f, was, wstage, crashes, bumps, dma, over = 0, -1, -1, 0, 0, 0, 0
 emu.register_frame_done(function()
   f = f + 1
@@ -47,6 +47,7 @@ emu.register_frame_done(function()
   if st == 0 or st == 4 then
     gas:set_value((f >= start and f % 40 < 6) and 1 or 0)
   elseif st == 2 then
+    if tonumber(os.getenv("BOT_ROUND") or 0) > 0 then mem:write_u8(A.round, tonumber(os.getenv("BOT_ROUND"))) end
     local px = s16(r("px", 1), r("px", 2))
     local seg = r("pos", 2)
     local v = r("speed", 1)
@@ -96,12 +97,13 @@ emu.register_frame_done(function()
       if to[i] and t ~= to[i] and h >= 1 and h < 9 then lanes = lanes + 1 end
       to[i] = t
     end
-    if v < pv - 8 then bumps = bumps + 1 end
-    pv = v
+    if r("hurt") > pv then bumps = bumps + 1 end
+    pv = r("hurt")
     steer = math.max(-64, math.min(64, steer))
     if first >= 0 then mem:write_u8(A.wcentre, math.floor(r("pval") + steer / GAIN + .5) % 256) end
     gas:set_value(lift and 0 or 1)
-    if r("crash") == 98 then crashes = crashes + 1 end
+    if r("crash") > pc then crashes = crashes + 1 end
+    pc = r("crash")
   else
     gas:set_value(0)
   end
