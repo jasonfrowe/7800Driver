@@ -1,0 +1,64 @@
+# How 7800 Driver works
+
+## The cart
+
+128K SuperGame, header type `$0446`: 16K of RAM at `$4000`, POKEYs at `$0440` and `$0450`, and the math unit at `$0420-$043F`.
+
+| Bank | |
+|---|---|
+| 0 | the road's pictures; mapped at `$8000` whenever a picture is showing |
+| 1-5 | a stage each: scenery, cars, mountains, palettes, the road. Copied to RAM on a black screen |
+| 6 | the font, the clock's big numbers and the title's letters |
+| 7 | fixed at `$C000`: all the code, the music, the tables |
+
+Cart RAM: two sets of the rows' display lists (`$4000`, `$4B00`), the font (`$5600`), the stage's pictures (`$5E00-$7FFF`). `src/ram.asm` has
+the rest of the memory map.
+
+## The screen
+
+243 lines: 10 blank, 16 of HUD, 2 blank, six rows of text in the sky (an empty one isn't there at all, to save DMA), 28 more of sky, 64 rows
+of two lines each, 11 blank. The 64 rows are where the road, the mountains, the scenery and the cars are.
+
+A row's display list is 40 bytes, six to a page. The first two objects are the road (or, above the horizon, the mountains) and up to
+seven more are sprites. The farthest go first, as MARIA draws later objects over earlier ones. A sprite that finds a
+row full isn't drawn there, so in a crowd it's the nearest that loses rows; our own car has a place kept for it (`src/sprite.asm`).
+
+## The road
+
+A stage is a list of stretches: length, bend, slope, scenery (`tools/stages.py`). `src/track.asm` turns it into segments as they
+come up, easing from one stretch to the next.
+
+`road` (`src/road.asm`) goes from the nearest corner to the horizon, 26 at most, and two segments at a time far off. For each:
+
+1. one division for 1/z, and three multiplications for x, the row and the width;
+2. a corner that adds no row is behind a hill, and is skipped;
+3. two divisions for the slopes of the centre and the width, a row at a time;
+4. `rowloop` fills in the rows. It's copied to RAM, as it changes its own operands.
+
+There are 64 pictures of the road, of 104 bytes, and a row shows any 41 of those, so moving sideways is a matter of where to start. Two
+objects make a row because one can't be more than 32 bytes. The stripes are palette 0 or 1, by the row's distance and ours. The
+tarmac is the background colour.
+
+Pictures are stored from the bottom row up, with a row's upper line a page above its lower one, as MARIA wants them.
+
+## Time
+
+The game takes a step for every two frames gone by, however long a picture takes, so it's as fast when a picture is late. A picture is
+meant to take two frames too. `late` counts the ones that took longer, and `tests/drive.py` prints it.
+
+## The paddle
+
+The bottom interrupt empties the paddle's capacitor (`$86` to VBLANK), and one near the top of the road lets it charge. Interrupts every four
+lines look whether it has got there: on odd rows in one buffer and even ones in the other, so two pictures together give
+every other line.
+
+`steer = (centre - lines) x 1.5`, 64 at most, so 45 lines either way is full lock. On a real paddle clockwise has less resistance, and charges
+sooner. The centre is wherever the wheel is when the button starts the game, within reason (78 to 122 lines).
+
+A paddle is only looked for on the title: `pgood` counts the frames in which something charged. Turned nearly all the way to the left it
+takes longer than the screen lasts, and the title asks for one. In a race that's full lock, as it should be.
+
+## Sound
+
+Music on the two POKEYs, with Super Mega Pinball 7800's player; the tunes are in `tools/songs.py`. The engine and the effects are on the TIA
+(`src/sound.asm`).

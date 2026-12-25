@@ -1,0 +1,69 @@
+# 7800 Driver
+
+A driving game for the **Atari 7800 and a paddle**: five roads, a clock, and a lot of slow cars in the way. It's a nod to *Night
+Driver*, with hills. Built for the **[AstroCart](https://github.com/jasonfrowe/Atari_AstroCart_v4)**: its math unit draws the road, and
+two POKEYs play the music.
+
+![7800 Driver: the five stages](docs/driver.gif)
+
+| | | |
+|---|---|---|
+| ![The title](docs/title.png) | ![Palm Coast](docs/palm_coast.png) | ![Red Mesa](docs/red_mesa.png) |
+| ![Pine Pass](docs/pine_pass.png) | ![Night Drive](docs/night_drive.png) | ![Neon City](docs/neon_city.png) |
+
+## Playing
+
+Plug the paddles into the **first port**. Turn the wheel to the middle and press its button: where it is then is straight on, and
+that button is the gas.
+
+| | paddle | joystick |
+|---|---|---|
+| Steer | the wheel | left / right |
+| Gas | the button you started with | button |
+| Brake | the other paddle's button | down |
+| Turn the wheel's direction round | SELECT | |
+| Back to the title | RESET | RESET |
+
+- **Reach the end of the stage** before the clock runs out. After the fifth they come round again, with less time.
+- **Passing** a car is worth 100 points, the next one 200, and so on up to 800, as long as you keep passing: a bump, a crash or a
+  couple of seconds without one starts it again. A **close** pass is worth double.
+- **Bends** push you outwards, and the faster you go the harder they push. Lift off for the tight ones: the signs say which way.
+- **Off the road** is slow. What stands beside it will stop you dead, or if it's small, halve your speed.
+- Each second left at the end is worth 200 points.
+
+The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
+the console is switched off.
+
+## What it needs
+
+An AstroCart, or an emulator that has its math unit and both POKEYs (`$0440` and `$0450`). It's a 128K SuperGame image, NTSC.
+
+**It has only been run in an emulator so far**, not on a console. If the wheel turns the wrong way, press SELECT, and please open an
+issue.
+
+## Building
+
+```
+python3 tools/build.py          # build/7800_Driver.a78
+tools/play.sh                   # play it in the a7800 fork; the mouse is the wheel
+```
+
+Python 3 and [wasmtime](https://wasmtime.dev) are all it needs: dasm and 7800sign are here, as WebAssembly. To make the pictures, stages or
+music again (`tools/build.py --assets`), it also needs `pip install -r requirements.txt`.
+
+## How it works
+
+- **The road** is 64 rows of two lines each. Dividing by the distance gives a corner's size, and the math unit has the answer by the
+  next instruction, so each corner of the road is a real perspective projection rather than a table: bends, hills and dips come
+  out right, and so do the cars and trees standing on them.
+- **Between the corners**, two more divisions give the slopes, and a loop that rewrites its own operands fills in the display lists.
+- **The pictures of the road** are 64 widths in one bank. MARIA draws a row as two objects, and the light and dark stripes are only a
+  different palette.
+- **The paddle** is timed by interrupts all the way down the screen, while the main program gets on with the next picture.
+
+[docs/ENGINE.md](docs/ENGINE.md) has the details.
+
+## Licence
+
+GPL-3.0: see [LICENSE](LICENSE). `src/i2c7800.inc` is the AtariVox driver by Alex Herbert, converted to the 7800 by Mike Saarna. dasm and
+7800sign, in `tools/dasm`, have their own licences beside them.

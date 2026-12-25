@@ -1,0 +1,518 @@
+; ===========================================================================
+; 7800 DRIVER
+;
+; A drive in perspective for the Atari 7800, with a paddle for its wheel, and the
+; AstroCart: its math unit ($0420-$043F), two POKEYs ($0450, $0440) and 16K of
+; RAM. docs/ENGINE.md explains it.
+;
+; A 128K cart. This file makes the last 16K, which are always there; tools/build.py
+; puts the other banks in front:
+;   $4000-$7FFF  the cartridge's RAM: the rows' display lists, font, pictures (ram.asm)
+;   $8000-$BFFF  the road's pictures, whenever there's a picture
+;   $C000-$FFFF  this
+; ===========================================================================
+
+    processor 6502
+    include "hardware.asm"
+    include "ram.asm"
+
+    SEG ROM
+    ORG $C000
+    include "road.asm"
+    include "sprite.asm"
+    include "track.asm"
+    include "game.asm"
+    include "hud.asm"
+    include "save.asm"
+    include "sound.asm"
+    include "gen/gfx.asm"
+    include "gen/music.asm"
+
+; ---------------------------------------------------------------------------
+START
+    sei
+    cld
+    lda #$07
+    sta INPTCTRL            ; lock into 7800 mode
+    lda #$7F
+    sta CTRL                ; DMA off
+    lda #0
+    sta OFFSET
+    sta BACKGRND
+    ldx #$FF
+    txs
+    ldx #$40                ; clear the zero page, and the RAM: not the stack's page
+    lda #0
+.zp
+    sta $00,x
+    inx
+    bne .zp
+.sm
+    sta $2100,x             ; (up to the stack: $2100-$21BF)
+    inx
+    cpx #$C0
+    bne .sm
+    ldx #$18
+.pg
+    stx tp+1
+    cpx #$20
+    beq .skip
+    cpx #$21
+    beq .skip
+    ldy #0
+    tya
+.by
+    sta (tp),y
+    iny
+    bne .by
+.skip
+    inx
+    cpx #$28
+    bne .pg
+    lda #0
+    sta CTLSWB
+    sta SWCHB
+    lda #$86                ; the paddles' capacitors grounded
+    sta VBLANK
+    lda #1                  ; math unit: signed
+    sta M_CTRL
+    jsr snd_init
+    jsr save_init
+    jsr display_init
+    jsr title_enter
+
+; ---------------------------------------------------------------------------
+; The main loop. A picture is two frames' work, and so is a step of the game. When the last
+; picture is on the screen, the game takes a step for every two frames gone by, so it's as fast
+; whatever happens, and then the next picture is built in the lists that aren't showing.
+    SUBROUTINE
+main_loop
+.w
+    lda ready
+    bne .w
+    lda due
+    cmp #2
+    bcc .w
+    ldx pics                ; for the tests
+    inx
+    stx pics
+    bne .l0
+    inc pics+1
+.l0
+    ldx span
+    cpx #3
+    bcc .l1
+    inc late
+    bne .l1
+    inc late+1
+.l1
+    cmp #7
+    bcc .s
+    lda #2                  ; hopeless: let it go
+    sta due
+.s
+    dec due
+    dec due
+    jsr game_step
+    lda due
+    cmp #2
+    bcs .s
+    jsr hud_step
+    jsr picture
+    jmp main_loop
+
+picture
+    jsr bucket
+    jsr road
+    lda cur
+    sta grows
+    jsr hills
+    jsr things
+    jsr us
+    jsr rows_end
+    jmp picture_done
+
+; ---------------------------------------------------------------------------
+; NMI, from the display list interrupts, by where on the screen it is:
+;   n_sky   the top zones: each its own colour. The seventh is the first row of the road's part
+;   n_row   every second row (4 lines): is the paddle's capacitor charged? And the ground's colour
+;   n_end   the bottom edge: the next picture, the inputs, the sound
+; None of it may touch the math unit.
+NMI
+    jmp (nmi_vec)
+
+    SUBROUTINE
+n_row
+    pha
+    dec ev_cnt
+    beq .ev
+.poll
+    lda INPT0
+    bmi .r
+    inc pcnt
+.r
+    pla
+    rti
+.ev
+    lda ev_i
+    bne n_end
+    inc ev_i
+    lda i_road
+    sta BACKGRND
+    txa
+    pha
+    ldx shown
+    lda ev_n+2,x
+    sta ev_cnt
+    lda ev_skip,x
+    beq .own
+    pla
+    tax
+    pla
+    rti
+.own
+    pla
+    tax
+    jmp .poll
+
+    SUBROUTINE
+n_sky
+    pha
+    txa
+    pha
+    ldx sky_i
+    lda sky_col,x
+    sta WSYNC
+    sta BACKGRND
+    inc sky_i
+    cpx #S_FREE
+    bne .r1
+    lda #$06                ; let the capacitors charge
+    sta VBLANK
+    lda #0
+    sta pcnt
+.r1
+    cpx #S_ROWS
+    bne .r
+    lda #<n_row
+    sta nmi_vec
+    lda #>n_row
+    sta nmi_vec+1
+    lda #0
+    sta ev_i
+    ldx shown
+    lda ev_n,x
+    sta ev_cnt
+    lda INPT0
+    bmi .r
+    inc pcnt
+.r
+    pla
+    tax
+    pla
+    rti
+
+    ; the last row's done (A is on the stack)
+n_end
+    txa
+    pha
+    tya
+    pha
+    cld
+    lda #0
+    sta WSYNC
+    sta BACKGRND
+    lda #1                  ; (0's black, which it is)
+    sta sky_i
+    lda #<n_sky
+    sta nmi_vec
+    lda #>n_sky
+    sta nmi_vec+1
+
+    ; the paddle: the lines it took, from this frame and the one before last, as the two
+    ; buffers' interrupts are two lines apart
+    lda pcnt
+    asl
+    adc #14
+    adc shown               ; in 2 lines: 14 + 2 n, 15 + 2 n
+    pha
+    clc
+    adc pt_b
+    sta pval
+    lda pt_a
+    sta pt_b
+    pla
+    sta pt_a
+    lda INPT0
+    bpl .nopad
+    lda pcnt
+    beq .nopad              ; high all along: it's not a paddle
+    lda pgood
+    cmp #255
+    beq .pd
+    inc pgood
+    bne .pd
+.nopad
+    lda pgood
+    beq .pd
+    dec pgood
+.pd
+    lda #$86
+    sta VBLANK
+
+    inc frame
+    inc due
+    inc since
+    lda ready
+    beq .same
+    lda since
+    cmp #2
+    bcc .same
+    lda shown
+    eor #1
+    sta shown
+    tax
+    lda #<dll0
+    sta DPPL
+    lda dll_pages,x
+    sta DPPH
+    lda since
+    sta span
+    lda #0
+    sta since
+    sta ready
+.same
+    lda pal_dirty
+    beq .nopal
+    lda #0
+    sta pal_dirty
+    ldx #0
+    ldy #0
+.p
+    lda i_pal,y
+    sta P0C1,x
+    lda i_pal+1,y
+    sta P0C1+1,x
+    lda i_pal+2,y
+    sta P0C1+2,x
+    iny
+    iny
+    iny
+    inx
+    inx
+    inx
+    inx
+    cpx #32
+    bne .p
+.nopal
+    jsr snd_tick
+    pla
+    tay
+    pla
+    tax
+    pla
+IRQ
+    rti
+
+dll_pages .byte >dll0,>dll1
+
+; ---------------------------------------------------------------------------
+; The screen, 243 lines: 10 blank, the HUD (8, 8), 2, six rows of text (8 each), 28 of sky, the 64 rows (128), 11 blank
+S_FREE = 4                  ; the sky's colour changes: this one's 28 lines before the rows
+S_ROWS = 6
+    SUBROUTINE
+display_init
+    ; the font, and the title
+    lda #<font_rom
+    sta tp
+    lda #>font_rom
+    sta tp+1
+    lda #>FONTRAM
+    sta sp+1
+    sta CHARBASE
+    lda #0
+    lda #6
+    sta BANKSW
+    lda #0
+    sta sp
+    ldx #8
+    jsr copy_pages
+    ; the lists of lists
+    ldx #DLLROWS-1
+.t
+    lda dll_top,x
+    sta dll0,x
+    sta dll1,x
+    dex
+    bpl .t
+    ldx #0
+    ldy #63
+.rows
+    lda #$01                ; two lines
+    pha
+    tya
+    lsr
+    pla
+    bcc .even
+    ora #$80
+.even
+    sta dll0+DLLROWS,x
+    eor #$80
+    sta dll1+DLLROWS,x
+    lda row_hi,y
+    sta dll0+DLLROWS+1,x
+    lda row_hi+64,y
+    sta dll1+DLLROWS+1,x
+    lda row_full,y
+    sec
+    sbc #28
+    sta dll0+DLLROWS+2,x
+    sta dll1+DLLROWS+2,x
+    inx
+    inx
+    inx
+    dey
+    bpl .rows
+    ldx #5
+.b
+    lda dll_bottom,x
+    sta dll0+DLLROWS+192,x
+    sta dll1+DLLROWS+192,x
+    dex
+    bpl .b
+    ldx #ROWLOOP_LEN-1
+.rl
+    lda rowloop_rom,x
+    sta rowloop,x
+    dex
+    cpx #$FF
+    bne .rl
+    lda #$FF
+    sta rowdli
+    sta rowdli+1
+    ; the text's
+    ldx #71
+.d
+    lda text_dl,x
+    sta textdl,x
+    dex
+    bpl .d
+    ldx #23
+.h
+    lda hud_dl,x
+    sta huddl,x
+    dex
+    bpl .h
+    rts
+
+; copy_pages: X pages from (tp) to (sp)
+    SUBROUTINE
+copy_pages
+    ldy #0
+.c
+    lda (tp),y
+    sta (sp),y
+    iny
+    bne .c
+    inc tp+1
+    inc sp+1
+    dex
+    bne .c
+    rts
+
+dll_top
+    .byte $09,>emptydl,<emptydl
+    .byte $07,>huddl,<huddl
+    .byte $07,>[huddl+12],<[huddl+12]
+    .byte $01,>emptydl,<emptydl
+    .byte $87,>textdl,<textdl
+    .byte $07,>[textdl+12],<[textdl+12]
+    .byte $87,>[textdl+24],<[textdl+24]
+    .byte $07,>[textdl+36],<[textdl+36]
+    .byte $87,>[textdl+48],<[textdl+48]
+    .byte $07,>[textdl+60],<[textdl+60]
+    .byte $8F,>emptydl,<emptydl
+    .byte $8B,>emptydl,<emptydl
+dll_bottom
+    .byte $8A,>emptydl,<emptydl
+    .byte $0F,>emptydl,<emptydl
+
+    MAC TEXTROW             ; 40 characters, palette 7. {2}: $60, or 0 for none
+    .byte <[{1}],{2},>[{1}],$E0|12,0
+    .byte <[{1}+20],$60,>[{1}+20],$E0|12,80
+    .byte 0,0
+    ENDM
+text_dl
+    TEXTROW txt,0
+    TEXTROW txt+40,0
+    TEXTROW txt+80,0
+    TEXTROW txt+120,0
+    TEXTROW txt+160,0
+    TEXTROW txt+200,0
+hud_dl
+    TEXTROW hudtext,$60
+    TEXTROW hudtext+40,$60
+
+; black: the display off, for loading. light: on again, in vblank
+    SUBROUTINE
+black
+.w
+    bit MSTAT
+    bpl .w
+    lda #$7F
+    sta CTRL
+    lda #0
+    sta BACKGRND
+    rts
+
+    SUBROUTINE
+light
+    lda #0
+    sta BANKSW              ; the road
+    sta due
+    sta since
+    sta ready
+    lda #1
+    sta sky_i
+    sta pal_dirty
+    lda #<n_sky
+    sta nmi_vec
+    lda #>n_sky
+    sta nmi_vec+1
+    jsr picture             ; something to show
+    lda shown
+    eor #1
+    sta shown
+    tax
+    lda #0
+    sta ready
+.w1
+    bit MSTAT
+    bmi .w1
+.w2
+    bit MSTAT
+    bpl .w2
+    lda #<dll0
+    sta DPPL
+    lda dll_pages,x
+    sta DPPH
+    lda #$40
+    sta CTRL
+    rts
+
+font_rom = $8000
+logo_rom = $8800
+
+END_C000 = .
+    if . > $FF7A
+        echo "code overflows by", [. - $FF7A]d
+    endif
+
+    ORG $FF7A
+    .byte 0,0,0,0,0,0
+    ORG $FFF8
+    .byte $FF                   ; all regions
+    .byte $F7                   ; hash from $F000
+    .word NMI
+    .word START
+    .word IRQ

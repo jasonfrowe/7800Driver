@@ -1,0 +1,52 @@
+# 7800 Driver
+
+A paddle driving game for the Atari 7800 with the AstroCart: a road in perspective, on the cart's math unit. All 6502 assembly,
+for dasm; Python tools make the data. Start with `HANDOFF.md` for where things stand, and `docs/ENGINE.md` before you change
+the display, the road or the memory map.
+
+## Commands
+
+```
+python3 tools/build.py                          assemble: build/7800_Driver.a78, and what room is left
+.venv/bin/python tools/build.py --assets        make src/gen again first (stages, pictures, music)
+python3 tools/fixbranches.py                    when dasm says a branch is out of range
+tools/play.sh                                   play it; the mouse is the wheel (JOY=1: a joystick)
+python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all five stages at once, headless (30 s)
+python3 tests/drive.py --how off --frames 4700  off the road: it must crash.  --how ram: into the cars, it must bump
+python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
+.venv/bin/python tools/shots.py DIR OUT.png     a run's pictures side by side
+.venv/bin/python tools/make_gif.py              the README's pictures and GIF
+```
+
+Run `drive.py`, both `--how`s and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
+a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /dev/null`, or it hangs.
+
+## Where things are
+
+| | |
+|---|---|
+| `src/main.asm` | start, main loop, NMI (palettes, the paddle), display lists of lists |
+| `src/road.asm` | the road and the mountains |
+| `src/sprite.asm` | scenery, cars, our car |
+| `src/track.asm` | loading a stage, making its segments |
+| `src/game.asm` | the states, the controls, driving, traffic, scoring |
+| `src/hud.asm` | text and the HUD |
+| `src/save.asm` | what's kept on a SaveKey |
+| `src/sound.asm` | music (Super Mega Pinball 7800's player) and effects |
+| `src/gen/` | made by the tools, and committed so that a build needs no numpy |
+| `tools/stages.py` | the stages: colours, scenery, bends, hills, times |
+| `tools/gfx.py` | draws everything, and packs it |
+
+## Rules
+
+- **The NMI must never touch the math unit.** The main program would find its answers changed.
+- **Switch banks only on a black screen** (`black`, then `light`): MARIA reads the road from `$8000`.
+- A picture and a game step together must fit in two frames: about 44,000 cycles after DMA. `drive.py` counts the late ones; profile with
+  `A7800_PROFILE` and `tools/pcprof.py`.
+- A step of the game is two frames. Counts of time go down by twos: never test one for an odd number.
+- `rowloop` runs in RAM: no absolute jumps to its own labels but `rowloop` itself, and it must fit in its `ds` in `src/ram.asm`.
+- The clock's big numbers and the title's letters share the font's last 64 cells. Whoever loads one must clear what shows the other.
+- `t0`-`t7` are anybody's: check what a routine uses before you call it with something in them.
+- `fixbranches.py` rewrites the source. Look at what it did before replacing text near it.
+- If what's saved changes shape, change the "D1" in `src/save.asm` too.
+- In public files, link the cartridge as https://github.com/jasonfrowe/Atari_AstroCart_v4.

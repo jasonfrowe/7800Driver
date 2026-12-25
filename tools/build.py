@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Build 7800 Driver: assemble, put the banks together, sign, and add the .a78 header.
+
+    python3 tools/build.py            assemble what's in src/ (needs wasmtime only)
+    python3 tools/build.py --assets   first make src/gen again (the pictures need numpy and Pillow)
+
+The cart is 128K: seven 16K banks at $8000 (the road, five stages, the font), and 16K fixed at $C000.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+B = ROOT / "build"
+GEN = ROOT / "src/gen"
+TITLE = "7800 Driver"
+
+
+def wasm(cwd, *args):
+    return subprocess.run(["wasmtime", "run", "--dir=.", *args], cwd=cwd, capture_output=True, text=True)
+
+
+def header(size):
+    h = bytearray(128)
+    h[0] = 4
+    h[1:10] = b"ATARI7800"
+    h[17:17 + len(TITLE)] = TITLE.encode()
+    h[49:53] = size.to_bytes(4, "big")
+    h[53:55] = (0x0446).to_bytes(2, "big")      # SuperGame, RAM at $4000, POKEYs at $0440 and $0450
+    h[55], h[56] = 3, 1                         # a paddle; a joystick
+    h[58] = 2                                   # a SaveKey in port 2
+    h[59:62] = b"ACM"                           # the AstroCart's math unit
+    h[67] = 3                                   # and for emulators that read v4: POKEYs
+    h[100:128] = b"ACTUAL CART DATA STARTS HERE"
+    return bytes(h)
+
+
+def symbols():
+    return {m[1]: int(m[2], 16) for m in re.finditer(r"^(\S+)\s+([0-9a-f]{4,})", (B / "driver.sym").read_text(), re.M)}
+
+
+def main():
+    B.mkdir(exist_ok=True)
+    if "--assets" in sys.argv:
+        for t in ("gfx", "music"):
+            subprocess.run([sys.executable, str(ROOT / "tools" / f"{t}.py")], check=True)
+    out = B / "driver.bin"
+    out.unlink(missing_ok=True)
+    r = wasm(ROOT, "tools/dasm/dasm.wasm", "src/main.asm", "-Isrc", "-f3", "-obuild/driver.bin", "-lbuild/driver.lst", "-sbuild/driver.sym")
+    log = r.stdout + r.stderr
+    (B / "dasm.log").write_text(log)
+    if not out.exists() or re.search(r"error|unresolved|not found|overflow", log, re.I):
+        sys.exit("\n".join([x for x in log.splitlines() if x.strip()][-40:]) + "\nASSEMBLY FAILED")
+    main16 = out.read_bytes()
+    if len(main16) != 0x4000:
+        sys.exit(f"the main part is {len(main16)} bytes, not 16K")
+    banks = [(GEN / "road.bin").read_bytes()] + [(GEN / f"stage{n}.bin").read_bytes() for n in range(1, 6)]
+    banks.append((GEN / "font.bin").read_bytes() + (GEN / "logo.bin").read_bytes())
+    out.write_bytes(b"".join(b.ljust(0x4000, b"\0") for b in banks) + main16)
+    r = wasm(B, str(ROOT / "tools/dasm/7800sign.wasm"), "-w", "driver.bin")
+    if r.returncode:
+        sys.exit("signing failed: " + r.stdout + r.stderr)
+    rom = out.read_bytes()
+    (B / "7800_Driver.a78").write_bytes(header(len(rom)) + rom)
+    s = symbols()
+    ends = [("code", "END_C000", 0xFF7A), ("zero page", "ZP_END", 0xB0), ("and", "ZP2_END", 0xF8), ("vars2", "VARS2_END", 0x2040),
+            ("vars3", "VARS3_END", 0x2140), ("vars4", "VARS4_END", 0x2800)]
+    print("free: " + ", ".join(f"{n} {top - s[e]}" for n, e, top in ends))
+    print("built build/7800_Driver.a78")
+
+
+if __name__ == "__main__":
+    main()

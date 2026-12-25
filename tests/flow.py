@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""The other screens, headless, with pictures: tests/flow.py OUTDIR
+
+Three runs at once: a game that's lost, with a crash, a high score and its name, kept on a SaveKey and there again after
+a restart; the same with a joystick; and all five stages one after another, cut short, into the second round."""
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from build import symbols  # noqa: E402
+
+TITLE, COUNT, RACE, CLEAR, OVER, ENTRY = range(6)
+s = symbols()
+BTN = "P1 Button 1"
+
+
+class Script:
+    def __init__(self, f=200):
+        self.f, self.out, self.want = f, [], []
+
+    def do(self, wait, *cmds):
+        self.f += wait
+        self.out += [f"{self.f} {c}" for c in cmds]
+        return self
+
+    def tap(self, name=BTN):
+        return self.do(20, f"press {name}").do(8, f"release {name}")
+
+    def poke(self, wait, name, *v, at=0):
+        return self.do(wait, f"poke {s[name] + at:x} " + " ".join(f"{x:02x}" for x in v))
+
+    def expect(self, name, *v, wait=1):
+        self.want.append((name, v))
+        return self.do(wait, f"peek {s[name]:x} {len(v)}")
+
+    def run(self, out, env=None):
+        out.mkdir(parents=True, exist_ok=True)
+        self.do(5, "exit")
+        (out / "script.txt").write_text("\n".join(self.out) + "\n")
+        r = subprocess.run([str(ROOT / "tests/run.sh"), str(out / "script.txt"), str(out), str(self.f // 60 + 5)], env={**os.environ, **(env or {})}, capture_output=True, text=True)
+        got = [tuple(int(x, 16) for x in l.split()[2:]) for l in (out / "log.txt").read_text().splitlines()] if (out / "log.txt").exists() else r.stdout
+        bad = [f"{n}: {g}, not {v}" for (n, v), g in zip(self.want, got) if g != v and not (callable(v[0]) and v[0](g[0]))]
+        if len(got) != len(self.want):
+            bad.append(f"{len(got)} answers of {len(self.want)}")
+        return bad
+
+
+def kept(v):                                    # 5000, and the few points of the last seconds
+    return 0x88 <= v < 0xC0
+
+
+def lost(out, joy, pad):
+    q = Script()
+    q.do(0, "snap").expect("state", TITLE).expect("haspad", pad).tap().expect("state", COUNT, wait=20)
+    q.do(1, "snap").do(200).expect("state", RACE).do(1, f"press {BTN}").do(240, "snap")
+    # into the scenery on the right, at speed: a crash, and back on the road after it
+    q.poke(1, "crash", 100).do(30, "snap").do(80, "snap").expect("crash", 0)
+    q.poke(1, "score", 0x88, 0x13).poke(1, "timer", 2).do(150).expect("state", OVER).do(1, "snap", f"release {BTN}")
+    q.do(300).expect("state", ENTRY).do(20, "snap")
+    for _ in range(3):
+        q.do(30).tap()
+    q.do(60, "snap").expect("state", TITLE).expect("hs_l", kept).expect("hs_h", 0x13).do(300, "snap")
+    env = dict(JOY1=joy, NVRAM=str(out / "key"))
+    bad = q.run(out, env)
+    again = Script().expect("hs_l", kept).expect("hs_h", 0x13)
+    return bad + ["after a restart: " + b for b in again.run(out / "again", env)]
+
+
+def through(out):
+    q = Script().do(0, "press Select").do(6, "release Select").do(20, "snap").expect("rev", 1)
+    q.do(1, "press Select").do(6, "release Select").do(5).expect("rev", 0).tap()
+    for n in range(6):
+        q.do(230).expect("state", RACE).expect("stage", n % 5).expect("round", n // 5).do(60, "snap")
+        q.poke(1, "pos", 0, 0, 0xFF, 2).do(20).expect("state", CLEAR).do(60, "snap").do(262)
+    return q.run(out)
+
+
+def main():
+    out = Path(sys.argv[1]).resolve()
+    jobs = [("paddle", lambda: lost(out / "paddle", "paddle", 1)), ("joystick", lambda: lost(out / "joystick", "proline_joystick", 0)), ("stages", lambda: through(out / "stages"))]
+    with ThreadPoolExecutor(3) as ex:
+        res = list(ex.map(lambda j: j[1](), jobs))
+    for (n, _), bad in zip(jobs, res):
+        print(f"{n}: " + ("good" if not bad else "; ".join(bad)))
+    sys.exit(any(res))
+
+
+if __name__ == "__main__":
+    main()
