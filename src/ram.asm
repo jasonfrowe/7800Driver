@@ -229,6 +229,7 @@ turn        ds 1    ; the HUD's
 digits      ds 5
 hs_place    ds 1
 ent         ds 1
+ent_t       ds 1    ; steps to the next letter
 initials    ds 3
 bonus       ds 1
 crside      ds 1    ; the side we crashed on

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The other screens, headless, with pictures: tests/flow.py OUTDIR
 
-Three runs at once: a game that's lost, with a crash, a high score and its name, kept on a SaveKey and there again after
+Three runs at once: a game that's lost, with a crash, a high score and its name, dialled in, kept on a SaveKey and there again after
 a restart; the same with a joystick; and all five stages one after another, cut short, into the second round."""
 import os
 import subprocess
@@ -16,6 +16,7 @@ from build import symbols  # noqa: E402
 TITLE, COUNT, RACE, CLEAR, OVER, ENTRY = range(6)
 s = symbols()
 BTN = "P1 Button 1"
+A = ord("A")
 
 
 class Script:
@@ -33,9 +34,9 @@ class Script:
     def poke(self, wait, name, *v, at=0):
         return self.do(wait, f"poke {s[name] + at:x} " + " ".join(f"{x:02x}" for x in v))
 
-    def expect(self, name, *v, wait=1):
+    def expect(self, name, *v, wait=1, at=0):
         self.want.append((name, v))
-        return self.do(wait, f"peek {s[name]:x} {len(v)}")
+        return self.do(wait, f"peek {s[name] + at:x} {len(v)}")
 
     def run(self, out, env=None):
         out.mkdir(parents=True, exist_ok=True)
@@ -61,8 +62,21 @@ def lost(out, joy, pad):
     q.poke(1, "crash", 100).do(30, "snap").do(80, "snap").expect("crash", 0)
     q.poke(1, "score", 0x88, 0x13).poke(1, "timer", 2).do(150).expect("state", OVER).do(1, "snap", f"release {BTN}")
     q.do(300).expect("state", ENTRY).do(20, "snap")
-    for _ in range(3):
+    q.do(30).expect("initials", A)
+    if pad:                                     # the pot stays at 113 lines, and the middle moves
+        lean = lambda n: q.poke(1, "wcentre", 113 + n, 113 + n)
+        lean(8).do(90).expect("initials", A)    # not far enough to count
+        lean(-8).do(90).expect("initials", A)
+        lean(14).do(90).expect("initials", lambda v: A + 4 <= v <= A + 6)
+        lean(8).do(90).expect("initials", lambda v: A + 4 <= v <= A + 6).do(1, "snap").tap()
+        lean(-30).do(240).expect("initials", lambda v: A + 5 < v <= A + 25, at=1)     # back past A, to Z and on
+        lean(0).do(30).tap()
+    else:
+        for n in (1, 2, 3):                     # a push, a letter
+            q.do(10, "press P1 Right").do(6, "release P1 Right").do(10).expect("initials", A + n)
+        q.do(10, "press P1 Left").do(6, "release P1 Left").do(10).expect("initials", A + 2).tap()
         q.do(30).tap()
+    q.do(30).tap()
     q.do(60, "snap").expect("state", TITLE).expect("hs_l", kept).expect("hs_h", 0x13).do(300, "snap")
     env = dict(JOY1=joy, NVRAM=str(out / "key"))
     bad = q.run(out, env)

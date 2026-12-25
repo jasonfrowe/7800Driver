@@ -8,10 +8,12 @@ playing it:
    gentler bends. Then: "paddle feels much better", "overall this is very good".
 3. More steering to the right than the left; too easy; cars never changed lanes; a second car appeared beside one that was hit; the sky's edges flickered. Answers: a wider
    range for the paddle's centre; the tyres slide over `GRIP`; `change`; passed cars don't come back; `SKYWAIT`. `docs/ENGINE.md` explains them.
-4. Left was still much slower than right; cars leaving the bottom of the screen appeared up at the horizon; the music should be louder. **Jason hasn't tried these answers
-   yet.** Left: over speed 32 (of 48), an `inc M_B+1` read the product back instead of what was written, and steering left was a tenth to a half as strong. The cars: the road's
-   last corner can be `KMAX+2`, one past the end of `pt_xl`, `pt_xh`, `pt_nl` and `pt_nh`, so it wrote over the next one's first entry. Sound: `MUSIC_VOL` and `SFX_VOL` in
+4. Left was still much slower than right; cars leaving the bottom of the screen appeared up at the horizon; the music should be louder. Left: over speed 32 (of 48), an
+   `inc M_B+1` read the product back instead of what was written, and steering left was a tenth to a half as strong. The cars: the road's last corner can be `KMAX+2`, one past the end of `pt_xl`, `pt_xh`, `pt_nl` and `pt_nh`, so it wrote over the next one's first entry. Sound: `MUSIC_VOL` and `SFX_VOL` in
    `tools/music.py`, and the engine (`eng_v`) and the squeal are quieter.
+   Then: "game play is getting better".
+5. High score names couldn't be dialled in: the wheel's place was the letter, 3 lines each, and Jason's pot doesn't turn far enough one way for A to E. Now a lean steps through
+   the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 
@@ -41,4 +43,4 @@ playing it:
 
 - Neon City's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- About 530 bytes are left in the fixed bank.
+- About 535 bytes are left in the fixed bank.

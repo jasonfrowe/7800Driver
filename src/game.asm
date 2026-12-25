@@ -1254,6 +1254,8 @@ s_over
     sta initials
     lda #0
     sta ent
+    lda #ENT_SLOW
+    sta ent_t
     lda #ST_ENTRY
     jsr set_state
     jsr text_clear
@@ -1264,55 +1266,55 @@ s_over
 .r
     rts
 
-; three letters: the wheel turns through them, the button takes one
+; three letters: held to a side, the wheel steps through them, and stops anywhere near the middle. The button takes one
+ENT_DEAD = 9*3              ; 9 lines either way, of the 21 to full lock, are the middle
+ENT_SLOW = 10               ; steps to a letter: three a second
+ENT_FAST = 5                ; and at full lock
     SUBROUTINE
 s_entry
-    jsr drive
-    lda #0
-    sta eng_v
+    lda ent_t               ; (it counts in the middle too, so a wheel that trembles at its edge goes no faster)
+    beq .now
+    dec ent_t
+.now
     lda haspad
     beq .stick
-    lda wpos                ; 39 lines either way: 0 to 25
-    clc
-    adc #39
-    bpl .l0
-    cmp #200
-    lda #0
-    bcs .l0
-    lda #78
-.l0
-    cmp #79
-    bcc .l
-    lda #78
-.l
-    sta M_A
-    lda #0
-    sta M_A+1
-    sta M_B+1
-    lda #85
-    sta M_B
-    lda M_P+1
-    clc
-    adc #"A"
-    ldx ent
-    sta initials,x
-    jmp .btn
+    lda steer
+    jmp .lean
 .stick
-    lda st_t
-    and #7
-    bne .btn
-    ldx ent
     lda joy
+    and #$0F
+    bne .held
+    sta ent_t               ; each push counts
+    beq .lean
+.held
     and #$0A                ; right or down
-    beq .n1
-    inc initials,x
-.n1
-    lda joy
-    and #$05
-    beq .n2
-    dec initials,x
-.n2
-    lda initials,x
+    beq .back
+    lda #54
+    bne .lean
+.back
+    lda #256-54
+.lean
+    ldx #1                  ; which way, and how far
+    cmp #$80
+    bcc .far
+    ldx #256-1
+    eor #$FF
+    adc #0                  ; (carry's set)
+.far
+    cmp #ENT_DEAD
+    bcc .drive
+    ldy ent_t
+    bne .drive
+    ldy #ENT_SLOW
+    cmp #60
+    bcc .slow
+    ldy #ENT_FAST
+.slow
+    sty ent_t
+    txa
+    ldx ent
+    clc
+    adc initials,x
     cmp #"Z"+1
     bcc .n3
     lda #"A"
@@ -1322,6 +1324,10 @@ s_entry
     lda #"Z"
 .n4
     sta initials,x
+.drive
+    jsr drive
+    lda #0
+    sta eng_v
 .btn
     jsr entry_text
     lda st_t+1
