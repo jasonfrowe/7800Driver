@@ -1,43 +1,29 @@
 ; ===========================================================================
 ; Sound: music on two POKEYs, effects on the TIA.
 ;
-;   voice 0  lead      POKEY 1 ($0450) channels 1+2 joined, 16 bits, 1.79 MHz
-;   voice 1  bass      POKEY 1 channels 3+4 joined, 16 bits, 1.79 MHz
-;   voice 2  harmony   POKEY 2 ($0440) channels 1+2 joined (arpeggios)
-;   voice 3  drums     POKEY 2 channel 3 (15 kHz clock: kick, snare, hats)
-;   effects            TIA channels 0 and 1
+;   voice 0  lead          POKEY 1 ($0450) channels 1+2 joined, 16 bits, 1.79 MHz
+;   voice 1  second guitar POKEY 1 channels 3+4 joined
+;   voice 2  bass          POKEY 2 ($0440) channels 3+4 joined
+;   voice 3  drums         POKEY 2 channel 2 (15.7 kHz)
+;   voice 4  cymbals       POKEY 2 channel 1 (1.79 MHz)
+;   effects                TIA channels 0 and 1
 ;
-; (Super Mega Pinball 7800's player.)
+; Voices 0-2 are square waves, or the 4-bit polynomial's rasp: 15 steps to a cycle, so it
+; has a table of periods of its own.
 ; Music data (gen/music.asm, from tools/music.py), per voice a stream:
-;   $00-$7F n d   note n (plus the voice's transpose) for d sixteenths
-;   $80 d         rest
-;   $81 i         instrument i (envelope, arpeggio)
+;   $00-$7F       a note
+;   $80           a rest
+;   $90 + d       they last d sixteenths from here on
+;   $A1 + n       call bar n, one of those that come most
+;   $81 i         instrument i (envelope, bend, wave, vibrato)
 ;   $82 lo hi     jump      $83 lo hi   call (one level)   $84 return
-;   $85 t         transpose $86         end of the voice
-; A song: speed (frames a sixteenth), voice mask, four stream addresses.
+;   $85 t         t semitones up from here on
+;   $86           end of the voice
+; A song: speed (frames a sixteenth), five stream addresses.
 ; Runs in the NMI (snd_tick), in vblank.
 ; ===========================================================================
 
-PKA_AUDF1 = PKA+0
-PKA_AUDC1 = PKA+1
-PKA_AUDF2 = PKA+2
-PKA_AUDC2 = PKA+3
-PKA_AUDF3 = PKA+4
-PKA_AUDC3 = PKA+5
-PKA_AUDF4 = PKA+6
-PKA_AUDC4 = PKA+7
-PKA_AUDCTL = PKA+8
-PKA_SKCTL = PKA+15
-PKB_AUDF1 = PKB+0
-PKB_AUDC1 = PKB+1
-PKB_AUDF2 = PKB+2
-PKB_AUDC2 = PKB+3
-PKB_AUDF3 = PKB+4
-PKB_AUDC3 = PKB+5
-PKB_AUDF4 = PKB+6
-PKB_AUDC4 = PKB+7
-PKB_AUDCTL = PKB+8
-PKB_SKCTL = PKB+15
+VOICES = 5
 
 musp    = $B0   ; 2
 musq    = $B2   ; 2
@@ -46,42 +32,43 @@ mtmp2   = $B5
 
 mus_on    = $2140
 mus_speed = $2141
-mus_mask  = $2142
-m_ptrlo   = $2144 ; [4]
-m_ptrhi   = $2148
-m_wait    = $214C
-m_note    = $2150
-m_trans   = $2154
-m_envlo   = $2158
-m_envhi   = $215C
-m_arplo   = $2160
-m_arphi   = $2164
-m_arpblo  = $2168
-m_arpbhi  = $216C
-m_retlo   = $2170
-m_rethi   = $2174
-m_ins     = $2178
-m_vol     = $217C
-m_off     = $2180 ; arpeggio offset this frame
-m_done    = $2184
-m_guard   = $2188
-sfx_id    = $2190 ; [2] per TIA channel
-sfx_lo    = $2192
-sfx_hi    = $2194
+m_guard   = $2142
+    MAC VAR                 ; a byte for each voice
+{1} = $2143 + {2} * VOICES
+    ENDM
+    VAR m_ptrlo,0
+    VAR m_ptrhi,1
+    VAR m_wait,2
+    VAR m_note,3
+    VAR m_envlo,4
+    VAR m_envhi,5
+    VAR m_arplo,6
+    VAR m_arphi,7
+    VAR m_retlo,8
+    VAR m_rethi,9
+    VAR m_ins,10
+    VAR m_vol,11
+    VAR m_done,12
+    VAR m_age,13            ; frames, for the vibrato
+    VAR m_len,14            ; frames a note
+    VAR m_up,15
+sfx_id    = $2143 + 16 * VOICES ; [2] per TIA channel
+sfx_lo    = sfx_id + 2
+sfx_hi    = sfx_id + 4      ; to $2198. The stack's above
 
     SUBROUTINE
 snd_init
     lda #0
-    sta mus_on
     sta sfx_id
     sta sfx_id+1
     sta AUDV0
     sta AUDV1
     SUBROUTINE
-mus_silence
+mus_stop
     lda #0
-    sta PKA_SKCTL
-    sta PKB_SKCTL
+    sta mus_on
+    sta PKA+15
+    sta PKB+15
     ldx #7
 .s
     sta PKA,x
@@ -89,20 +76,21 @@ mus_silence
     dex
     bpl .s
     lda #3
-    sta PKA_SKCTL
-    sta PKB_SKCTL
+    sta PKA+15
+    sta PKB+15
     lda #$78                ; 1+2 and 3+4 joined, both at 1.79 MHz
-    sta PKA_AUDCTL
-    lda #$51                ; 1+2 joined at 1.79 MHz, 3/4 on 15 kHz
-    sta PKB_AUDCTL
+    sta PKA+8
+    lda #$69                ; 3+4 joined and 1 at 1.79 MHz, 2 at 15 kHz
+    sta PKB+8
     rts
 
 ; mus_play: song A
     SUBROUTINE
 mus_play
+    pha
+    jsr mus_stop            ; (which keeps the NMI out)
+    pla
     tax
-    lda #0
-    sta mus_on              ; keep the NMI out
     lda song_lo,x
     sta musp
     lda song_hi,x
@@ -110,9 +98,6 @@ mus_play
     ldy #0
     lda (musp),y
     sta mus_speed
-    iny
-    lda (musp),y
-    sta mus_mask
     ldx #0
 .v
     iny
@@ -123,23 +108,26 @@ mus_play
     sta m_ptrhi,x
     lda #0
     sta m_wait,x
-    sta m_trans,x
-    sta m_vol,x
+    sta m_note,x
     sta m_done,x
-    sta m_arphi,x
-    lda #<env_off
-    sta m_envlo,x
-    lda #>env_off
-    sta m_envhi,x
+    sta m_up,x
+    jsr env_quiet
     inx
-    cpx #4
+    cpx #VOICES
     bne .v
-    jsr mus_silence
     lda #1
     sta mus_on
     rts
 
-env_off .byte 0, $FF
+env_quiet                   ; voice X says nothing
+    lda #<env_off
+    sta m_envlo,x
+    sta m_arplo,x
+    lda #>env_off
+    sta m_envhi,x
+    sta m_arphi,x
+    rts
+env_off .byte 0,$FF
 
 ; ---------------------------------------------------------------------------
     SUBROUTINE
@@ -149,15 +137,15 @@ snd_tick
     bne .go
     rts
 .go
-    ldx #3
+    ldx #VOICES-1
 .voice
     lda m_done,x
-    beq *+5
-    jmp .next
+    bne .n0
     lda m_wait,x
     beq .read
     dec m_wait,x
-    beq *+5
+    beq .read
+.n0
     jmp .next
 .read
     lda #16
@@ -168,76 +156,62 @@ snd_tick
     sta musp+1
 .cmd
     dec m_guard
-    bne *+5
-    jmp .store
+    beq .store
     ldy #0
     lda (musp),y
     bmi .ctl
-    ; a note
-    clc
-    adc m_trans,x
+    clc                     ; a note
+    adc m_up,x
     sta m_note,x
-    iny
-    lda (musp),y
-    jsr .setwait
-    jsr .newnote
-    lda #2
-    jmp .adv_store
+    jsr newnote
+    jmp .one
 .ctl
-    cmp #$80
-    bne .c1
-    ; rest
-    iny
-    lda (musp),y
-    jsr .setwait
-    lda #<env_off
-    sta m_envlo,x
-    lda #>env_off
-    sta m_envhi,x
-    lda #2
-    jmp .adv_store
+    cmp #$81
+    bcs .c1
+    jsr env_quiet           ; a rest
+.one
+    lda m_len,x
+    sta m_wait,x
+    lda #1
+    jsr .adv
+.store
+    lda musp
+    sta m_ptrlo,x
+    lda musp+1
+    sta m_ptrhi,x
+    jmp .next
 .c1
+    cmp #$90
+    bcc .c1a
+    cmp #$A1
+    bcs .bar
+    sbc #$8F                ; how long: x speed
+    sta mtmp
+    lda #0
+    ldy mus_speed
+.sw
+    clc
+    adc mtmp
+    dey
+    bne .sw
+    sta m_len,x
+    lda #1
+    jsr .adv
+    jmp .cmd
+.c1a
     cmp #$81
     bne .c2
-    iny
+    iny                     ; an instrument
     lda (musp),y
     sta m_ins,x
     lda #2
     jsr .adv
     jmp .cmd
 .c2
-    cmp #$82
-    bne .c3
-    iny
-    lda (musp),y
-    pha
-    iny
-    lda (musp),y
-    sta musp+1
-    pla
-    sta musp
-    jmp .cmd
-.c3
     cmp #$83
-    bne .c4
-    clc
-    lda musp
-    adc #3
-    sta m_retlo,x
-    lda musp+1
-    adc #0
-    sta m_rethi,x
-    iny
-    lda (musp),y
-    pha
-    iny
-    lda (musp),y
-    sta musp+1
-    pla
-    sta musp
-    jmp .cmd
-.c4
+    beq .call
     cmp #$84
+    bcc .jump
     bne .c5
     lda m_retlo,x
     sta musp
@@ -246,34 +220,53 @@ snd_tick
     jmp .cmd
 .c5
     cmp #$85
-    bne .c6
+    bne .end
     iny
     lda (musp),y
-    sta m_trans,x
+    sta m_up,x
     lda #2
     jsr .adv
     jmp .cmd
-.c6
-    ; end
+.bar
+    sbc #$A1
+    pha
     lda #1
-    sta m_done,x
-    lda #<env_off
-    sta m_envlo,x
-    lda #>env_off
-    sta m_envhi,x
-    jmp .next
-.adv_store
-    jsr .adv
-.store
-    lda musp
-    sta m_ptrlo,x
+    jsr .ret
+    pla
+    tay
+    lda bar_lo,y
+    sta musp
+    lda bar_hi,y
+    sta musp+1
+    jmp .cmd
+.ret                        ; come back to A bytes on
+    clc
+    adc musp
+    sta m_retlo,x
     lda musp+1
-    sta m_ptrhi,x
+    adc #0
+    sta m_rethi,x
+    rts
+.call
+    lda #3
+    jsr .ret
+.jump
+    iny
+    lda (musp),y
+    pha
+    iny
+    lda (musp),y
+    sta musp+1
+    pla
+    sta musp
+    jmp .cmd
+.end
+    inc m_done,x
+    jsr env_quiet
 .next
     dex
-    bmi .out
+    bmi *+5
     jmp .voice
-.out
     jmp mus_output
 
 .adv
@@ -285,24 +278,13 @@ snd_tick
 .a1
     rts
 
-; wait = d * speed frames
-.setwait
-    sta mtmp
+; start voice X's instrument, or its drum
+    SUBROUTINE
+newnote
     lda #0
-    ldy mus_speed
-.sw
-    clc
-    adc mtmp
-    dey
-    bne .sw
-    sta m_wait,x
-    ldy #1
-    rts
-
-; start the instrument's envelope and arpeggio
-.newnote
+    sta m_age,x
     cpx #3
-    beq .drum
+    bcs .drum
     ldy m_ins,x
     lda ins_env_lo,y
     sta m_envlo,x
@@ -310,11 +292,8 @@ snd_tick
     sta m_envhi,x
     lda ins_arp_lo,y
     sta m_arplo,x
-    sta m_arpblo,x
     lda ins_arp_hi,y
     sta m_arphi,x
-    sta m_arpbhi,x
-    ldy #1
     rts
 .drum
     ldy m_note,x
@@ -322,7 +301,6 @@ snd_tick
     sta m_envlo,x
     lda drum_hi,y
     sta m_envhi,x
-    ldy #1
     rts
 
 ; ---------------------------------------------------------------------------
@@ -330,7 +308,7 @@ snd_tick
 mus_output
     ldx #2
 .v
-    ; volume: the envelope's next value (held at $FF)
+    ; volume: the envelope's next (the last is held)
     lda m_envlo,x
     sta musq
     lda m_envhi,x
@@ -346,112 +324,131 @@ mus_output
     bne .hold
     inc m_envhi,x
 .hold
-    ; arpeggio offset
-    lda #0
-    sta m_off,x
-    lda m_arphi,x
-    beq .noarp
-    sta musq+1
+    ; the bend, until $80
     lda m_arplo,x
     sta musq
+    lda m_arphi,x
+    sta musq+1
     ldy #0
     lda (musq),y
-    cmp #$FF
-    bne .ao
-    lda m_arpblo,x
-    sta m_arplo,x
-    sta musq
-    lda m_arpbhi,x
-    sta m_arphi,x
-    sta musq+1
-    lda (musq),y
-.ao
-    sta m_off,x
+    cmp #$80
+    beq .flat
     inc m_arplo,x
-    bne .noarp
+    bne .bent
     inc m_arphi,x
-.noarp
-    lda mus_mask
-    and voicebit,x
-    bne .on
-    lda #0
-    sta m_vol,x
-.on
-    dex
-    bpl .v
-
-    ; voice 0 -> POKEY 1 ch 1+2
-    lda m_note
+.bent
     clc
-    adc m_off
+    adc m_note,x
+    jmp .pitch
+.flat
+    lda m_note,x
+.pitch
     tay
+    lda m_ins,x
+    stx mtmp
+    tax
+    lda ins_flag,x
+    bmi .rasp
+    ldx mtmp
     lda f16lo,y
-    sta PKA_AUDF1
-    lda f16hi,y
-    sta PKA_AUDF2
-    lda #0
-    sta PKA_AUDC1
-    lda m_vol
-    ora #$A0
-    sta PKA_AUDC2
-    ; voice 1 -> POKEY 1 ch 3+4
-    lda m_note+1
-    clc
-    adc m_off+1
-    tay
-    lda f16lo,y
-    sta PKA_AUDF3
-    lda f16hi,y
-    sta PKA_AUDF4
-    lda #0
-    sta PKA_AUDC3
-    lda m_vol+1
-    ora #$A0
-    sta PKA_AUDC4
-    ; voice 2 -> POKEY 2 ch 1+2
-    lda m_note+2
-    clc
-    adc m_off+2
-    tay
-    lda f16lo,y
-    sta PKB_AUDF1
-    lda f16hi,y
-    sta PKB_AUDF2
-    lda #0
-    sta PKB_AUDC1
-    lda m_vol+2
-    ora #$A0
-    sta PKB_AUDC2
-    ; voice 3: drum macro, AUDC/AUDF pairs, AUDC 0 = over
-    lda mus_mask
-    and #8
-    beq .dq
-    lda m_envlo+3
     sta musq
-    lda m_envhi+3
+    lda f16hi,y
+    sta musq+1
+    bpl .square             ; (always)
+.rasp
+    ldx mtmp
+    lda f15lo,y
+    sta musq
+    lda f15hi,y
+    sta musq+1
+    lda m_vol,x
+    ora #$C0
+    bne .put
+.square
+    jsr vibrato
+    lda m_vol,x
+    ora #$A0
+.put
+    ldy regs,x
+    sta PKB+3,y
+    lda musq
+    sta PKB,y
+    lda musq+1
+    sta PKB+2,y
+    dex
+    bmi *+5
+    jmp .v
+
+    ldx #3                  ; the drums, then the cymbals: AUDC, AUDF, AUDC 0 at the end
+.d
+    lda m_envlo,x
+    sta musq
+    lda m_envhi,x
     sta musq+1
     ldy #0
     lda (musq),y
-    sta PKB_AUDC3
+    pha
     beq .dd
     iny
     lda (musq),y
-    sta PKB_AUDF3
+    ldy regs,x
+    sta PKB,y
     clc
     lda musq
     adc #2
-    sta m_envlo+3
-    lda musq+1
-    adc #0
-    sta m_envhi+3
+    sta m_envlo,x
+    bcc .dd
+    inc m_envhi,x
 .dd
+    ldy regs,x
+    pla
+    sta PKB+1,y
+    inx
+    cpx #VOICES
+    bne .d
     rts
-.dq
-    lda #0
-    sta PKB_AUDC3
-    rts
+regs    .byte $10,$14,$04,2,0 ; from PKB: PKA is 16 on
 
-voicebit .byte 1,2,4,8
+; vibrato: voice X's period at musq, up and down by 1 in 128 once the note has settled
+    SUBROUTINE
+vibrato
+    inc m_age,x
+    bne .a
+    lda #24
+    sta m_age,x
+.a
+    ldy m_ins,x
+    lda ins_flag,y
+    beq .r
+    lda m_age,x
+    cmp #14
+    bcc .r
+    and #3
+    beq .r
+    lda musq
+    asl
+    lda musq+1
+    rol
+    sta mtmp2
+    lda m_age,x
+    and #4
+    bne .down
+    clc
+    lda musq
+    adc mtmp2
+    sta musq
+    bcc .r
+    inc musq+1
+.r
+    rts
+.down
+    sec
+    lda musq
+    sbc mtmp2
+    sta musq
+    bcs .r
+    dec musq+1
+    rts
 
 ; ---------------------------------------------------------------------------
 ; Effects on the TIA: sfx A. Each effect: AUDC, AUDF, AUDV a frame, AUDC $FF ends.

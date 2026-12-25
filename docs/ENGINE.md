@@ -52,7 +52,7 @@ The bottom interrupt empties the paddle's capacitor (`$86` to VBLANK), and one n
 lines look whether it has got there: on odd rows in one buffer and even ones in the other, so two pictures together give
 every other line.
 
-`steer = (centre - lines) x 1.5`, 64 at most, so 45 lines either way is full lock. On a real paddle clockwise has less resistance, and charges
+`steer = (centre - lines) x 3`, 64 at most, so 21 lines either way (`LOCK`) is full lock. On a real paddle clockwise has less resistance, and charges
 sooner. The centre is wherever the wheel is when the button starts the game, within reason (78 to 122 lines).
 
 Both paddles of the pair are timed, and the last one to move by `TURNED` steers; either button is the gas. So it doesn't matter which
@@ -61,7 +61,17 @@ paddle is picked up, or how an adapter orders them. If neither has moved when a 
 A paddle is only looked for on the title: `pgood` counts the frames in which something charged. Turned nearly all the way to the left it
 takes longer than the screen lasts, and the title asks for one. In a race that's full lock, as it should be.
 
+## Bends
+
+At top speed full lock moves the car 6 pixels a step, and a lane is 62. A bend pushes outwards by its curve times the speed squared: 2.5 pixels a step in the
+tightest at top speed, so there are always 3.5 left to get to the inside. Cars don't change lanes when the road ahead is about to bend.
+
 ## Sound
 
-Music on the two POKEYs, with Super Mega Pinball 7800's player; the tunes are in `tools/songs.py`. The engine and the effects are on the TIA
-(`src/sound.asm`).
+Five voices on the two POKEYs (`src/sound.asm`): the lead, a second guitar (chugs, power chords, or a harmony under the lead) and the bass, each on a
+joined pair of channels at 1.79 MHz; drums; cymbals. The lead is a square wave, with a bend up into each note and vibrato once it has settled. The
+bass and guitar use the 4-bit polynomial, 15 steps to a cycle, which rasps like an overdriven amplifier. Its tone depends on the period modulo
+15, so `f15` in `tools/music.py` only uses periods that give the whole pattern.
+
+Together the voices come close to the most the output can carry, so louder envelopes clip. The tunes are in `tools/songs.py`. A stage's
+starts at GO. The engine and the effects are on the TIA.

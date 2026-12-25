@@ -142,7 +142,7 @@ hs_l        ds 5    ; high scores
 hs_h        ds 5
 hs_n        ds 15
 rev         ds 1    ; the wheel's direction
-; $2140-$2196: the sound's
+; $2140-$2198: the sound's, below the stack
 VARS3_END = .
     if . > $2140
         err
@@ -200,6 +200,7 @@ pval        ds 2    ; the two paddles: lines to charge them, over two frames
 pt_a        ds 2
 pt_b        ds 2
 wref        ds 2    ; where each was when it last counted as turned
+wpos        ds 1    ; lines from the middle, + right
 wheel       ds 1    ; the paddle that steers, 0 or 1: the last one turned
 turned      ds 1    ; one has been, since the title came up
 pgood       ds 1    ; frames it has charged in

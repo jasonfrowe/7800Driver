@@ -12,6 +12,7 @@ TALL, LOW, CHEVL, CHEVR, GATE = 2, 3, 4, 5, 6
 PATTERNS = dict(
     open=[TALL | R, 0, LOW | L, 0, TALL | L | FAR, 0, LOW | R, 0],
     avenue=[TALL | R | L, 0, 0, LOW | R | L | FAR, TALL | R | L, 0, 0, LOW | R | L | FAR],
+    street=[TALL | R | L, 0, LOW | R | FAR, 0, 0, LOW | L | FAR, 0, 0],
     right=[CHEVR | L, TALL | R, CHEVR | L, 0, CHEVR | L, LOW | R, CHEVR | L, 0],
     left=[CHEVL | R, TALL | L, CHEVL | R, 0, CHEVL | R, LOW | L, CHEVL | R, 0],
     low=[LOW | R | L, 0, LOW | R, LOW | L | FAR, LOW | R | L, 0, LOW | L, LOW | R | FAR],
@@ -44,11 +45,11 @@ STAGES = [
          script=[(30, 0, 0, "posts"), (45, 45, 0, "posts"), (45, -60, 0, "posts"), (30, 0, 30, "lamps"), (30, 0, -30, "lamps"), (55, 80, 0, "posts"),
                  (55, -90, 0, "posts"), (30, 0, 20, "posts"), (60, 60, -20, "posts"), (40, -60, 30, "posts"), (40, 90, -30, "posts"), (50, -80, 0, "posts"),
                  (30, 0, 0, "lamps")]),
-    dict(name="NEON CITY", tall="tower", low="lamp", mountains="town", song=2, time=66,
+    dict(name="NEON CITY", tall="tower", low="lamp", mountains="town", song=5, time=66,
          road=0x03, verge=(0x62, 0x60), kerb=(0x58, 0x9A), line=0x0F, sky=[0x50, 0x52, 0x54, 0x56, 0x48, 0x3A], far=(0x50, 0x1A, 0x9A), wood=(0x1C, 0x9C, 0x72),
-         script=[(30, 0, 0, "avenue"), (40, 75, 0, "right"), (35, -75, 0, "left"), (30, 0, 50, "avenue"), (35, 60, -50, "open"), (50, -95, 0, "left"),
-                 (30, 0, 0, "avenue"), (50, 95, 20, "right"), (30, -50, -20, "avenue"), (30, 50, 40, "avenue"), (30, -50, -40, "avenue"), (55, 90, 0, "right"),
-                 (45, -90, 0, "left"), (40, 0, 0, "avenue")]),
+         script=[(30, 0, 0, "street"), (40, 75, 0, "right"), (35, -75, 0, "left"), (30, 0, 50, "street"), (35, 60, -50, "open"), (50, -95, 0, "left"),
+                 (30, 0, 0, "street"), (50, 95, 20, "right"), (30, -50, -20, "street"), (30, 50, 40, "street"), (30, -50, -40, "street"), (55, 90, 0, "right"),
+                 (45, -90, 0, "left"), (40, 0, 0, "street")]),
 ]
 
 

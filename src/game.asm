@@ -43,7 +43,8 @@ set_state                   ; A
     rts
 
 ; ---------------------------------------------------------------------------
-TURNED = 10                 ; a paddle that has moved this far is being turned
+LOCK   = 21                 ; and this many lines from the middle is full lock
+TURNED = 6                  ; a paddle that has moved this far is being turned
 ; inputs: joy, joyhit, steer. The wheel is a paddle in the first port, or a joystick
 ; that turns one for you.
     SUBROUTINE
@@ -131,7 +132,7 @@ inputs
 .nosel
     lda haspad
     beq .joy
-    ; the paddle: clockwise charges faster. 45 lines either way is full lock
+    ; the paddle: clockwise charges faster. 21 lines either way is full lock
     ldx wheel
     lda wcentre,x
     sec
@@ -142,30 +143,22 @@ inputs
     clc
     adc #1
 .r1
-    sta t0
-    cmp #$80                ; x 1.5
-    ror
-    clc
-    adc t0
-    bvs .full
-    cmp #$80
-    bcs .neg
-    cmp #64
-    bcc .set
+    sta wpos
+    cmp #0                  ; (the flags were rev's)
+    bmi .neg
+    cmp #LOCK+1
+    bcc .x3
     lda #64
     bne .set
 .neg
-    cmp #256-64
-    bcs .set
+    cmp #256-LOCK
+    bcs .x3
     lda #256-64
     bne .set
-.full
-    lda t0
-    bmi .fl
-    lda #64
-    bne .set
-.fl
-    lda #256-64
+.x3
+    asl
+    clc
+    adc wpos
 .set
     sta steer
     rts
@@ -372,16 +365,20 @@ drive
     lda px+2
     adc t1
     sta px+2
-    ; and the bend pushes out: px -= curve x speed^2 / 16
+    ; and the bend pushes out: px -= curve x speed^2, three eighths of a sixteenth.
+    ; At top speed the tightest bend takes 4 tenths of the wheel; the rest is for getting round cars
     lda speed+1
     sta M_A
     ldy #0
     sty M_A+1
-    lda M_P+1               ; speed x (speed x 8, there still) / 256, x 2
-    asl
+    lda M_P+1               ; speed x (speed x 8, there still) / 256, x 3 / 4
+    lsr
+    sta t4
+    lsr
+    clc
+    adc t4
     sta M_B
     sty M_B+1
-    sta t4
     ldy lastseg
     iny
     lda t_cl,y
@@ -406,7 +403,7 @@ drive
     eor #$FF
 .sk
     ldx #0
-    cmp #4
+    cmp #2
     bcc .sk1
     inx
 .sk1
@@ -528,6 +525,10 @@ drive
     ldy autop
     bne .ev
     lda #5
+    ldy speed+1             ; not so loud on a long run
+    cpy #40
+    bcc .ev
+    lda #3
 .ev
     sta eng_v
     rts
@@ -697,6 +698,8 @@ traffic
     lda stage               ; (never on the first stage)
     ora round
     beq .near
+    lda g_c                 ; nor in a bend
+    bne .near
     lda lanes-1,y
     sta car_to,x
 .near
@@ -756,7 +759,7 @@ touch                       ; car X is right in front of us
     ora crash
     bne .r
     jsr gap
-    cmp #48
+    cmp #40                 ; (they're 48 wide: a scrape is let off)
     bcs .r
     lda car_vh,x
     cmp speed+1
@@ -963,8 +966,7 @@ stage_enter
     ldx #<i_name
     ldy #>i_name
     jsr row_name
-    lda i_song
-    jsr mus_play
+    jsr mus_stop            ; only the engine, until GO
     jmp light
 
     SUBROUTINE
@@ -985,6 +987,8 @@ s_count
     jsr say
     lda #SFX_GO
     jsr sfx
+    lda i_song
+    jsr mus_play
     lda #ST_RACE
     jmp set_state
 .n
@@ -1155,20 +1159,26 @@ s_entry
     sta eng_v
     lda haspad
     beq .stick
-    lda steer               ; -64 to 64: 0 to 25
+    lda wpos                ; 39 lines either way: 0 to 25
     clc
-    adc #64
+    adc #39
+    bpl .l0
+    cmp #200
+    lda #0
+    bcs .l0
+    lda #78
+.l0
+    cmp #79
+    bcc .l
+    lda #78
+.l
     sta M_A
     lda #0
     sta M_A+1
     sta M_B+1
-    lda #52
+    lda #85
     sta M_B
     lda M_P+1
-    cmp #26
-    bcc .l
-    lda #25
-.l
     clc
     adc #"A"
     ldx ent

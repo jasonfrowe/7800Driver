@@ -5,780 +5,1500 @@ MUS_COAST = 1
 MUS_MESA = 2
 MUS_NIGHT = 3
 MUS_OVER = 4
-song_lo .byte <song_Title,<song_Coast,<song_Mesa,<song_Night,<song_Over
-song_hi .byte >song_Title,>song_Coast,>song_Mesa,>song_Night,>song_Over
-song_Title .byte 7,15
-    .word song_Title_0_s,song_Title_1_s,song_Title_2_s,song_Title_3_s
+MUS_CITY = 5
+song_lo .byte <song_Title,<song_Coast,<song_Mesa,<song_Night,<song_Over,<song_City
+song_hi .byte >song_Title,>song_Coast,>song_Mesa,>song_Night,>song_Over,>song_City
+song_Title .byte 6
+    .word song_Title_0_s,song_Title_1_s,song_Title_2_s,song_Title_3_s,song_Title_4_s
 song_Title_0_s
-    .byte $81,1
 song_Title_0_0
-    .byte $81,2
-    .byte $83,<bar0,>bar0
-    .byte $83,<bar0,>bar0
+    .byte $81,0
+    .byte $A3
+    .byte $A3
 song_Title_0_1
-    .byte $81,2
-    .byte $83,<bar7,>bar7
+    .byte $81,0
     .byte $83,<bar8,>bar8
-    .byte $83,<bar9,>bar9
-    .byte $83,<bar10,>bar10
+    .byte $D5
+    .byte $83,<bar15,>bar15
+    .byte $83,<bar17,>bar17
+    .byte $83,<bar19,>bar19
+    .byte $83,<bar20,>bar20
+    .byte $83,<bar22,>bar22
+    .byte $83,<bar24,>bar24
 song_Title_0_2
     .byte $81,0
-    .byte $83,<bar21,>bar21
-    .byte $83,<bar22,>bar22
-    .byte $83,<bar23,>bar23
-    .byte $83,<bar24,>bar24
-    .byte $83,<bar25,>bar25
     .byte $83,<bar26,>bar26
-    .byte $83,<bar27,>bar27
-    .byte $83,<bar0,>bar0
+    .byte $83,<bar30,>bar30
+    .byte $83,<bar34,>bar34
+    .byte $83,<bar37,>bar37
+    .byte $83,<bar40,>bar40
+    .byte $83,<bar42,>bar42
+    .byte $83,<bar44,>bar44
+    .byte $A3
     .byte $82,<song_Title_0_1,>song_Title_0_1
 song_Title_1_s
-    .byte $81,8
 song_Title_1_0
-    .byte $83,<bar1,>bar1
-    .byte $83,<bar4,>bar4
+    .byte $81,4
+    .byte $85,16
+    .byte $A6
+    .byte $A6
 song_Title_1_1
-    .byte $83,<bar11,>bar11
-    .byte $83,<bar14,>bar14
-    .byte $83,<bar16,>bar16
-    .byte $83,<bar18,>bar18
+    .byte $81,4
+    .byte $85,16
+    .byte $A6
+    .byte $85,24
+    .byte $A6
+    .byte $85,19
+    .byte $A6
+    .byte $85,26
+    .byte $A6
+    .byte $85,16
+    .byte $A6
+    .byte $85,24
+    .byte $A6
+    .byte $85,26
+    .byte $A6
+    .byte $85,23
+    .byte $A6
 song_Title_1_2
-    .byte $83,<bar28,>bar28
+    .byte $81,2
+    .byte $85,48
+    .byte $83,<bar27,>bar27
+    .byte $85,50
     .byte $83,<bar31,>bar31
-    .byte $83,<bar33,>bar33
+    .byte $85,55
     .byte $83,<bar35,>bar35
-    .byte $83,<bar28,>bar28
-    .byte $83,<bar37,>bar37
+    .byte $85,50
     .byte $83,<bar38,>bar38
-    .byte $83,<bar40,>bar40
+    .byte $85,55
+    .byte $83,<bar41,>bar41
+    .byte $85,50
+    .byte $83,<bar43,>bar43
+    .byte $85,59
+    .byte $BE
+    .byte $85,0
+    .byte $A3
     .byte $82,<song_Title_1_1,>song_Title_1_1
 song_Title_2_s
-    .byte $81,9
+    .byte $81,6
 song_Title_2_0
+    .byte $85,4
     .byte $83,<bar2,>bar2
     .byte $83,<bar5,>bar5
 song_Title_2_1
-    .byte $83,<bar12,>bar12
-    .byte $83,<bar15,>bar15
-    .byte $83,<bar17,>bar17
-    .byte $83,<bar19,>bar19
+    .byte $85,4
+    .byte $B6
+    .byte $85,6
+    .byte $C7
+    .byte $85,7
+    .byte $83,<bar16,>bar16
+    .byte $85,6
+    .byte $BF
+    .byte $85,4
+    .byte $B6
+    .byte $85,12
+    .byte $AE
+    .byte $85,10
+    .byte $D6
+    .byte $85,6
+    .byte $83,<bar25,>bar25
 song_Title_2_2
-    .byte $83,<bar29,>bar29
-    .byte $83,<bar32,>bar32
-    .byte $83,<bar34,>bar34
-    .byte $83,<bar36,>bar36
-    .byte $83,<bar29,>bar29
-    .byte $83,<bar32,>bar32
+    .byte $85,12
+    .byte $D7
+    .byte $85,6
+    .byte $D8
+    .byte $85,4
+    .byte $D9
+    .byte $85,7
     .byte $83,<bar39,>bar39
-    .byte $83,<bar39,>bar39
+    .byte $85,12
+    .byte $D7
+    .byte $85,6
+    .byte $D8
+    .byte $85,4
+    .byte $D9
+    .byte $83,<bar46,>bar46
     .byte $82,<song_Title_2_1,>song_Title_2_1
 song_Title_3_s
-    .byte $81,1
 song_Title_3_0
     .byte $83,<bar3,>bar3
-    .byte $83,<bar6,>bar6
+    .byte $A8
 song_Title_3_1
-    .byte $83,<bar13,>bar13
-    .byte $83,<bar13,>bar13
-    .byte $83,<bar13,>bar13
-    .byte $83,<bar20,>bar20
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A8
 song_Title_3_2
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar20,>bar20
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A8
     .byte $82,<song_Title_3_1,>song_Title_3_1
-song_Coast .byte 6,15
-    .word song_Coast_0_s,song_Coast_1_s,song_Coast_2_s,song_Coast_3_s
+song_Title_4_s
+song_Title_4_0
+    .byte $83,<bar4,>bar4
+    .byte $A9
+song_Title_4_1
+    .byte $AA
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A9
+song_Title_4_2
+    .byte $B7
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A9
+    .byte $82,<song_Title_4_1,>song_Title_4_1
+song_Coast .byte 6
+    .word song_Coast_0_s,song_Coast_1_s,song_Coast_2_s,song_Coast_3_s,song_Coast_4_s
 song_Coast_0_s
-    .byte $81,1
 song_Coast_0_0
-    .byte $81,1
-    .byte $83,<bar41,>bar41
-    .byte $83,<bar42,>bar42
-    .byte $83,<bar43,>bar43
-    .byte $83,<bar44,>bar44
+    .byte $81,0
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $A3
 song_Coast_0_1
-    .byte $81,1
-    .byte $83,<bar41,>bar41
-    .byte $83,<bar42,>bar42
-    .byte $83,<bar43,>bar43
-    .byte $83,<bar44,>bar44
+    .byte $81,0
+    .byte $DA
+    .byte $DB
+    .byte $DC
+    .byte $DD
+    .byte $DE
+    .byte $DF
+    .byte $E0
+    .byte $C8
 song_Coast_0_2
     .byte $81,0
-    .byte $83,<bar53,>bar53
-    .byte $83,<bar54,>bar54
-    .byte $83,<bar55,>bar55
-    .byte $83,<bar56,>bar56
-    .byte $83,<bar57,>bar57
-    .byte $83,<bar58,>bar58
-    .byte $83,<bar59,>bar59
-    .byte $83,<bar60,>bar60
+    .byte $E1
+    .byte $E2
+    .byte $E3
+    .byte $E4
+    .byte $E5
+    .byte $E6
+    .byte $E7
+    .byte $E8
 song_Coast_0_3
-    .byte $81,3
-    .byte $83,<bar73,>bar73
-    .byte $83,<bar74,>bar74
-    .byte $83,<bar75,>bar75
-    .byte $83,<bar76,>bar76
+    .byte $81,0
+    .byte $DA
+    .byte $DB
+    .byte $DC
+    .byte $DD
+    .byte $DE
+    .byte $DF
+    .byte $E0
+    .byte $C8
 song_Coast_0_4
     .byte $81,0
-    .byte $83,<bar53,>bar53
-    .byte $83,<bar54,>bar54
-    .byte $83,<bar55,>bar55
-    .byte $83,<bar56,>bar56
-    .byte $83,<bar57,>bar57
-    .byte $83,<bar58,>bar58
-    .byte $83,<bar59,>bar59
-    .byte $83,<bar60,>bar60
+    .byte $E1
+    .byte $E2
+    .byte $E3
+    .byte $E4
+    .byte $E5
+    .byte $E6
+    .byte $E7
+    .byte $E8
+song_Coast_0_5
+    .byte $81,0
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $A3
     .byte $82,<song_Coast_0_0,>song_Coast_0_0
 song_Coast_1_s
-    .byte $81,8
 song_Coast_1_0
-    .byte $83,<bar45,>bar45
-    .byte $83,<bar47,>bar47
-    .byte $83,<bar49,>bar49
-    .byte $83,<bar51,>bar51
+    .byte $81,5
+    .byte $85,21
+    .byte $AB
+    .byte $85,19
+    .byte $AB
+    .byte $85,26
+    .byte $AB
+    .byte $85,21
+    .byte $AB
 song_Coast_1_1
-    .byte $83,<bar45,>bar45
-    .byte $83,<bar47,>bar47
-    .byte $83,<bar49,>bar49
-    .byte $83,<bar51,>bar51
+    .byte $81,5
+    .byte $85,21
+    .byte $AB
+    .byte $85,19
+    .byte $B1
+    .byte $85,26
+    .byte $AB
+    .byte $85,21
+    .byte $B1
+    .byte $AB
+    .byte $85,19
+    .byte $B1
+    .byte $85,26
+    .byte $AB
+    .byte $85,16
+    .byte $B1
 song_Coast_1_2
-    .byte $83,<bar61,>bar61
-    .byte $83,<bar64,>bar64
-    .byte $83,<bar65,>bar65
-    .byte $83,<bar66,>bar66
-    .byte $83,<bar68,>bar68
-    .byte $83,<bar70,>bar70
-    .byte $83,<bar71,>bar71
-    .byte $83,<bar72,>bar72
+    .byte $81,2
+    .byte $85,49
+    .byte $E9
+    .byte $85,54
+    .byte $C9
+    .byte $85,52
+    .byte $EA
+    .byte $CA
+    .byte $85,49
+    .byte $EB
+    .byte $85,57
+    .byte $EC
+    .byte $85,52
+    .byte $ED
+    .byte $85,56
+    .byte $EE
 song_Coast_1_3
-    .byte $83,<bar77,>bar77
-    .byte $83,<bar51,>bar51
-    .byte $83,<bar79,>bar79
-    .byte $83,<bar49,>bar49
+    .byte $81,5
+    .byte $85,21
+    .byte $AB
+    .byte $85,19
+    .byte $B1
+    .byte $85,26
+    .byte $AB
+    .byte $85,21
+    .byte $B1
+    .byte $AB
+    .byte $85,19
+    .byte $B1
+    .byte $85,26
+    .byte $AB
+    .byte $85,16
+    .byte $B1
 song_Coast_1_4
-    .byte $83,<bar61,>bar61
-    .byte $83,<bar64,>bar64
-    .byte $83,<bar65,>bar65
-    .byte $83,<bar66,>bar66
-    .byte $83,<bar68,>bar68
-    .byte $83,<bar70,>bar70
-    .byte $83,<bar71,>bar71
-    .byte $83,<bar72,>bar72
+    .byte $81,2
+    .byte $85,49
+    .byte $E9
+    .byte $85,54
+    .byte $C9
+    .byte $85,52
+    .byte $EA
+    .byte $CA
+    .byte $85,49
+    .byte $EB
+    .byte $85,57
+    .byte $EC
+    .byte $85,52
+    .byte $ED
+    .byte $85,56
+    .byte $EE
+song_Coast_1_5
+    .byte $81,4
+    .byte $85,26
+    .byte $A6
+    .byte $85,16
+    .byte $A6
+    .byte $85,26
+    .byte $A6
+    .byte $85,16
+    .byte $A6
     .byte $82,<song_Coast_1_0,>song_Coast_1_0
 song_Coast_2_s
-    .byte $81,9
+    .byte $81,6
 song_Coast_2_0
-    .byte $83,<bar46,>bar46
-    .byte $83,<bar48,>bar48
-    .byte $83,<bar50,>bar50
-    .byte $83,<bar52,>bar52
+    .byte $85,6
+    .byte $BC
+    .byte $85,7
+    .byte $BD
+    .byte $85,8
+    .byte $CB
+    .byte $CC
 song_Coast_2_1
-    .byte $83,<bar46,>bar46
-    .byte $83,<bar48,>bar48
-    .byte $83,<bar50,>bar50
-    .byte $83,<bar52,>bar52
+    .byte $85,6
+    .byte $BC
+    .byte $85,7
+    .byte $BD
+    .byte $85,8
+    .byte $CB
+    .byte $CC
+    .byte $85,6
+    .byte $BC
+    .byte $85,7
+    .byte $BD
+    .byte $85,6
+    .byte $EF
+    .byte $85,4
+    .byte $F0
 song_Coast_2_2
-    .byte $83,<bar62,>bar62
-    .byte $83,<bar12,>bar12
-    .byte $83,<bar17,>bar17
-    .byte $83,<bar67,>bar67
-    .byte $83,<bar69,>bar69
-    .byte $83,<bar12,>bar12
-    .byte $83,<bar19,>bar19
-    .byte $83,<bar19,>bar19
+    .byte $85,6
+    .byte $B6
+    .byte $85,8
+    .byte $C7
+    .byte $85,6
+    .byte $F1
+    .byte $85,4
+    .byte $AE
+    .byte $85,6
+    .byte $B6
+    .byte $BF
+    .byte $85,4
+    .byte $C0
+    .byte $AE
 song_Coast_2_3
-    .byte $83,<bar78,>bar78
-    .byte $83,<bar52,>bar52
-    .byte $83,<bar80,>bar80
-    .byte $83,<bar81,>bar81
+    .byte $85,6
+    .byte $BC
+    .byte $85,7
+    .byte $BD
+    .byte $85,8
+    .byte $CB
+    .byte $CC
+    .byte $85,6
+    .byte $BC
+    .byte $85,7
+    .byte $BD
+    .byte $85,6
+    .byte $EF
+    .byte $85,4
+    .byte $F0
 song_Coast_2_4
-    .byte $83,<bar62,>bar62
-    .byte $83,<bar12,>bar12
-    .byte $83,<bar17,>bar17
-    .byte $83,<bar67,>bar67
-    .byte $83,<bar69,>bar69
-    .byte $83,<bar12,>bar12
-    .byte $83,<bar19,>bar19
-    .byte $83,<bar19,>bar19
+    .byte $85,6
+    .byte $B6
+    .byte $85,8
+    .byte $C7
+    .byte $85,6
+    .byte $F1
+    .byte $85,4
+    .byte $AE
+    .byte $85,6
+    .byte $B6
+    .byte $BF
+    .byte $85,4
+    .byte $C0
+    .byte $AE
+song_Coast_2_5
+    .byte $85,14
+    .byte $C1
+    .byte $85,4
+    .byte $C1
+    .byte $85,14
+    .byte $C1
+    .byte $85,4
+    .byte $C1
     .byte $82,<song_Coast_2_0,>song_Coast_2_0
 song_Coast_3_s
-    .byte $81,1
 song_Coast_3_0
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar20,>bar20
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
 song_Coast_3_1
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar20,>bar20
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A8
 song_Coast_3_2
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar20,>bar20
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A8
 song_Coast_3_3
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar20,>bar20
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A2
+    .byte $A8
 song_Coast_3_4
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar63,>bar63
-    .byte $83,<bar20,>bar20
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A8
+song_Coast_3_5
+    .byte $AC
+    .byte $AC
+    .byte $AC
+    .byte $A8
     .byte $82,<song_Coast_3_0,>song_Coast_3_0
-song_Mesa .byte 6,15
-    .word song_Mesa_0_s,song_Mesa_1_s,song_Mesa_2_s,song_Mesa_3_s
+song_Coast_4_s
+song_Coast_4_0
+    .byte $AA
+    .byte $AA
+    .byte $AA
+    .byte $A4
+song_Coast_4_1
+    .byte $AA
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A9
+song_Coast_4_2
+    .byte $B7
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A9
+song_Coast_4_3
+    .byte $AA
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A4
+    .byte $A9
+song_Coast_4_4
+    .byte $B7
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A9
+song_Coast_4_5
+    .byte $CD
+    .byte $B8
+    .byte $B8
+    .byte $A9
+    .byte $82,<song_Coast_4_0,>song_Coast_4_0
+song_Mesa .byte 5
+    .word song_Mesa_0_s,song_Mesa_1_s,song_Mesa_2_s,song_Mesa_3_s,song_Mesa_4_s
 song_Mesa_0_s
-    .byte $81,1
 song_Mesa_0_0
-    .byte $81,3
-    .byte $83,<bar82,>bar82
-    .byte $83,<bar83,>bar83
-    .byte $83,<bar84,>bar84
-    .byte $83,<bar85,>bar85
-song_Mesa_0_1
-    .byte $81,3
-    .byte $83,<bar82,>bar82
-    .byte $83,<bar83,>bar83
-    .byte $83,<bar84,>bar84
-    .byte $83,<bar85,>bar85
-song_Mesa_0_2
     .byte $81,0
-    .byte $83,<bar94,>bar94
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $A3
+song_Mesa_0_1
+    .byte $81,0
+    .byte $F2
+    .byte $83,<bar92,>bar92
     .byte $83,<bar95,>bar95
     .byte $83,<bar96,>bar96
-    .byte $83,<bar57,>bar57
-    .byte $83,<bar97,>bar97
+    .byte $F2
     .byte $83,<bar98,>bar98
-    .byte $83,<bar99,>bar99
     .byte $83,<bar100,>bar100
-    .byte $82,<song_Mesa_0_0,>song_Mesa_0_0
-song_Mesa_1_s
-    .byte $81,8
-song_Mesa_1_0
-    .byte $83,<bar86,>bar86
-    .byte $83,<bar89,>bar89
-    .byte $83,<bar90,>bar90
-    .byte $83,<bar92,>bar92
-song_Mesa_1_1
-    .byte $83,<bar86,>bar86
-    .byte $83,<bar89,>bar89
-    .byte $83,<bar90,>bar90
-    .byte $83,<bar92,>bar92
-song_Mesa_1_2
     .byte $83,<bar101,>bar101
-    .byte $83,<bar18,>bar18
-    .byte $83,<bar14,>bar14
-    .byte $83,<bar14,>bar14
-    .byte $83,<bar101,>bar101
-    .byte $83,<bar18,>bar18
-    .byte $83,<bar104,>bar104
-    .byte $83,<bar104,>bar104
-    .byte $82,<song_Mesa_1_0,>song_Mesa_1_0
-song_Mesa_2_s
-    .byte $81,9
-song_Mesa_2_0
-    .byte $83,<bar87,>bar87
-    .byte $83,<bar87,>bar87
-    .byte $83,<bar91,>bar91
-    .byte $83,<bar93,>bar93
-song_Mesa_2_1
-    .byte $83,<bar87,>bar87
-    .byte $83,<bar87,>bar87
-    .byte $83,<bar91,>bar91
-    .byte $83,<bar93,>bar93
-song_Mesa_2_2
-    .byte $83,<bar102,>bar102
-    .byte $83,<bar19,>bar19
-    .byte $83,<bar62,>bar62
-    .byte $83,<bar62,>bar62
-    .byte $83,<bar102,>bar102
-    .byte $83,<bar19,>bar19
-    .byte $83,<bar105,>bar105
-    .byte $83,<bar105,>bar105
-    .byte $82,<song_Mesa_2_0,>song_Mesa_2_0
-song_Mesa_3_s
-    .byte $81,1
-song_Mesa_3_0
-    .byte $83,<bar88,>bar88
-    .byte $83,<bar88,>bar88
-    .byte $83,<bar88,>bar88
-    .byte $83,<bar20,>bar20
-song_Mesa_3_1
-    .byte $83,<bar88,>bar88
-    .byte $83,<bar88,>bar88
-    .byte $83,<bar88,>bar88
-    .byte $83,<bar20,>bar20
-song_Mesa_3_2
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar103,>bar103
-    .byte $83,<bar106,>bar106
-    .byte $82,<song_Mesa_3_0,>song_Mesa_3_0
-song_Night .byte 7,15
-    .word song_Night_0_s,song_Night_1_s,song_Night_2_s,song_Night_3_s
-song_Night_0_s
-    .byte $81,1
-song_Night_0_0
-    .byte $81,6
-    .byte $83,<bar0,>bar0
-    .byte $83,<bar0,>bar0
-    .byte $83,<bar0,>bar0
-    .byte $83,<bar0,>bar0
-song_Night_0_1
-    .byte $81,6
+song_Mesa_0_2
+    .byte $81,0
+    .byte $F3
+    .byte $83,<bar107,>bar107
+    .byte $83,<bar108,>bar108
+    .byte $83,<bar110,>bar110
+    .byte $83,<bar112,>bar112
+    .byte $83,<bar114,>bar114
+    .byte $83,<bar116,>bar116
     .byte $83,<bar117,>bar117
-    .byte $83,<bar118,>bar118
-    .byte $83,<bar119,>bar119
-    .byte $83,<bar120,>bar120
-song_Night_0_2
+song_Mesa_0_3
+    .byte $81,0
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $82,<song_Mesa_0_1,>song_Mesa_0_1
+song_Mesa_1_s
+song_Mesa_1_0
     .byte $81,4
-    .byte $83,<bar121,>bar121
-    .byte $83,<bar122,>bar122
-    .byte $83,<bar123,>bar123
-    .byte $83,<bar124,>bar124
-    .byte $82,<song_Night_0_0,>song_Night_0_0
-song_Night_1_s
-    .byte $81,8
-song_Night_1_0
-    .byte $83,<bar107,>bar107
-    .byte $83,<bar110,>bar110
-    .byte $83,<bar112,>bar112
-    .byte $83,<bar114,>bar114
-song_Night_1_1
-    .byte $83,<bar107,>bar107
-    .byte $83,<bar110,>bar110
-    .byte $83,<bar112,>bar112
-    .byte $83,<bar114,>bar114
-song_Night_1_2
-    .byte $83,<bar125,>bar125
-    .byte $83,<bar127,>bar127
-    .byte $83,<bar129,>bar129
-    .byte $83,<bar131,>bar131
-    .byte $82,<song_Night_1_0,>song_Night_1_0
-song_Night_2_s
-    .byte $81,9
-song_Night_2_0
-    .byte $83,<bar108,>bar108
-    .byte $83,<bar111,>bar111
-    .byte $83,<bar113,>bar113
-    .byte $83,<bar115,>bar115
-song_Night_2_1
-    .byte $83,<bar108,>bar108
-    .byte $83,<bar111,>bar111
-    .byte $83,<bar113,>bar113
-    .byte $83,<bar115,>bar115
-song_Night_2_2
-    .byte $83,<bar126,>bar126
-    .byte $83,<bar128,>bar128
-    .byte $83,<bar130,>bar130
-    .byte $83,<bar15,>bar15
-    .byte $82,<song_Night_2_0,>song_Night_2_0
-song_Night_3_s
-    .byte $81,1
-song_Night_3_0
-    .byte $83,<bar109,>bar109
-    .byte $83,<bar109,>bar109
-    .byte $83,<bar109,>bar109
-    .byte $83,<bar116,>bar116
-song_Night_3_1
-    .byte $83,<bar109,>bar109
-    .byte $83,<bar109,>bar109
-    .byte $83,<bar109,>bar109
-    .byte $83,<bar116,>bar116
-song_Night_3_2
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar30,>bar30
-    .byte $83,<bar20,>bar20
-    .byte $82,<song_Night_3_0,>song_Night_3_0
-song_Over .byte 8,15
-    .word song_Over_0_s,song_Over_1_s,song_Over_2_s,song_Over_3_s
-song_Over_0_s
-    .byte $81,1
-song_Over_0_0
+    .byte $85,16
+    .byte $A6
+    .byte $B9
+    .byte $85,19
+    .byte $A6
+    .byte $85,21
+    .byte $B9
+song_Mesa_1_1
+    .byte $81,4
+    .byte $85,16
+    .byte $A6
+    .byte $B9
+    .byte $85,19
+    .byte $A6
+    .byte $85,21
+    .byte $B9
+    .byte $85,16
+    .byte $A6
+    .byte $B9
+    .byte $85,24
+    .byte $A6
+    .byte $85,26
+    .byte $B9
+song_Mesa_1_2
     .byte $81,2
-    .byte $83,<bar132,>bar132
-    .byte $83,<bar133,>bar133
-    .byte $83,<bar134,>bar134
-    .byte $83,<bar27,>bar27
-    .byte $86
-song_Over_1_s
-    .byte $81,8
-song_Over_1_0
-    .byte $83,<bar135,>bar135
-    .byte $83,<bar138,>bar138
-    .byte $83,<bar140,>bar140
-    .byte $83,<bar142,>bar142
-    .byte $86
-song_Over_2_s
-    .byte $81,9
-song_Over_2_0
+    .byte $85,55
+    .byte $F4
+    .byte $85,54
+    .byte $C9
+    .byte $85,47
+    .byte $83,<bar109,>bar109
+    .byte $85,55
+    .byte $F5
+    .byte $85,52
+    .byte $F6
+    .byte $F7
+    .byte $85,51
+    .byte $F7
+    .byte $85,54
+    .byte $83,<bar118,>bar118
+song_Mesa_1_3
+    .byte $81,5
+    .byte $85,16
+    .byte $F8
+    .byte $85,19
+    .byte $F9
+    .byte $85,16
+    .byte $F8
+    .byte $85,21
+    .byte $F9
+    .byte $82,<song_Mesa_1_1,>song_Mesa_1_1
+song_Mesa_2_s
+    .byte $81,6
+song_Mesa_2_0
+    .byte $85,4
+    .byte $C2
+    .byte $C2
+    .byte $85,7
+    .byte $C2
+    .byte $85,9
+    .byte $C2
+song_Mesa_2_1
+    .byte $85,4
+    .byte $C3
+    .byte $83,<bar93,>bar93
+    .byte $85,7
+    .byte $C3
+    .byte $85,6
+    .byte $83,<bar97,>bar97
+    .byte $85,4
+    .byte $C3
+    .byte $83,<bar99,>bar99
+    .byte $85,12
+    .byte $C3
+    .byte $85,6
+    .byte $83,<bar102,>bar102
+song_Mesa_2_2
+    .byte $85,12
+    .byte $B2
+    .byte $85,14
+    .byte $B2
+    .byte $85,4
+    .byte $B2
+    .byte $B2
+    .byte $85,9
+    .byte $B2
+    .byte $85,12
+    .byte $B2
+    .byte $85,11
+    .byte $B2
+    .byte $B2
+song_Mesa_2_3
+    .byte $85,4
+    .byte $A7
+    .byte $85,7
+    .byte $A7
+    .byte $85,4
+    .byte $A7
+    .byte $85,9
+    .byte $A7
+    .byte $82,<song_Mesa_2_1,>song_Mesa_2_1
+song_Mesa_3_s
+song_Mesa_3_0
+    .byte $AF
+    .byte $AF
+    .byte $AF
+    .byte $A8
+song_Mesa_3_1
+    .byte $AF
+    .byte $AF
+    .byte $AF
+    .byte $AF
+    .byte $AF
+    .byte $AF
+    .byte $AF
+    .byte $A8
+song_Mesa_3_2
+    .byte $B4
+    .byte $B4
+    .byte $B4
+    .byte $B4
+    .byte $B4
+    .byte $B4
+    .byte $B4
+    .byte $83,<bar119,>bar119
+song_Mesa_3_3
+    .byte $CE
+    .byte $CE
+    .byte $CE
+    .byte $A8
+    .byte $82,<song_Mesa_3_1,>song_Mesa_3_1
+song_Mesa_4_s
+song_Mesa_4_0
+    .byte $C4
+    .byte $C4
+    .byte $C4
+    .byte $A9
+song_Mesa_4_1
+    .byte $C4
+    .byte $BA
+    .byte $BA
+    .byte $BA
+    .byte $BA
+    .byte $BA
+    .byte $BA
+    .byte $A9
+song_Mesa_4_2
+    .byte $B7
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $83,<bar120,>bar120
+song_Mesa_4_3
+    .byte $AA
+    .byte $A4
+    .byte $A4
+    .byte $A9
+    .byte $82,<song_Mesa_4_1,>song_Mesa_4_1
+song_Night .byte 7
+    .word song_Night_0_s,song_Night_1_s,song_Night_2_s,song_Night_3_s,song_Night_4_s
+song_Night_0_s
+song_Night_0_0
+    .byte $81,1
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $A3
+song_Night_0_1
+    .byte $81,1
+    .byte $FA
+    .byte $FB
+    .byte $FC
+    .byte $FD
+song_Night_0_2
+    .byte $81,1
+    .byte $FA
+    .byte $FB
+    .byte $FC
+    .byte $FD
+song_Night_0_3
+    .byte $81,1
     .byte $83,<bar136,>bar136
     .byte $83,<bar139,>bar139
+    .byte $83,<bar140,>bar140
     .byte $83,<bar141,>bar141
+    .byte $83,<bar142,>bar142
     .byte $83,<bar143,>bar143
+    .byte $83,<bar145,>bar145
+    .byte $83,<bar146,>bar146
+    .byte $82,<song_Night_0_1,>song_Night_0_1
+song_Night_1_s
+song_Night_1_0
+    .byte $81,3
+    .byte $85,21
+    .byte $C5
+    .byte $C5
+    .byte $85,17
+    .byte $C5
+    .byte $85,19
+    .byte $C5
+song_Night_1_1
+    .byte $81,3
+    .byte $85,55
+    .byte $FE
+    .byte $85,52
+    .byte $83,<bar131,>bar131
+    .byte $85,53
+    .byte $83,<bar133,>bar133
+    .byte $85,55
+    .byte $83,<bar135,>bar135
+song_Night_1_2
+    .byte $81,3
+    .byte $85,55
+    .byte $FE
+    .byte $85,52
+    .byte $83,<bar131,>bar131
+    .byte $85,53
+    .byte $83,<bar133,>bar133
+    .byte $85,55
+    .byte $83,<bar135,>bar135
+song_Night_1_3
+    .byte $81,3
+    .byte $85,17
+    .byte $B3
+    .byte $85,19
+    .byte $B3
+    .byte $85,21
+    .byte $B3
+    .byte $85,24
+    .byte $B3
+    .byte $85,17
+    .byte $B3
+    .byte $85,19
+    .byte $B3
+    .byte $85,16
+    .byte $B3
+    .byte $B3
+    .byte $82,<song_Night_1_1,>song_Night_1_1
+song_Night_2_s
+    .byte $81,6
+song_Night_2_0
+    .byte $85,9
+    .byte $A7
+    .byte $A7
+    .byte $85,5
+    .byte $A7
+    .byte $85,7
+    .byte $A7
+song_Night_2_1
+    .byte $85,9
+    .byte $A7
+    .byte $A7
+    .byte $85,5
+    .byte $A7
+    .byte $85,7
+    .byte $A7
+song_Night_2_2
+    .byte $85,9
+    .byte $A7
+    .byte $A7
+    .byte $85,5
+    .byte $A7
+    .byte $85,7
+    .byte $A7
+song_Night_2_3
+    .byte $85,5
+    .byte $AE
+    .byte $85,7
+    .byte $AE
+    .byte $85,9
+    .byte $C0
+    .byte $85,4
+    .byte $BF
+    .byte $85,5
+    .byte $AE
+    .byte $85,6
+    .byte $83,<bar144,>bar144
+    .byte $85,4
+    .byte $C0
+    .byte $83,<bar147,>bar147
+    .byte $82,<song_Night_2_1,>song_Night_2_1
+song_Night_3_s
+song_Night_3_0
+    .byte $AC
+    .byte $AC
+    .byte $AC
+    .byte $CF
+song_Night_3_1
+    .byte $AC
+    .byte $AC
+    .byte $AC
+    .byte $CF
+song_Night_3_2
+    .byte $AC
+    .byte $AC
+    .byte $AC
+    .byte $CF
+song_Night_3_3
+    .byte $B5
+    .byte $B5
+    .byte $B5
+    .byte $B5
+    .byte $B5
+    .byte $B5
+    .byte $B5
+    .byte $A8
+    .byte $82,<song_Night_3_1,>song_Night_3_1
+song_Night_4_s
+song_Night_4_0
+    .byte $AA
+    .byte $AA
+    .byte $AA
+    .byte $D0
+song_Night_4_1
+    .byte $CD
+    .byte $B8
+    .byte $B8
+    .byte $D0
+song_Night_4_2
+    .byte $CD
+    .byte $B8
+    .byte $B8
+    .byte $D0
+song_Night_4_3
+    .byte $B7
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A9
+    .byte $82,<song_Night_4_1,>song_Night_4_1
+song_Over .byte 7
+    .word song_Over_0_s,song_Over_1_s,song_Over_2_s,song_Over_3_s,song_Over_4_s
+song_Over_0_s
+song_Over_0_0
+    .byte $81,0
+    .byte $83,<bar148,>bar148
+    .byte $83,<bar153,>bar153
+    .byte $83,<bar156,>bar156
+    .byte $83,<bar159,>bar159
+    .byte $86
+song_Over_1_s
+song_Over_1_0
+    .byte $81,2
+    .byte $85,48
+    .byte $83,<bar149,>bar149
+    .byte $85,50
+    .byte $83,<bar154,>bar154
+    .byte $85,47
+    .byte $83,<bar157,>bar157
+    .byte $BE
+    .byte $86
+song_Over_2_s
+    .byte $81,6
+song_Over_2_0
+    .byte $85,12
+    .byte $83,<bar150,>bar150
+    .byte $85,6
+    .byte $83,<bar155,>bar155
+    .byte $85,4
+    .byte $83,<bar158,>bar158
+    .byte $BE
     .byte $86
 song_Over_3_s
-    .byte $81,1
 song_Over_3_0
-    .byte $83,<bar137,>bar137
-    .byte $83,<bar137,>bar137
-    .byte $83,<bar137,>bar137
-    .byte $83,<bar144,>bar144
+    .byte $D1
+    .byte $D1
+    .byte $D1
+    .byte $BE
     .byte $86
+song_Over_4_s
+song_Over_4_0
+    .byte $D2
+    .byte $D2
+    .byte $D2
+    .byte $83,<bar160,>bar160
+    .byte $86
+song_City .byte 6
+    .word song_City_0_s,song_City_1_s,song_City_2_s,song_City_3_s,song_City_4_s
+song_City_0_s
+song_City_0_0
+    .byte $81,0
+    .byte $A3
+    .byte $A3
+    .byte $A3
+    .byte $A3
+song_City_0_1
+    .byte $81,0
+    .byte $83,<bar166,>bar166
+    .byte $83,<bar168,>bar168
+    .byte $83,<bar170,>bar170
+    .byte $D5
+    .byte $83,<bar171,>bar171
+    .byte $83,<bar172,>bar172
+    .byte $83,<bar173,>bar173
+    .byte $83,<bar175,>bar175
+song_City_0_2
+    .byte $81,0
+    .byte $83,<bar177,>bar177
+    .byte $F3
+    .byte $83,<bar179,>bar179
+    .byte $83,<bar182,>bar182
+    .byte $83,<bar184,>bar184
+    .byte $83,<bar185,>bar185
+    .byte $83,<bar187,>bar187
+    .byte $C8
+    .byte $82,<song_City_0_1,>song_City_0_1
+song_City_1_s
+song_City_1_0
+    .byte $81,5
+    .byte $85,26
+    .byte $AD
+    .byte $AD
+    .byte $85,22
+    .byte $AD
+    .byte $85,24
+    .byte $AD
+song_City_1_1
+    .byte $81,5
+    .byte $85,26
+    .byte $AD
+    .byte $AD
+    .byte $85,22
+    .byte $AD
+    .byte $85,24
+    .byte $AD
+    .byte $85,26
+    .byte $AD
+    .byte $AD
+    .byte $85,22
+    .byte $AD
+    .byte $85,21
+    .byte $AD
+song_City_1_2
+    .byte $81,2
+    .byte $85,50
+    .byte $83,<bar178,>bar178
+    .byte $85,55
+    .byte $F4
+    .byte $85,50
+    .byte $83,<bar180,>bar180
+    .byte $85,53
+    .byte $CA
+    .byte $F6
+    .byte $85,55
+    .byte $83,<bar186,>bar186
+    .byte $85,52
+    .byte $83,<bar188,>bar188
+    .byte $85,61
+    .byte $F5
+    .byte $82,<song_City_1_1,>song_City_1_1
+song_City_2_s
+    .byte $81,6
+song_City_2_0
+    .byte $85,13
+    .byte $D3
+    .byte $85,9
+    .byte $D4
+    .byte $85,10
+    .byte $C6
+    .byte $85,12
+    .byte $C6
+song_City_2_1
+    .byte $85,13
+    .byte $D3
+    .byte $85,9
+    .byte $D4
+    .byte $85,10
+    .byte $C6
+    .byte $85,12
+    .byte $C6
+    .byte $85,13
+    .byte $D3
+    .byte $85,9
+    .byte $D4
+    .byte $85,8
+    .byte $83,<bar174,>bar174
+    .byte $85,9
+    .byte $83,<bar176,>bar176
+song_City_2_2
+    .byte $85,10
+    .byte $AE
+    .byte $85,12
+    .byte $AE
+    .byte $85,4
+    .byte $83,<bar181,>bar181
+    .byte $85,5
+    .byte $83,<bar183,>bar183
+    .byte $85,10
+    .byte $AE
+    .byte $85,8
+    .byte $D6
+    .byte $83,<bar144,>bar144
+    .byte $85,9
+    .byte $83,<bar147,>bar147
+    .byte $82,<song_City_2_1,>song_City_2_1
+song_City_3_s
+song_City_3_0
+    .byte $B0
+    .byte $B0
+    .byte $B0
+    .byte $A8
+song_City_3_1
+    .byte $B0
+    .byte $B0
+    .byte $B0
+    .byte $B0
+    .byte $B0
+    .byte $B0
+    .byte $B0
+    .byte $A8
+song_City_3_2
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A5
+    .byte $A8
+    .byte $82,<song_City_3_1,>song_City_3_1
+song_City_4_s
+song_City_4_0
+    .byte $AA
+    .byte $AA
+    .byte $AA
+    .byte $A9
+song_City_4_1
+    .byte $83,<bar167,>bar167
+    .byte $BB
+    .byte $BB
+    .byte $BB
+    .byte $BB
+    .byte $BB
+    .byte $BB
+    .byte $A9
+song_City_4_2
+    .byte $B7
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A1
+    .byte $A9
+    .byte $82,<song_City_4_1,>song_City_4_1
+bar_lo
+    .byte <bar33,<bar10,<bar0,<bar14,<bar65,<bar1,<bar122,<bar6,<bar7,<bar11,<bar47,<bar83,<bar161,<bar21,<bar87,<bar163
+    .byte <bar54,<bar105,<bar137,<bar106,<bar138,<bar9,<bar29,<bar85,<bar89,<bar94,<bar169,<bar48,<bar49,<bar45,<bar18,<bar79
+    .byte <bar82,<bar86,<bar91,<bar88,<bar125,<bar165,<bar13,<bar61,<bar67,<bar72,<bar50,<bar51,<bar84,<bar123,<bar126,<bar127
+    .byte <bar151,<bar152,<bar162,<bar164,<bar12,<bar23,<bar28,<bar32,<bar36,<bar52,<bar53,<bar55,<bar56,<bar57,<bar58,<bar59
+    .byte <bar63,<bar66,<bar68,<bar71,<bar73,<bar75,<bar77,<bar80,<bar64,<bar69,<bar74,<bar76,<bar78,<bar81,<bar60,<bar62
+    .byte <bar70,<bar90,<bar103,<bar104,<bar111,<bar113,<bar115,<bar121,<bar124,<bar128,<bar130,<bar132,<bar134,<bar129
+bar_hi
+    .byte >bar33,>bar10,>bar0,>bar14,>bar65,>bar1,>bar122,>bar6,>bar7,>bar11,>bar47,>bar83,>bar161,>bar21,>bar87,>bar163
+    .byte >bar54,>bar105,>bar137,>bar106,>bar138,>bar9,>bar29,>bar85,>bar89,>bar94,>bar169,>bar48,>bar49,>bar45,>bar18,>bar79
+    .byte >bar82,>bar86,>bar91,>bar88,>bar125,>bar165,>bar13,>bar61,>bar67,>bar72,>bar50,>bar51,>bar84,>bar123,>bar126,>bar127
+    .byte >bar151,>bar152,>bar162,>bar164,>bar12,>bar23,>bar28,>bar32,>bar36,>bar52,>bar53,>bar55,>bar56,>bar57,>bar58,>bar59
+    .byte >bar63,>bar66,>bar68,>bar71,>bar73,>bar75,>bar77,>bar80,>bar64,>bar69,>bar74,>bar76,>bar78,>bar81,>bar60,>bar62
+    .byte >bar70,>bar90,>bar103,>bar104,>bar111,>bar113,>bar115,>bar121,>bar124,>bar128,>bar130,>bar132,>bar134,>bar129
 bar0
-    .byte 128,16,132
+    .byte 160,128,132
 bar1
-    .byte 9,8,9,8,132
+    .byte 145,0,0,146,0,145,0,0,146,0,145,0,0,146,0,145,0,0,7,0,132
 bar2
-    .byte 33,2,37,2,40,2,45,2,49,2,45,2,40,2,37,2,132
+    .byte 145,0,159,128,132
 bar3
-    .byte 0,4,3,4,0,4,3,4,132
+    .byte 152,0,0,132
 bar4
-    .byte 14,8,14,8,132
+    .byte 148,5,5,5,5,132
 bar5
-    .byte 38,2,42,2,45,2,50,2,54,2,50,2,45,2,42,2,132
+    .byte 145,0,151,128,145,0,147,128,145,0,128,0,128,132
 bar6
-    .byte 0,4,0,4,1,2,1,2,1,1,1,1,5,1,7,1,132
+    .byte 146,0,0,1,145,1,1,146,1,145,1,1,2,2,3,4,132
 bar7
-    .byte 52,6,49,2,52,4,57,4,132
+    .byte 148,128,146,8,145,8,8,146,8,145,8,149,8,132
 bar8
-    .byte 56,6,52,2,47,8,132
+    .byte 147,52,55,148,59,146,57,55,57,132
 bar9
-    .byte 57,6,54,2,49,4,54,4,132
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,7,128,132
 bar10
-    .byte 52,4,50,4,54,8,132
+    .byte 146,0,0,147,1,0,146,0,148,1,132
 bar11
-    .byte 9,2,9,2,21,2,9,2,9,2,9,2,21,2,16,2,132
+    .byte 146,7,5,8,5,5,5,8,5,132
 bar12
-    .byte 33,1,37,1,40,1,45,1,49,1,45,1,40,1,37,1,33,1,37,1,40,1,45,1
-    .byte 49,1,45,1,40,1,37,1,132
+    .byte 147,55,52,148,48,146,52,148,55,132
 bar13
-    .byte 0,2,4,2,1,2,4,2,0,2,4,2,1,2,4,2,132
+    .byte 145,6,128,6,6,6,128,6,6,6,128,6,6,6,128,0,128,132
 bar14
-    .byte 16,2,16,2,28,2,16,2,16,2,16,2,28,2,23,2,132
+    .byte 146,5,5,8,5,5,5,8,5,132
 bar15
-    .byte 40,1,44,1,47,1,52,1,56,1,52,1,47,1,44,1,40,1,44,1,47,1,52,1
-    .byte 56,1,52,1,47,1,44,1,132
+    .byte 147,59,62,148,59,146,57,148,55,132
 bar16
-    .byte 18,2,18,2,30,2,18,2,18,2,18,2,30,2,25,2,132
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,6,128,132
 bar17
-    .byte 42,1,45,1,49,1,54,1,57,1,54,1,49,1,45,1,42,1,45,1,49,1,54,1
-    .byte 57,1,54,1,49,1,45,1,132
+    .byte 150,57,146,54,50,52,148,54,132
 bar18
-    .byte 14,2,14,2,26,2,14,2,14,2,14,2,26,2,21,2,132
+    .byte 145,8,128,8,8,8,128,8,8,8,128,8,8,8,128,0,128,132
 bar19
-    .byte 38,1,42,1,45,1,50,1,54,1,50,1,45,1,42,1,38,1,42,1,45,1,50,1
-    .byte 54,1,50,1,45,1,42,1,132
+    .byte 147,52,55,148,59,146,57,148,59,132
 bar20
-    .byte 0,2,3,2,1,2,3,1,0,1,0,2,1,2,1,1,1,1,5,1,7,1,132
+    .byte 147,60,59,148,55,146,52,148,55,132
 bar21
-    .byte 54,4,57,4,62,8,132
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,1,128,132
 bar22
-    .byte 59,6,57,2,56,8,132
+    .byte 147,57,59,148,62,146,57,148,62,132
 bar23
-    .byte 52,4,56,4,61,8,132
+    .byte 145,4,128,4,4,4,128,4,4,4,128,4,4,4,128,0,128,132
 bar24
-    .byte 57,12,128,4,132
+    .byte 150,63,146,59,148,54,59,132
 bar25
-    .byte 54,4,57,4,62,4,61,4,132
+    .byte 145,5,128,5,5,5,128,5,5,5,128,5,5,5,128,0,128,132
 bar26
-    .byte 59,8,56,8,132
+    .byte 150,55,146,52,148,55,60,132
 bar27
-    .byte 57,16,132
+    .byte 150,4,146,0,148,4,7,132
 bar28
-    .byte 14,2,14,1,14,1,26,2,14,2,14,2,14,1,14,1,26,2,15,2,132
+    .byte 145,0,128,0,128,0,128,0,128,0,128,0,128,12,128,1,128,132
 bar29
-    .byte 38,1,45,1,42,1,50,1,45,1,54,1,50,1,57,1,38,1,45,1,42,1,50,1
-    .byte 45,1,54,1,50,1,57,1,132
+    .byte 146,7,145,5,5,146,8,145,5,5,146,5,145,5,5,146,8,6,132
 bar30
-    .byte 0,2,3,2,1,2,3,2,0,2,0,2,1,2,4,2,132
+    .byte 146,59,150,57,148,54,57,132
 bar31
-    .byte 16,2,16,1,16,1,28,2,16,2,16,2,16,1,16,1,28,2,12,2,132
+    .byte 146,4,150,4,148,0,4,132
 bar32
-    .byte 40,1,47,1,44,1,52,1,47,1,56,1,52,1,59,1,40,1,47,1,44,1,52,1
-    .byte 47,1,56,1,52,1,59,1,132
+    .byte 145,8,128,8,128,8,128,8,128,8,128,8,128,20,128,0,128,132
 bar33
-    .byte 13,2,13,1,13,1,25,2,13,2,13,2,13,1,13,1,25,2,17,2,132
+    .byte 146,5,145,5,5,146,8,145,5,5,146,5,145,5,5,146,8,6,132
 bar34
-    .byte 37,1,44,1,40,1,49,1,44,1,52,1,49,1,56,1,37,1,44,1,40,1,49,1
-    .byte 44,1,52,1,49,1,56,1,132
+    .byte 152,59,150,64,146,62,132
 bar35
-    .byte 18,2,18,1,18,1,30,2,18,2,18,2,18,1,18,1,30,2,13,2,132
+    .byte 152,0,150,4,146,4,132
 bar36
-    .byte 42,1,49,1,45,1,54,1,49,1,57,1,54,1,61,1,42,1,49,1,45,1,54,1
-    .byte 49,1,57,1,54,1,61,1,132
+    .byte 145,0,128,0,128,0,128,0,128,0,128,0,128,12,128,2,128,132
 bar37
-    .byte 16,2,16,1,16,1,28,2,16,2,16,2,16,1,16,1,28,2,11,2,132
+    .byte 148,62,59,152,55,132
 bar38
-    .byte 9,2,9,1,9,1,21,2,9,2,9,2,9,1,9,1,21,2,11,2,132
+    .byte 148,9,5,152,0,132
 bar39
-    .byte 33,1,40,1,37,1,45,1,40,1,49,1,45,1,52,1,33,1,40,1,37,1,45,1
-    .byte 40,1,49,1,45,1,52,1,132
+    .byte 145,0,128,0,128,0,128,0,128,0,128,0,128,12,128,4,128,132
 bar40
-    .byte 9,2,9,1,9,1,21,2,9,2,9,2,9,1,9,1,21,2,13,2,132
+    .byte 150,60,146,59,148,60,64,132
 bar41
-    .byte 50,2,54,2,57,4,59,2,57,6,132
+    .byte 150,0,146,0,148,0,5,132
 bar42
-    .byte 55,2,59,2,62,4,59,8,132
+    .byte 146,62,60,148,57,54,62,132
 bar43
-    .byte 54,2,57,2,62,4,61,2,59,6,132
+    .byte 146,7,7,148,4,0,7,132
 bar44
-    .byte 57,4,52,4,49,8,132
+    .byte 160,64,132
 bar45
-    .byte 14,2,26,2,14,2,26,2,14,2,26,2,21,2,26,2,132
+    .byte 160,0,132
 bar46
-    .byte 38,2,45,2,54,2,45,2,50,2,54,2,50,2,45,2,132
+    .byte 145,0,128,0,128,0,128,0,128,0,128,0,128,12,128,7,128,132
 bar47
-    .byte 19,2,31,2,19,2,31,2,19,2,31,2,26,2,31,2,132
+    .byte 146,0,148,0,146,0,148,0,7,132
 bar48
-    .byte 43,2,50,2,59,2,50,2,55,2,59,2,55,2,50,2,132
+    .byte 145,3,128,3,128,3,128,3,128,3,128,3,128,10,128,0,128,132
 bar49
-    .byte 11,2,23,2,11,2,23,2,11,2,23,2,18,2,23,2,132
+    .byte 145,0,128,0,128,0,128,0,128,0,128,0,128,7,128,6,128,132
 bar50
-    .byte 35,2,42,2,50,2,42,2,47,2,50,2,47,2,42,2,132
+    .byte 145,6,128,6,128,6,128,6,128,6,128,6,128,13,128,0,128,132
 bar51
-    .byte 9,2,21,2,9,2,21,2,9,2,21,2,16,2,21,2,132
+    .byte 145,1,128,1,128,1,128,1,128,1,128,1,128,8,128,0,128,132
 bar52
-    .byte 33,2,40,2,49,2,40,2,45,2,49,2,45,2,40,2,132
+    .byte 146,52,145,128,147,52,148,57,61,146,59,132
 bar53
-    .byte 55,6,52,2,47,8,132
+    .byte 147,59,57,148,55,50,146,128,132
 bar54
-    .byte 49,6,52,2,57,8,132
+    .byte 146,0,148,0,146,0,148,0,146,12,7,132
 bar55
-    .byte 57,6,54,2,49,8,132
+    .byte 146,54,145,128,147,54,148,57,62,146,61,132
 bar56
-    .byte 50,4,54,4,59,8,132
+    .byte 147,61,59,152,57,146,128,132
 bar57
-    .byte 62,4,59,4,55,8,132
+    .byte 146,52,145,128,147,52,148,57,61,146,64,132
 bar58
-    .byte 64,4,61,4,57,8,132
+    .byte 147,62,59,148,55,59,146,128,132
 bar59
-    .byte 62,12,57,4,132
+    .byte 147,57,62,148,66,146,64,148,62,132
 bar60
-    .byte 54,16,132
+    .byte 145,8,128,8,128,8,128,8,128,8,128,8,128,15,128,0,128,132
 bar61
-    .byte 16,2,16,1,16,1,28,2,16,2,16,2,16,2,28,2,11,2,132
+    .byte 156,64,148,128,132
 bar62
-    .byte 40,1,43,1,47,1,52,1,55,1,52,1,47,1,43,1,40,1,43,1,47,1,52,1
-    .byte 55,1,52,1,47,1,43,1,132
+    .byte 145,0,128,0,128,0,128,0,128,0,128,0,128,7,128,4,128,132
 bar63
-    .byte 0,2,4,1,0,1,1,2,4,1,0,1,3,2,0,2,1,2,4,2,132
+    .byte 150,61,146,57,148,54,57,132
 bar64
-    .byte 9,2,9,1,9,1,21,2,9,2,9,2,9,2,21,2,17,2,132
+    .byte 150,8,146,5,148,0,5,132
 bar65
-    .byte 18,2,18,1,18,1,30,2,18,2,18,2,18,2,30,2,10,2,132
+    .byte 146,0,0,147,1,145,0,146,0,0,147,1,145,0,132
 bar66
-    .byte 11,2,11,1,11,1,23,2,11,2,11,2,11,2,23,2,18,2,132
+    .byte 150,62,146,61,152,57,132
 bar67
-    .byte 35,1,38,1,42,1,47,1,50,1,47,1,42,1,38,1,35,1,38,1,42,1,47,1
-    .byte 50,1,47,1,42,1,38,1,132
+    .byte 150,3,146,3,152,0,132
 bar68
-    .byte 19,2,19,1,19,1,31,2,19,2,19,2,19,2,31,2,11,2,132
+    .byte 150,64,146,61,148,57,61,132
 bar69
-    .byte 43,1,47,1,50,1,55,1,59,1,55,1,50,1,47,1,43,1,47,1,50,1,55,1
-    .byte 59,1,55,1,50,1,47,1,132
+    .byte 150,9,146,5,148,0,5,132
 bar70
-    .byte 9,2,9,1,9,1,21,2,9,2,9,2,9,2,21,2,13,2,132
+    .byte 145,3,128,3,3,3,128,3,3,3,128,3,3,3,128,0,128,132
 bar71
-    .byte 14,2,14,1,14,1,26,2,14,2,14,2,14,2,26,2,13,2,132
+    .byte 156,59,148,56,132
 bar72
-    .byte 14,2,14,1,14,1,26,2,14,2,14,2,14,2,26,2,15,2,132
+    .byte 156,4,148,0,132
 bar73
-    .byte 52,2,56,2,59,4,61,2,59,6,132
+    .byte 150,61,146,57,148,54,61,132
 bar74
-    .byte 57,2,61,2,64,4,61,8,132
+    .byte 150,8,146,5,148,0,8,132
 bar75
-    .byte 56,2,59,2,64,4,63,2,61,6,132
+    .byte 148,62,64,66,62,132
 bar76
-    .byte 59,4,54,4,51,8,132
+    .byte 148,0,0,5,0,132
 bar77
-    .byte 16,2,28,2,16,2,28,2,16,2,28,2,23,2,28,2,132
+    .byte 150,64,146,62,148,59,56,132
 bar78
-    .byte 40,2,47,2,56,2,47,2,52,2,56,2,52,2,47,2,132
+    .byte 150,7,146,7,148,4,0,132
 bar79
-    .byte 13,2,25,2,13,2,25,2,13,2,25,2,20,2,25,2,132
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,2,128,132
 bar80
-    .byte 37,2,44,2,52,2,44,2,49,2,52,2,49,2,44,2,132
+    .byte 152,59,150,64,146,128,132
 bar81
-    .byte 35,2,42,2,51,2,42,2,47,2,51,2,47,2,42,2,132
+    .byte 152,0,150,3,146,128,132
 bar82
-    .byte 52,3,50,3,52,2,55,8,132
+    .byte 145,0,128,0,0,12,128,0,0,0,128,0,0,12,128,7,128,132
 bar83
-    .byte 128,4,52,4,50,4,47,4,132
+    .byte 148,0,1,0,1,132
 bar84
-    .byte 50,3,52,3,55,2,57,8,132
+    .byte 146,7,6,8,148,6,146,6,8,6,132
 bar85
-    .byte 55,4,52,4,57,8,132
+    .byte 146,128,6,8,148,6,146,6,8,6,132
 bar86
-    .byte 16,2,16,1,16,1,16,2,16,2,28,2,16,2,23,2,16,2,132
+    .byte 145,0,151,128,145,0,151,128,132
 bar87
-    .byte 40,2,40,2,47,2,40,2,52,2,40,2,47,2,40,2,132
+    .byte 146,0,1,0,1,0,1,145,0,0,146,1,132
 bar88
-    .byte 0,2,3,1,0,1,1,2,3,1,0,1,3,2,0,2,1,2,4,2,132
+    .byte 146,7,8,5,8,5,8,5,8,132
 bar89
-    .byte 16,2,16,1,16,1,16,2,16,2,28,2,16,2,19,2,18,2,132
+    .byte 145,0,0,146,0,145,0,0,146,0,0,7,12,7,132
 bar90
-    .byte 19,2,19,1,19,1,19,2,19,2,31,2,19,2,26,2,19,2,132
+    .byte 146,52,52,55,52,57,55,148,52,132
 bar91
-    .byte 43,2,43,2,50,2,43,2,55,2,43,2,50,2,43,2,132
+    .byte 145,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,132
 bar92
-    .byte 9,2,9,1,9,1,9,2,9,2,21,2,9,2,13,2,15,2,132
+    .byte 148,128,146,50,150,52,148,47,132
 bar93
-    .byte 33,2,33,2,40,2,33,2,45,2,33,2,40,2,33,2,132
+    .byte 145,0,0,0,0,0,0,0,0,0,0,0,0,0,128,2,128,132
 bar94
-    .byte 52,4,55,4,60,8,132
+    .byte 146,5,8,5,8,5,8,5,8,132
 bar95
-    .byte 62,4,57,4,54,8,132
+    .byte 146,55,55,59,55,148,62,59,132
 bar96
-    .byte 55,4,59,4,64,8,132
+    .byte 148,61,57,152,52,132
 bar97
-    .byte 60,6,59,2,55,8,132
+    .byte 145,3,3,3,3,3,3,3,3,3,3,3,3,3,128,0,128,132
 bar98
-    .byte 57,6,55,2,54,8,132
+    .byte 148,128,146,59,57,148,55,52,132
 bar99
-    .byte 54,4,59,4,63,8,132
+    .byte 145,0,0,0,0,0,0,0,0,0,0,0,0,0,128,7,128,132
 bar100
-    .byte 59,16,132
+    .byte 148,60,55,52,55,132
 bar101
-    .byte 12,2,12,2,24,2,12,2,12,2,12,2,24,2,19,2,132
+    .byte 148,57,62,152,54,132
 bar102
-    .byte 36,1,40,1,43,1,48,1,52,1,48,1,43,1,40,1,36,1,40,1,43,1,48,1
-    .byte 52,1,48,1,43,1,40,1,132
+    .byte 145,8,8,8,8,8,8,8,8,8,8,8,8,8,128,0,128,132
 bar103
-    .byte 0,2,4,2,1,2,4,2,0,2,0,2,1,2,4,2,132
+    .byte 150,64,146,62,152,60,132
 bar104
-    .byte 11,2,11,2,23,2,11,2,11,2,11,2,23,2,18,2,132
+    .byte 150,5,146,0,152,0,132
 bar105
-    .byte 35,1,39,1,42,1,47,1,51,1,47,1,42,1,39,1,35,1,39,1,42,1,47,1
-    .byte 51,1,47,1,42,1,39,1,132
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,0,0,132
 bar106
-    .byte 0,3,0,1,1,3,0,1,1,1,1,1,5,1,5,1,6,1,6,1,7,1,7,1
-    .byte 132
+    .byte 146,0,0,1,0,0,0,1,0,132
 bar107
-    .byte 9,2,9,2,9,2,9,2,21,2,9,2,16,2,9,2,132
+    .byte 150,62,146,60,152,57,132
 bar108
-    .byte 33,2,40,2,48,2,52,2,48,2,40,2,36,2,40,2,132
+    .byte 148,59,55,52,55,132
 bar109
-    .byte 0,2,3,2,1,2,3,2,0,2,3,2,1,2,3,2,132
+    .byte 148,8,5,0,5,132
 bar110
-    .byte 17,2,17,2,17,2,17,2,29,2,17,2,24,2,17,2,132
+    .byte 156,59,148,128,132
 bar111
-    .byte 41,2,48,2,57,2,60,2,57,2,48,2,45,2,48,2,132
+    .byte 156,0,148,128,132
 bar112
-    .byte 12,2,12,2,12,2,12,2,24,2,12,2,19,2,12,2,132
+    .byte 150,60,146,59,148,57,60,132
 bar113
-    .byte 36,2,43,2,52,2,55,2,52,2,43,2,40,2,43,2,132
+    .byte 150,5,146,0,148,0,5,132
 bar114
-    .byte 19,2,19,2,19,2,19,2,31,2,19,2,26,2,19,2,132
+    .byte 152,64,148,55,60,132
 bar115
-    .byte 43,2,50,2,59,2,62,2,59,2,50,2,47,2,50,2,132
+    .byte 152,8,148,0,3,132
 bar116
-    .byte 0,2,3,2,1,2,3,2,0,4,1,2,5,1,7,1,132
+    .byte 152,63,148,54,59,132
 bar117
-    .byte 57,8,52,8,132
+    .byte 148,63,59,152,66,132
 bar118
-    .byte 53,4,57,4,60,8,132
+    .byte 148,5,0,152,9,132
 bar119
-    .byte 55,8,52,8,132
+    .byte 146,1,145,1,1,146,1,145,1,1,2,2,3,3,4,4,4,4,132
 bar120
-    .byte 50,4,55,4,59,8,132
+    .byte 146,8,145,8,8,146,8,145,8,153,8,132
 bar121
-    .byte 53,6,52,2,50,8,132
+    .byte 147,0,0,146,0,12,7,3,0,132
 bar122
-    .byte 52,6,48,2,45,8,132
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,12,128,0,0,132
 bar123
-    .byte 57,6,55,2,53,8,132
+    .byte 147,0,145,0,147,1,0,146,0,148,1,132
 bar124
-    .byte 52,4,56,4,59,8,132
+    .byte 147,0,0,146,0,12,7,4,0,132
 bar125
-    .byte 14,2,14,1,14,1,26,2,14,2,14,2,14,1,14,1,26,2,11,2,132
+    .byte 146,0,12,7,12,0,12,7,12,132
 bar126
-    .byte 38,1,41,1,45,1,50,1,53,1,50,1,45,1,41,1,38,1,41,1,45,1,50,1
-    .byte 53,1,50,1,45,1,41,1,132
+    .byte 148,0,1,0,146,1,145,1,1,132
 bar127
-    .byte 9,2,9,1,9,1,21,2,9,2,9,2,9,1,9,1,21,2,16,2,132
+    .byte 146,128,6,8,148,6,146,6,8,145,8,8,132
 bar128
-    .byte 33,1,36,1,40,1,45,1,48,1,45,1,40,1,36,1,33,1,36,1,40,1,45,1
-    .byte 48,1,45,1,40,1,36,1,132
+    .byte 156,57,146,55,57,132
 bar129
-    .byte 17,2,17,1,17,1,29,2,17,2,17,2,17,1,17,1,29,2,15,2,132
+    .byte 147,128,156,2,145,0,132
 bar130
-    .byte 41,1,45,1,48,1,53,1,57,1,53,1,48,1,45,1,41,1,45,1,48,1,53,1
-    .byte 57,1,53,1,48,1,45,1,132
+    .byte 156,52,148,128,132
 bar131
-    .byte 16,2,16,1,16,1,28,2,16,2,16,2,16,1,16,1,28,2,13,2,132
+    .byte 145,128,146,5,156,0,145,128,132
 bar132
-    .byte 60,4,57,4,53,8,132
+    .byte 150,60,146,59,148,57,53,132
 bar133
-    .byte 59,4,55,4,50,8,132
+    .byte 147,128,150,7,146,6,148,4,145,0,132
 bar134
-    .byte 49,4,52,4,57,8,132
+    .byte 150,59,146,62,152,55,132
 bar135
-    .byte 17,8,24,8,132
+    .byte 147,128,150,4,146,7,149,0,132
 bar136
-    .byte 41,2,45,2,48,2,53,2,57,2,53,2,48,2,45,2,132
+    .byte 150,57,146,60,152,65,132
 bar137
-    .byte 0,4,3,4,1,4,3,4,132
+    .byte 145,0,12,0,7,0,12,0,7,0,12,0,7,0,12,7,12,132
 bar138
-    .byte 19,8,11,8,132
+    .byte 148,0,147,1,145,0,148,0,1,132
 bar139
-    .byte 43,2,47,2,50,2,55,2,59,2,55,2,50,2,47,2,132
+    .byte 150,62,146,59,152,55,132
 bar140
-    .byte 9,4,16,4,21,8,132
+    .byte 148,60,152,64,148,60,132
 bar141
-    .byte 33,2,37,2,40,2,45,2,49,2,52,2,57,2,61,2,132
+    .byte 148,55,60,152,64,132
 bar142
-    .byte 9,16,132
+    .byte 150,57,146,60,148,65,64,132
 bar143
-    .byte 33,16,132
+    .byte 150,62,146,64,148,62,59,132
 bar144
-    .byte 8,16,132
-ins_env_0 .byte 8,11,13,12,12,11,11,10,10,9,$FF
-ins_env_1 .byte 13,12,11,11,10,10,9,9,8,8,8,7,$FF
-ins_env_2 .byte 5,8,10,11,11,10,10,9,9,8,$FF
-ins_env_3 .byte 9,11,12,11,10,10,9,9,8,$FF
-ins_env_4 .byte 6,9,11,11,10,10,9,9,8,8,$FF
-ins_env_5 .byte 14,12,10,8,7,6,5,5,4,4,3,$FF
-ins_env_6 .byte 14,12,11,10,9,8,8,7,7,6,6,5,5,4,4,3,3,2,$FF
-ins_env_7 .byte 12,11,10,9,8,8,7,7,6,6,5,5,4,4,3,$FF
-ins_env_8 .byte 13,12,11,10,9,9,8,8,7,7,6,6,5,$FF
-ins_env_9 .byte 7,6,5,4,4,3,3,2,2,1,0,$FF
-ins_env_lo .byte <ins_env_0,<ins_env_1,<ins_env_2,<ins_env_3,<ins_env_4,<ins_env_5,<ins_env_6,<ins_env_7,<ins_env_8,<ins_env_9
-ins_env_hi .byte >ins_env_0,>ins_env_1,>ins_env_2,>ins_env_3,>ins_env_4,>ins_env_5,>ins_env_6,>ins_env_7,>ins_env_8,>ins_env_9
-ins_arp_lo .byte 0,0,0,0,0,0,0,0,0,0
-ins_arp_hi .byte 0,0,0,0,0,0,0,0,0,0
-drum_0 .byte $AF,18,$AD,30,$AB,46,$A9,66,$A7,92,$A5,120,$A3,150,$A1,180,0
-drum_1 .byte $8C,5,$8B,6,$8A,7,$88,8,$86,8,$84,9,$83,9,$82,10,$81,10,0
-drum_2 .byte $86,6,$84,7,$82,8,$81,9,0
-drum_3 .byte $85,0,$83,0,$81,0,0
-drum_4 .byte $86,0,$85,0,$84,0,$83,0,$82,0,$81,0,0
-drum_5 .byte $AC,40,$AA,46,$A8,52,$A6,58,$A4,64,$A2,70,0
-drum_6 .byte $AC,56,$AA,64,$A8,72,$A6,80,$A4,88,$A2,96,0
-drum_7 .byte $AC,78,$AA,88,$A8,98,$A6,110,$A4,122,$A2,134,0
-drum_8 .byte $8C,1,$8B,1,$8A,2,$89,2,$88,2,$87,3,$86,3,$85,3,$84,3,$83,3,$82,3,$81,3,0
+    .byte 145,1,128,1,1,1,128,1,1,1,128,1,1,1,128,0,128,132
+bar145
+    .byte 152,64,59,132
+bar146
+    .byte 152,56,64,132
+bar147
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,0,128,132
+bar148
+    .byte 148,52,55,152,60,132
+bar149
+    .byte 148,0,4,152,7,132
+bar150
+    .byte 152,0,148,0,7,132
+bar151
+    .byte 152,0,1,132
+bar152
+    .byte 148,5,5,8,5,132
+bar153
+    .byte 148,62,57,152,54,132
+bar154
+    .byte 148,7,4,152,0,132
+bar155
+    .byte 152,8,148,8,0,132
+bar156
+    .byte 148,55,54,152,52,132
+bar157
+    .byte 148,5,0,152,0,132
+bar158
+    .byte 148,0,7,152,0,132
+bar159
+    .byte 160,52,132
+bar160
+    .byte 160,7,132
+bar161
+    .byte 146,128,148,0,0,0,146,7,132
+bar162
+    .byte 145,1,146,128,145,1,146,128,145,1,128,13,128,1,128,8,128,0,128,132
+bar163
+    .byte 147,0,145,0,150,1,146,0,147,1,145,0,132
+bar164
+    .byte 145,5,146,128,145,5,146,128,145,5,128,17,128,5,128,12,128,0,128,132
+bar165
+    .byte 145,0,146,128,145,0,146,128,145,0,128,12,128,0,128,7,128,1,128,132
+bar166
+    .byte 146,50,53,147,57,145,128,146,57,55,53,55,132
+bar167
+    .byte 146,7,145,5,5,146,8,145,5,6,146,5,145,5,5,146,8,6,132
+bar168
+    .byte 147,57,60,150,62,148,128,132
+bar169
+    .byte 146,5,145,5,5,146,8,145,5,6,146,5,145,5,5,146,8,6,132
+bar170
+    .byte 146,62,60,147,58,145,128,146,58,57,148,53,132
+bar171
+    .byte 146,50,53,147,57,145,128,146,57,60,62,65,132
+bar172
+    .byte 147,64,62,150,57,148,128,132
+bar173
+    .byte 147,58,62,148,65,146,62,148,58,132
+bar174
+    .byte 145,2,146,128,145,2,146,128,145,2,128,14,128,2,128,9,128,0,128,132
+bar175
+    .byte 150,61,146,57,148,52,57,132
+bar176
+    .byte 145,0,146,128,145,0,146,128,145,0,128,12,128,0,128,7,128,4,128,132
+bar177
+    .byte 148,53,58,152,62,132
+bar178
+    .byte 148,0,3,152,8,132
+bar179
+    .byte 148,62,57,53,57,132
+bar180
+    .byte 148,7,3,0,3,132
+bar181
+    .byte 145,10,128,10,10,10,128,10,10,10,128,10,10,10,128,0,128,132
+bar182
+    .byte 156,60,148,57,132
+bar183
+    .byte 145,0,128,0,0,0,128,0,0,0,128,0,0,0,128,4,128,132
+bar184
+    .byte 150,62,146,60,148,58,62,132
+bar185
+    .byte 148,64,67,64,60,132
+bar186
+    .byte 148,5,9,5,0,132
+bar187
+    .byte 152,61,148,57,64,132
+bar188
+    .byte 152,5,148,0,9,132
+ins_env_0 .byte 12,12,11,11,10,10,10,9,$FF
+ins_arp_0 .byte 254,255,$80
+ins_env_1 .byte 8,10,12,12,11,11,10,10,9,9,8,$FF
+ins_arp_1 .byte 12,$80
+ins_env_2 .byte 8,9,9,8,8,7,$FF
+ins_arp_2 .byte 255,$80
+ins_env_3 .byte 9,8,7,6,5,4,4,3,3,2,2,1,0,$FF
+ins_arp_3 .byte $80
+ins_env_4 .byte 7,7,5,4,3,2,1,0,$FF
+ins_arp_4 .byte $80
+ins_env_5 .byte 7,7,7,6,6,6,5,$FF
+ins_arp_5 .byte $80
+ins_env_6 .byte 10,9,9,8,8,7,7,6,$FF
+ins_arp_6 .byte $80
+ins_env_lo .byte <ins_env_0,<ins_env_1,<ins_env_2,<ins_env_3,<ins_env_4,<ins_env_5,<ins_env_6
+ins_env_hi .byte >ins_env_0,>ins_env_1,>ins_env_2,>ins_env_3,>ins_env_4,>ins_env_5,>ins_env_6
+ins_arp_lo .byte <ins_arp_0,<ins_arp_1,<ins_arp_2,<ins_arp_3,<ins_arp_4,<ins_arp_5,<ins_arp_6
+ins_arp_hi .byte >ins_arp_0,>ins_arp_1,>ins_arp_2,>ins_arp_3,>ins_arp_4,>ins_arp_5,>ins_arp_6
+ins_flag .byte 64,64,64,0,128,128,128
+drum_0 .byte $8C,3,$AC,26,$AC,50,$AB,78,$AA,108,$A8,140,$A6,172,$A3,200,0
+drum_1 .byte $AC,18,$8B,2,$8A,3,$89,3,$87,4,$86,4,$84,5,$82,6,$81,6,0
+drum_2 .byte $AB,32,$AA,38,$A9,45,$A7,52,$A6,58,$A3,64,0
+drum_3 .byte $AB,46,$AA,55,$A9,64,$A7,73,$A6,82,$A3,90,0
+drum_4 .byte $AB,66,$AA,78,$A9,90,$A7,102,$A6,114,$A3,126,0
+drum_5 .byte $85,60,$83,60,$81,60,$81,60,0
+drum_6 .byte $85,66,$84,66,$84,66,$83,66,$83,66,$83,66,$82,66,$81,66,$81,66,0
+drum_7 .byte $87,90,$86,90,$86,88,$85,86,$85,86,$85,86,$84,86,$84,86,$84,86,$84,86,$83,86,$83,86,$83,86,$83,86,$82,86,$82,86,$82,86,$82,86,$81,86,$81,86,$81,86,$81,86,0
+drum_8 .byte $88,130,$86,120,$85,110,$84,104,$83,100,$81,100,$81,100,0
 drum_lo .byte <drum_0,<drum_1,<drum_2,<drum_3,<drum_4,<drum_5,<drum_6,<drum_7,<drum_8
 drum_hi .byte >drum_0,>drum_1,>drum_2,>drum_3,>drum_4,>drum_5,>drum_6,>drum_7,>drum_8
 f16lo
@@ -787,14 +1507,20 @@ f16lo
     .byte 207,221,248,33,85,150,224,53,148,251,108,228,100,235,121,13
     .byte 167,71,237,151,70,250,178,110,46,242,185,131,80,32,243,200
     .byte 160,122,86,52,20,245,217,190,165,141,118,97,76,57,39,22
-    .byte 6,247,233,219,207,195,183,173
 f16hi
     .byte 106,100,95,89,84,80,75,71,67,63,59,56,53,50,47,44
     .byte 42,40,37,35,33,31,29,28,26,25,23,22,21,19,18,17
     .byte 16,15,14,14,13,12,11,11,10,9,9,8,8,7,7,7
     .byte 6,6,5,5,5,4,4,4,4,3,3,3,3,3,2,2
     .byte 2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1
-    .byte 1,0,0,0,0,0,0,0
+f15lo
+    .byte 58,108,169,245,73,167,14,123,244,113,249,137,24,175,81,247
+    .byte 161,80,4,186,117,53,249,193,141,84,37,248,205,164,127,89
+    .byte 55,23,249,221,195,165,143,120,99,75,60,41,24,8,249,235
+f15hi
+    .byte 14,13,12,11,11,10,10,9,8,8,7,7,7,6,6,5
+    .byte 5,5,5,4,4,4,3,3,3,3,3,2,2,2,2,2
+    .byte 2,2,1,1,1,1,1,1,1,1,1,1,1,1,0,0
 SFX_BUMP = 1
 sfxd_1
     .byte 12,20,13,8,12,12,8,16,9,8,20,6,8,24,3,255

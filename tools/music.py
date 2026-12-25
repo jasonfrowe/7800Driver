@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The soundtrack and the effects: writes src/gen/music.asm.
 
-The songs are in tools/songs.py, which explains the notation, arranged for the player in src/sound.asm (both as in Mega Racer 7800):
-the tune and the bass each on a joined pair of POKEY 1's channels, the arpeggio on POKEY 2's, and the kit on its third,
-a drum taking the place of a hat. Bars that come again are stored once, and called.
+The songs are in tools/songs.py, which explains the notation, arranged for the player in src/sound.asm: the lead and the second guitar on
+POKEY 1, the bass, the drums and the cymbals on POKEY 2. Bars that come again are stored once, and called.
 """
-import math
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,42 +17,54 @@ NAMES = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#
 QUALITIES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11), "sus4": (0, 5, 7)}
 BASE = 24                                     # note 0 is C1
 
-# Envelopes, volumes a frame: the last is held
+# name: wave (square, or the 4-bit polynomial's rasp), vibrato, volumes a frame (the last is held), and semitones a frame at the start
 INSTR = {
-    "brass": [8, 11, 13, 12, 12, 11, 11, 10, 10, 9], "saw": [13, 12, 11, 11, 10, 10, 9, 9, 8, 8, 8, 7], "horn": [5, 8, 10, 11, 11, 10, 10, 9, 9, 8],
-    "reed": [9, 11, 12, 11, 10, 10, 9, 9, 8], "flute": [6, 9, 11, 11, 10, 10, 9, 9, 8, 8], "stab": [14, 12, 10, 8, 7, 6, 5, 5, 4, 4, 3],
-    "bell": [14, 12, 11, 10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2], "epiano": [12, 11, 10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3],
-    "bass": [13, 12, 11, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5], "arp": [7, 6, 5, 4, 4, 3, 3, 2, 2, 1, 0],
+    "lead": ("square", 1, [12, 12, 11, 11, 10, 10, 10, 9], [-2, -1]),      # a bend up into the note
+    "synth": ("square", 1, [8, 10, 12, 12, 11, 11, 10, 10, 9, 9, 8], [12]),
+    "twin": ("square", 1, [8, 9, 9, 8, 8, 7], [-1]),
+    "pluck": ("square", 0, [9, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2, 1, 0], []),
+    "chug": ("rasp", 0, [7, 7, 5, 4, 3, 2, 1, 0], []),                                   # the strings damped
+    "power": ("rasp", 0, [7, 7, 7, 6, 6, 6, 5], []),
+    "bass": ("rasp", 0, [10, 9, 9, 8, 8, 7, 7, 6], []),
 }
-ALIAS = dict(vibes="bell", musicbox="bell")
+# (AUDC, AUDF) a frame. The drums' channel runs at 15.7 kHz, the cymbals' at 1.79 MHz
 DRUMS = [
-    ("K", [(0xAF, 18), (0xAD, 30), (0xAB, 46), (0xA9, 66), (0xA7, 92), (0xA5, 120), (0xA3, 150), (0xA1, 180)]),
-    ("S", [(0x8C, 5), (0x8B, 6), (0x8A, 7), (0x88, 8), (0x86, 8), (0x84, 9), (0x83, 9), (0x82, 10), (0x81, 10)]),
-    ("s", [(0x86, 6), (0x84, 7), (0x82, 8), (0x81, 9)]),
-    ("h", [(0x85, 0), (0x83, 0), (0x81, 0)]),
-    ("o", [(0x86, 0), (0x85, 0), (0x84, 0), (0x83, 0), (0x82, 0), (0x81, 0)]),
-    ("T", [(0xAC, 40), (0xAA, 46), (0xA8, 52), (0xA6, 58), (0xA4, 64), (0xA2, 70)]),
-    ("M", [(0xAC, 56), (0xAA, 64), (0xA8, 72), (0xA6, 80), (0xA4, 88), (0xA2, 96)]),
-    ("L", [(0xAC, 78), (0xAA, 88), (0xA8, 98), (0xA6, 110), (0xA4, 122), (0xA2, 134)]),
-    ("C", [(0x8C, 1), (0x8B, 1), (0x8A, 2), (0x89, 2), (0x88, 2), (0x87, 3), (0x86, 3), (0x85, 3), (0x84, 3), (0x83, 3), (0x82, 3), (0x81, 3)]),
+    ("K", [(0x8C, 3), (0xAC, 26), (0xAC, 50), (0xAB, 78), (0xAA, 108), (0xA8, 140), (0xA6, 172), (0xA3, 200)]),
+    ("S", [(0xAC, 18), (0x8B, 2), (0x8A, 3), (0x89, 3), (0x87, 4), (0x86, 4), (0x84, 5), (0x82, 6), (0x81, 6)]),
+    ("T", [(0xAB, 32), (0xAA, 38), (0xA9, 45), (0xA7, 52), (0xA6, 58), (0xA3, 64)]),
+    ("M", [(0xAB, 46), (0xAA, 55), (0xA9, 64), (0xA7, 73), (0xA6, 82), (0xA3, 90)]),
+    ("L", [(0xAB, 66), (0xAA, 78), (0xA9, 90), (0xA7, 102), (0xA6, 114), (0xA3, 126)]),
+    ("h", [(0x85, 60), (0x83, 60), (0x81, 60), (0x81, 60)]),
+    ("o", [(0x85, 66), (0x84, 66), (0x84, 66), (0x83, 66), (0x83, 66), (0x83, 66), (0x82, 66), (0x81, 66), (0x81, 66)]),
+    ("C", [(0x87, 90), (0x86, 90), (0x86, 88)] + [(0x80 + v, 86) for v in (5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1)]),
+    ("r", [(0x88, 130), (0x86, 120), (0x85, 110), (0x84, 104), (0x83, 100), (0x81, 100), (0x81, 100)]),      # a snare's wires
 ]
 DR = {n: i for i, (n, _) in enumerate(DRUMS)}
-DR["r"] = DR["h"]
 
 
 class Bars:
-    """Bars of [(note or None, sixteenths)], each kept once"""
+    """Bars of [(note or None, sixteenths)], each kept once, whatever its key if key is given"""
     def __init__(self):
         self.names, self.lines = {}, []
 
-    def call(self, seq):
-        key = tuple(seq)
-        if key not in self.names:
-            self.names[key] = f"bar{len(self.names)}"
-            self.lines.append(self.names[key])
-            b = [v for n, d in seq for v in ((0x80 if n is None else n), d)] + [0x84]
+    def call(self, seq, key=False):
+        up = 0
+        if key:
+            up = min((n for n, _ in seq if n is not None), default=0)
+            seq = [(n if n is None else n - up, d) for n, d in seq]
+        k = tuple(seq)
+        if k not in self.names:
+            self.names[k] = f"bar{len(self.names)}"
+            self.lines.append(self.names[k])
+            b, was = [], None
+            for n, d in seq:
+                if d != was:
+                    b.append(0x90 + d)
+                    was = d
+                b.append(0x80 if n is None else n)
+            b.append(0x84)
             self.lines += ["    .byte " + ",".join(map(str, b[i:i + 24])) for i in range(0, len(b), 24)]
-        return f"    .byte $83,<{self.names[key]},>{self.names[key]}"
+        return (f"    .byte $85,{up}\n" if key else "") + f"    .byte $83,<{self.names[k]},>{self.names[k]}"
 
 
 bars = Bars()
@@ -91,54 +103,76 @@ def lead_bars(sec, count):
     return out
 
 
-def arrange(name, song):
-    v = [[], [], [], []]
-    ins = song["ins"]
-    marks = []
-    for k, sec in enumerate(song["sections"]):
-        chords = [c.split() for c in sec["chords"].split("|")]
-        n, up = len(chords), sec.get("up", 0)
-        for q in range(4):
-            v[q].append(f"song_{name}_{q}_{k}")
-        lead = {**ins, **sec.get("ins", {})}["lead"]
-        v[0].append(f"    .byte $81,{list(INSTR).index(ALIAS.get(lead, lead))}")
-        for b in lead_bars(sec, n):
-            v[0].append(bars.call(b))
-        bass, arp, kits = sec["bass"], sec["arp"], sec["kit"]
-        for i, cs in enumerate(chords):
-            nxt = chord(chords[(i + 1) % n][0], up)[0]
-            def bass_note(pc):
-                return 33 + (pc - 33) % 12 - BASE      # A1 up
-            hits, ahits = [], []
-            for t in range(16):
-                low, pcs = chord(cs[t * len(cs) // 16], up)
-                root = bass_note(low)
-                c = bass[i % len(bass)][t]
-                if c not in "-.":
-                    hits.append((t, {"R": root, "O": root + 12, "5": root + pcs[2] - pcs[0], "3": root + pcs[1] - pcs[0], "a": bass_note(nxt) - 1 if bass_note(nxt) > 9 else bass_note(nxt) + 2}[c]))
-                c = arp[i % len(arp)][t]
-                if c != ".":
-                    m = int(c)
-                    low4 = 57 + (pcs[0] - 57) % 12 - BASE
-                    ahits.append((t, low4 + pcs[m % len(pcs)] - pcs[0] + 12 * (m // len(pcs))))
-            v[1].append(bars.call(steps(hits)))
-            v[2].append(bars.call(steps(ahits)))
-            kit = sec["fill"] if i == n - 1 and "fill" in sec else kits
-            drums = [(t, DR[kit[0][t] if kit[0][t] != "." else kit[1][t]]) for t in range(16) if kit[0][t] != "." or kit[1][t] != "."]
-            v[3].append(bars.call(steps(drums)))
-    lines = []
-    speed = song["speed"] if isinstance(song["speed"], int) else math.floor(sum(song["speed"]) / 2)
-    lines.append(f"song_{name} .byte {speed},15")
-    lines.append("    .word " + ",".join(f"song_{name}_{q}_s" for q in range(4)))
-    for q in range(4):
-        lines.append(f"song_{name}_{q}_s")
-        lines.append(f"    .byte $81,{list(INSTR).index({1: 'bass', 2: 'arp'}.get(q, 'saw'))}")
-        lines += v[q]
-        if name == "Over":
-            lines.append("    .byte $86")
+def twin(lead, pcs):
+    """The lead's bar with the chord's note next below it, a third or more down"""
+    return [(n if n is None else max(m for m in range(n - 12, n - 2) if (m + BASE) % 12 in {p % 12 for p in pcs}), d) for n, d in lead]
+
+
+def echo(prev, bar, late=3):
+    """The lead's bar, late: with the end of the one before"""
+    flat = [x for b in (prev, bar) for n, d in b for x in [(n, True)] + [(n, False)] * (d - 1)][16 - late:32 - late]
+    out = []
+    for i, (n, new) in enumerate(flat):
+        if new or i == 0:
+            out.append([n if new else None, 1])
         else:
-            at = f"song_{name}_{q}_{song['loop']}"
-            lines.append(f"    .byte $82,<{at},>{at}")
+            out[-1][1] += 1
+    return [tuple(x) for x in out]
+
+
+def arrange(name, song):
+    v = [[] for _ in range(5)]
+    for k, sec in enumerate(song["sections"]):
+        chords = [c.strip() for c in sec["chords"].split("|")]
+        n, up = len(chords), sec.get("up", 0)
+        ins = {**song["ins"], **sec.get("ins", {})}
+        for q in range(5):
+            v[q].append(f"song_{name}_{q}_{k}")
+        for q, part in ((0, "lead"), (1, "two")):
+            v[q].append(f"    .byte $81,{list(INSTR).index(ins[part])}")
+        leads = lead_bars(sec, n)
+        for i, c in enumerate(chords):
+            nxt = chord(chords[(i + 1) % n], up)[0]
+            low, pcs = chord(c, up)
+
+            def pattern(p, floor):
+                note = lambda pc: floor + (pc - floor) % 12 - BASE
+                root, to = note(low), note(nxt)
+                at = {"R": root, "O": root + 12, "5": root + 7, "3": root + pcs[1] - pcs[0], "a": to - 1 if to > note(floor) else to + 2}
+                hits = []
+                for t, ch in enumerate(p[i % len(p)]):
+                    if ch == "." and hits and hits[-1][1] is not None and p is sec["bass"]:
+                        hits.append((t, None))              # the bass stops short; the guitars ring
+                    elif ch not in "-.":
+                        hits.append((t, at[ch]))
+                return steps(hits)
+            v[0].append(bars.call(leads[i]))
+            two = sec["two"]
+            v[1].append(bars.call(twin(leads[i], pcs) if two == "twin" else echo(leads[i - 1], leads[i]) if two == "echo" else pattern(two, 40), True))    # E2 up
+            v[2].append(bars.call(pattern(sec["bass"], 28), True))        # E1 up
+            kit = sec["fill"] if i == n - 1 and "fill" in sec else sec["kit"]
+            v[3].append(bars.call(steps([(t, DR[c]) for t, c in enumerate(kit[0]) if c != "."])))
+            top = ["C" if t == 0 and i == 0 and k else "r" if kit[0][t] == "S" else kit[1][t] for t in range(16)]
+            v[4].append(bars.call(steps([(t, DR[c]) for t, c in enumerate(top) if c != "."])))
+    for q in (1, 2):                                # a key that's set already needn't be again (but where the song starts over)
+        was, out = None, []
+        for x in "\n".join(v[q]).split("\n"):
+            if x.startswith("song_"):
+                was = None
+            if x.startswith("    .byte $85"):
+                if x == was:
+                    continue
+                was = x
+            out.append(x)
+        v[q] = out
+    lines = [f"song_{name} .byte {song['speed']}", "    .word " + ",".join(f"song_{name}_{q}_s" for q in range(5))]
+    for q in range(5):
+        lines.append(f"song_{name}_{q}_s")
+        if q == 2:
+            lines.append(f"    .byte $81,{list(INSTR).index('bass')}")
+        lines += v[q]
+        at = f"song_{name}_{q}_{song['loop']}"
+        lines.append("    .byte $86" if name == "Over" else f"    .byte $82,<{at},>{at}")
     return lines
 
 
@@ -167,31 +201,45 @@ def f16(n):
     return max(0, min(65535, round(1789773 / (2 * 440.0 * 2 ** ((n + BASE - 69) / 12)) - 7)))
 
 
+def f15(n):
+    """For the rasp: 15 of the polynomial's steps a cycle. Only some periods give the whole of it, always the same"""
+    want = 1789773 / (15 * 440.0 * 2 ** ((n + BASE - 69) / 12))
+    return min((p for p in range(int(want) - 20, int(want) + 20) if p % 15 in (1, 2, 4, 8)), key=lambda p: abs(p - want)) - 7
+
+
 def main():
-    ids = [("Title", "TITLE"), ("Coast", "COAST"), ("Mesa", "MESA"), ("Night", "NIGHT"), ("Over", "OVER")]     # stages.py has them by number
+    ids = [("Title", "TITLE"), ("Coast", "COAST"), ("Mesa", "MESA"), ("Night", "NIGHT"), ("Over", "OVER"), ("City", "CITY")]     # stages.py has them by number
     out = ["; Generated by tools/music.py. Do not edit.", ""] + [f"MUS_{c} = {i}" for i, (_, c) in enumerate(ids)]
     table = lambda name, vals: out.append(f"{name} .byte " + ",".join(vals))
     table("song_lo", [f"<song_{n}" for n, _ in ids])
     table("song_hi", [f">song_{n}" for n, _ in ids])
     for n, _ in ids:
         out += arrange(n, SONGS[n])
+    # the bars called most have a byte each to call them by
+    calls = Counter(m for l in out for m in re.findall(r"\$83,<(bar\d+),", l))
+    short = [n for n, k in calls.most_common(94) if k > 1]
+    out = [re.sub(r"\$83,<(bar\d+),>bar\d+", lambda m: f"${0xA1 + short.index(m[1]):02X}" if m[1] in short else m[0], l) for l in out]
+    table = lambda name, vals: out.append(f"{name} .byte " + ",".join(vals))
+    for part, c in (("lo", "<"), ("hi", ">")):
+        out.append(f"bar_{part}")
+        out += ["    .byte " + ",".join(c + n for n in short[i:i + 16]) for i in range(0, len(short), 16)]
     out += bars.lines
-    for i, env in enumerate(INSTR.values()):
-        table(f"ins_env_{i}", [str(v) for v in env] + ["$FF"])
+    for i, (wave, vib, env, bend) in enumerate(INSTR.values()):
+        table(f"ins_env_{i}", [str(x) for x in env] + ["$FF"])
+        table(f"ins_arp_{i}", [str(x & 255) for x in bend] + ["$80"])
     n = range(len(INSTR))
-    table("ins_env_lo", [f"<ins_env_{i}" for i in n])
-    table("ins_env_hi", [f">ins_env_{i}" for i in n])
-    table("ins_arp_lo", ["0" for i in n])
-    table("ins_arp_hi", ["0" for i in n])
+    for t in ("env", "arp"):
+        table(f"ins_{t}_lo", [f"<ins_{t}_{i}" for i in n])
+        table(f"ins_{t}_hi", [f">ins_{t}_{i}" for i in n])
+    table("ins_flag", [str((128 if w == "rasp" else 0) + (64 if x else 0)) for w, x, _, _ in INSTR.values()])
     for i, (_, mac) in enumerate(DRUMS):
         table(f"drum_{i}", [f"${c:02X},{f}" for c, f in mac] + ["0"])
     table("drum_lo", [f"<drum_{i}" for i in range(len(DRUMS))])
     table("drum_hi", [f">drum_{i}" for i in range(len(DRUMS))])
-    fr = [f16(k) for k in range(88)]
-    out.append("f16lo")
-    out += ["    .byte " + ",".join(str(v & 255) for v in fr[i:i + 16]) for i in range(0, 88, 16)]
-    out.append("f16hi")
-    out += ["    .byte " + ",".join(str(v >> 8) for v in fr[i:i + 16]) for i in range(0, 88, 16)]
+    for nm, fr in (("f16", [f16(k) for k in range(80)]), ("f15", [f15(k) for k in range(48)])):
+        for part, sh in (("lo", 0), ("hi", 8)):
+            out.append(nm + part)
+            out += ["    .byte " + ",".join(str(x >> sh & 255) for x in fr[i:i + 16]) for i in range(0, len(fr), 16)]
     for i, (nm, _, _, data) in enumerate(SFX):
         out.append(f"SFX_{nm} = {i + 1}")
         out.append(f"sfxd_{i + 1}")
