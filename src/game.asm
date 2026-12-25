@@ -693,7 +693,27 @@ traffic
     lda #0
     sta chain
 .nc
-    ldx #NCAR-1
+    lda round               ; lane changes: the further we get, the more. 24 in 256 steps, and 6 more a stage
+    beq .r0
+    lda #NSTAGE
+.r0
+    clc
+    adc stage
+    asl
+    sta swap
+    asl
+    adc swap
+    adc #24
+    sta swap
+    ldx #NCAR-1             ; 6 cars, 8 by the last stage, and then 9
+    lda round
+    bne .all
+    lda stage
+    lsr
+    adc #5
+    tax
+.all
+    stx cars
 .car
     ; its speed, less ours
     sec
@@ -720,9 +740,9 @@ traffic
     adc car_h,x
     sta car_h,x
     bmi .behind
-    cmp #38                 ; it's leaving us behind: it waits, out of sight
+    cmp #24                 ; it's leaving us behind: it waits, out of sight
     bcc .see
-    lda #37
+    lda #23
     sta car_h,x
 .see
     ; it changes lanes now and then
@@ -743,23 +763,13 @@ traffic
     inc car_x,x
     jmp .near
 .steady
-    lda car_h,x             ; in sight, and not too near to be fair
-    cmp #5
+    lda car_h,x             ; in sight
+    cmp #2
     bcc .near
-    cmp #17                 ; (further off it's too small to notice)
+    cmp #14                 ; (further off it's too small to notice)
     bcs .near
-    lda round               ; more of them the further we get: 12 in 256 steps, and 4 more a stage
-    beq .r0
-    lda #NSTAGE
-.r0
-    clc
-    adc stage
-    asl
-    asl
-    adc #12
-    sta t2
     lda M_RND
-    cmp t2
+    cmp swap
     bcs .near
     jsr change
 .near
@@ -796,12 +806,11 @@ traffic
 ; change: car X goes to the next lane, if there's room. From the middle one, it's likely to be ours
     SUBROUTINE
 change
-    jsr gap                 ; it's in our way: one in four gets out of it
+    jsr gap                 ; it's in our way: half of them get out of it
     cmp #30
     bcs .go
     lda M_RND
-    and #3
-    bne .stay
+    bmi .stay
 .go
     ldy #1
     lda car_x,x
@@ -827,8 +836,16 @@ change
     sty t3
     lda lanes,y
     sta t4
+    lda car_h,x             ; near us, it doesn't come into our way: that wouldn't be fair
+    cmp #4
+    bcs .fair
+    lda t4
+    jsr gap_a
+    cmp #50
+    bcc .stay
+.fair
     stx t5
-    ldy #NCAR-1
+    ldy cars
 .o
     cpy t5
     beq .n
@@ -861,6 +878,7 @@ change
     SUBROUTINE
 gap
     lda car_x,x
+gap_a                       ; (or a car at A)
     ldy #0
     cmp #$80
     bcc .p

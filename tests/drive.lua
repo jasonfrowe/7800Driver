@@ -54,7 +54,7 @@ emu.register_frame_done(function()
     local best, bestc = 0, 1e9
     for _, lane in ipairs({-58, 0, 58}) do
       local c = math.abs(lane - px) + math.abs(lane) * .1
-      for i = 0, 5 do
+      for i = 0, r("cars") do
         local h = s8(r("car_h", i))
         if h >= 0 and h < 9 and math.abs(s8(r("car_x", i)) - lane) < 56 then c = c + 900 / (h + 1) end
       end
@@ -76,7 +76,7 @@ emu.register_frame_done(function()
     local steer = hold + (best - px) * 1.4
     if how == "ram" then                                    -- after the nearest car
       local near = 99
-      for i = 0, 5 do
+      for i = 0, r("cars") do
         local h = s8(r("car_h", i))
         if h >= 0 and h < near then near = h; steer = hold + (s8(r("car_x", i)) - px) * 1.4 end
       end
@@ -91,9 +91,9 @@ emu.register_frame_done(function()
     end
     if how == "off" then steer = 64 end                      -- off the road
     if r("offr") > 0 then off = off + 1 end
-    for i = 0, 5 do                                         -- cars that change lanes in sight
+    for i = 0, r("cars") do                                         -- cars that change lanes in sight
       local t, h = r("car_to", i), s8(r("car_h", i))
-      if to[i] and t ~= to[i] and h >= 3 and h < 17 then lanes = lanes + 1 end
+      if to[i] and t ~= to[i] and h >= 1 and h < 9 then lanes = lanes + 1 end
       to[i] = t
     end
     if v < pv - 8 then bumps = bumps + 1 end

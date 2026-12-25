@@ -25,17 +25,20 @@ playing it:
    times in 256 steps, where it was 2 to 6. Then: "skidding and corners are a bit better now", but still beaten at the first try.
 9. Jason: cars hardly change lanes, "maybe once off in the distance"; wants left, right, left, right on later stages, and a stage in fog with headlights. Most changes were too far off to see:
    now they're 5 to 16 segments ahead, 12 to 32 in 256 steps, and mostly into our way. Bends ease faster, and Pine Pass, Night Drive and Neon City have runs of them. Foggy Moor is the new
-   stage 4 (docs/ENGINE.md, "Fog"). **Not tried by Jason yet.**
+   stage 4 (docs/ENGINE.md, "Fog").
+10. Jason got to stage 8 at the first try, 190960: "we need more traffic and cars need to change lanes more often". The count of changes had flattered itself, with cars a few pixels wide:
+   nearer than 9 segments there were 17 to 25 a stage. Now 43 to 64: six to nine cars that come back sooner, and changes up to 2 segments ahead. 4 seconds more at the start and 5 at each
+   gate pay for the traffic. The next step is taken while a picture waits, to have the time to draw it all (docs/ENGINE.md, "Two frames"). **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 
-- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): home on every stage from a standing start, 2 to 9 s left, never off the
-  road. 48 to 81 cars change lanes near enough to see. **It knows where cars are in the fog, so it says nothing of how hard that is for a person.**
-- `--tour 7 --hands human`: non-stop, with 8, 5, 6, 10, 10 and 8 seconds left at the first round's gates, then 1. No crashes in that.
+- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): home on every stage from a standing start, 4 to 8 s left, never off the
+  road, 3 to 11 bumps. **It knows where cars are in the fog, so it says nothing of how hard that is for a person.**
+- `--tour 8 --hands human`: non-stop, with 8, 4, 5, 4, 6 and 7 seconds left at the first round's gates, then out of time near the end of the next stage. (Before 10 it got one gate further, as Jason did.)
 - Each stage's drive goes on through the gate, and then all of the cartridge's RAM that's the stage's is compared with its file: no byte is wrong.
   Every frame around the six gates was looked at by a script for flashes in the sky: none.
-- `--how flat`: never lifting off the gas gets home on Palm Coast with 3 crashes, and runs out of time on the others with 4 (Foggy Moor) to 16.
-- Late pictures: none in the fog, 2 to 9% on most stages, 16% on Palm Coast, where more cars are close together now.
+- `--how flat`: never lifting off the gas gets home on Palm Coast and Foggy Moor, and runs out of time on the others.
+- Late pictures: none in the fog, 6 to 16% on the others, 21% in some of a tour, and 31% on Palm Coast in the second round, with nine cars.
 - `tests/lost.py`: the count of interrupts made wrong 57 times in each of two stages; right again within 3 frames, with the paddle's reading.
 - `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
 - The paddle, turned slowly by the emulator from end to end: the count follows it evenly, and full lock is within reach both ways.
@@ -54,4 +57,4 @@ playing it:
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- About 130 bytes are left in the fixed bank.
+- About 35 bytes are left in the fixed bank.

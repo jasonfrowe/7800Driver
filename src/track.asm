@@ -88,10 +88,10 @@ stage_load                  ; stage, 0-4. Only on a black screen
     ldx #NCAR-1
 .car
     jsr car_new
-    txa                     ; spread out
+    txa                     ; spread out, 2 apart. (Those not in use yet stay as they are)
+    sta car_h,x
     asl
-    asl
-    adc #7
+    adc #6
     sta car_h,x
     dex
     bpl .car
@@ -461,8 +461,8 @@ ease
 car_new
     lda M_RND
     sta car_l,x
-    and #7
-    adc #24
+    and #7                  ; just out of sight: 15 to 23
+    adc #15
     sta car_h,x
     lda #0
     sta car_f,x

@@ -57,6 +57,11 @@ when it's out of sight:
 
 Segments go on counting, but from the page the last gate was in (`gate_was`, `gate_at`), so they never run out.
 
+## Two frames
+
+A step of the game and a picture together have two frames. A picture that's ready early waits to be shown, and in a race the next one's step is taken in that wait (`early`, `main_loop`),
+so a slow picture can use what a quick one left over. That halved the late ones. `load_step` still comes after the picture is shown: it replaces what the last one may use.
+
 ## Fog
 
 `sight` in `tools/stages.py`, `far_k` in the program: the first corner that isn't there, 7 on Foggy Moor and `CLEAR` (25) elsewhere. It goes there by one a picture, so the fog comes in and
@@ -109,9 +114,11 @@ takes the speed from top to 130 in just over a second, and a bend is in sight fo
 
 ## Traffic
 
-Six cars, that keep to a lane's speed. One that's from 5 to 16 segments ahead, where it can be seen to, may move to the next lane if there's room (`change`, `src/game.asm`). The chance, each step, is
-12 in 256 on the first stage, 4 more on each after it, and 24 more from the second round on. One that's in our way only takes one in four of its chances. One we've passed is
-used again, far ahead, as soon as it's out of sight: if it stayed, it would come past when we'd hit something, and look like a second copy of the car we hit.
+Six cars, eight by the last stage and nine from the second round on (`cars`, the last one's number), that keep to a lane's speed. One that's from 2 to 13 segments ahead may move to the
+next lane if there's room (`change`, `src/game.asm`). The chance, each step, is 24 in 256 on the first stage, 6 more on each after it, and 36 more from the second round on (`swap`).
+One that's in our way only takes half of its chances, and one nearer than 4 segments doesn't come into our way. At 9 segments a car is a tenth of its size, so `drive.py` only counts
+changes nearer than that. One we've passed is
+used again, 15 to 22 segments ahead: just out of sight, which is at 14, so that few of them cost time without being seen. It's used as soon as it's out of sight: if it stayed, it would come past when we'd hit something, and look like a second copy of the car we hit.
 
 ## The sky
 

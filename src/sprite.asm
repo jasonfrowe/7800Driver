@@ -296,7 +296,7 @@ bucket
     sta pt_car,x
     dex
     bpl .c
-    ldx #NCAR-1
+    ldx cars
 .car
     lda car_h,x
     bpl .ahead
@@ -313,7 +313,7 @@ bucket
     adc pos+1
     lda car_h,x
     adc #0
-    cmp #KMAX-8             ; (further off it's only a dot or two)
+    cmp #KMAX-10            ; (further off it's only a dot or two)
     bcs .no
     cmp far_k
     bcs .no

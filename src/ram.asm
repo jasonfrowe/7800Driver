@@ -187,7 +187,10 @@ pt_it       ds KMAX+2
 pt_car      ds KMAX+2 ; the first car past it, + 1
 VARS4A_END = .
 
-NCAR = 6
+NCAR = 9
+cars        ds 1    ; the last one that's in use: 5 to 8
+early       ds 1    ; the next picture's step has been taken already
+swap        ds 1    ; how likely a lane change is
 car_f       ds NCAR ; how far ahead: 1/65536 segment, 1/256, segments (signed)
 car_l       ds NCAR
 car_h       ds NCAR

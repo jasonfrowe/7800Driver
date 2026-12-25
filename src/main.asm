@@ -85,14 +85,31 @@ START
 ; The main loop. A picture is two frames' work, and so is a step of the game. When the last
 ; picture is on the screen, the game takes a step for every two frames gone by, so it's as fast
 ; whatever happens, and then the next picture is built in the lists that aren't showing.
+; If a picture's done early, the next one's step is taken before it's shown.
     SUBROUTINE
 main_loop
 .w
     lda ready
+    beq .shown
+    lda early               ; while the last one waits to be shown, there's time for the next step already. In a race: other
+    bne .w                  ; states may load things on a black screen
+    lda state
+    cmp #ST_RACE
     bne .w
+    lda due
+    beq .w
+    inc early
+    dec due                 ; (-1 till the next frame, perhaps)
+    dec due
+    jsr game_step
+    jmp .w
+.shown
+    lda early
+    bne .go
     lda due
     cmp #2
     bcc .w
+.go
     ldx pics                ; for the tests
     inx
     stx pics
@@ -106,6 +123,14 @@ main_loop
     bne .l1
     inc late+1
 .l1
+    lda early
+    beq .n
+    lda #0
+    sta early
+    jsr load_step
+    jmp .more
+.n
+    lda due
     cmp #7
     bcc .s
     lda #2                  ; hopeless: let it go
@@ -115,9 +140,12 @@ main_loop
     dec due
     dec due
     jsr game_step
+.more
     lda due
+    bmi .draw
     cmp #2
     bcs .s
+.draw
     jsr hud_step
     jsr picture
     jmp main_loop

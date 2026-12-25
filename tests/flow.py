@@ -93,8 +93,8 @@ def through(out):
     for n in range(1, 8):                       # from 60 segments before each gate, on into the next stage
         q.poke(1, "px", 0, 0, 0).poke(1, "gate_at", 90, 1).poke(0, "pos", 0, 0, 30, 1).poke(0, "timer", 20).poke(0, "speed", 0, 40)
         for _ in range(32):                     # held in the middle, so that no bend throws it off
-            q.do(20).poke(1, "px", 0, 0, 0).poke(0, "car_h", *[30] * 6)      # and nothing in the way
-        q.expect("state", RACE).expect("stage", n % 6).expect("round", n // 6).expect("ph", 0).expect("timer", lambda t: 40 < t < 80).do(1, "snap")
+            q.do(20).poke(1, "px", 0, 0, 0).poke(0, "car_h", *[22] * 9)      # and nothing in the way
+        q.expect("state", RACE).expect("stage", n % 6).expect("round", n // 6).expect("ph", 0).expect("timer", lambda t: 40 < t < 90).do(1, "snap")
     return q.run(out)
 
 
