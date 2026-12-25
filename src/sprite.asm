@@ -572,6 +572,16 @@ us
     tax
     jmp .pic
 .steer
+    lda skid                ; sliding, its nose is right round into the bend
+    beq .grips
+    ldy lastseg
+    iny
+    ldx #I_US+4
+    lda t_ch,y
+    bpl .pic
+    ldx #I_US
+    bne .pic
+.grips
     lda steer
     bmi .l
     cmp #14

@@ -63,15 +63,15 @@ emu.register_frame_done(function()
     local curve = s16(mem:read_u8(A.t_cl + (seg + 1) % 256), mem:read_u8(A.t_ch + (seg + 1) % 256))
     local how, GRIP = os.getenv("BOT_HOW"), 256
     -- what holds the car in this bend, in the wheel's units
-    local GAIN, PUSH = tonumber(os.getenv("BOT_GAIN") or "3"), tonumber(os.getenv("BOT_PUSH") or "0.375")
+    local GAIN, PUSH = tonumber(os.getenv("BOT_GAIN") or "3"), tonumber(os.getenv("BOT_PUSH") or "0.1875")
     local push = function(c, v)                             -- pixels a step, in 1/256
       local d = math.abs(c) * (2 * v * v / 32 * PUSH) / 256
-      if d > GRIP then d = d + 16 * (d - GRIP) end
+      if d > GRIP then d = d + 8 * (d - GRIP) end
       return c < 0 and -d or d
     end
     local hold = push(curve, v) / 256 * 512 / math.max(v, 4)
     local bend = 0                                          -- the worst of what's in sight
-    for i = 1, 9 do bend = math.max(bend, math.abs(s16(mem:read_u8(A.t_cl + (seg + i) % 256), mem:read_u8(A.t_ch + (seg + i) % 256)))) end
+    for i = 1, 14 do bend = math.max(bend, math.abs(s16(mem:read_u8(A.t_cl + (seg + i) % 256), mem:read_u8(A.t_ch + (seg + i) % 256)))) end
     local lift = how ~= "flat" and v > math.sqrt(1.1 * GRIP * 256 / math.max(bend, 1) * 32 / (2 * PUSH))
     local steer = hold + (best - px) * 1.4
     if how == "ram" then                                    -- after the nearest car

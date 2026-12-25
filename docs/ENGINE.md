@@ -89,13 +89,20 @@ takes longer than the screen lasts, and the title asks for one. In a race that's
 
 ## Bends
 
-A bend pushes outwards by its curve times the speed squared. Up to `GRIP` (1 pixel a step) that's all; what's over it counts seventeen times, and the tyres
-smoke and squeal. Full lock is worth 6 pixels a step at top speed. So the gentlest bends can be taken flat out, a curve of 60 wants less than about 215 km/h, 80 less than 180, and
-95, the tightest, less than 165; a little more can be caught with the wheel. Then there's enough wheel left to get round a car.
+A bend pushes outwards by its curve times the speed squared. Up to `GRIP` (1 pixel a step) that's all; what's over it counts nine times, the tyres
+smoke and squeal, and the car's nose goes right round into the bend. Full lock is worth 6 pixels a step at top speed. Where the tyres begin to go:
+
+| Curve | 45 | 60 | 75 | 90 | 105 | 127 |
+|---|---|---|---|---|---|---|
+| km/h, of 240 | 220 | 190 | 170 | 155 | 145 | 130 |
+
+About a seventh more can be held with the wheel. Past that the car goes off, and as long as it slides the grass doesn't slow it, so it reaches the signs. Lifting off
+takes the speed from top to 130 in just over a second, and a bend is in sight for two. The hard ones have a gentler stretch first, and the road eases by 6 a segment, so they tighten.
 
 ## Traffic
 
-Six cars, that keep to a lane's speed. One that's from 5 to 24 segments ahead may move to the next lane if there's room (`change`, `src/game.asm`). One we've passed is
+Six cars, that keep to a lane's speed. One that's from 5 to 24 segments ahead may move to the next lane if there's room (`change`, `src/game.asm`). The chance, each step, is
+2 in 256 on the first stage, 3 more on each after it, and 15 more from the second round on. One we've passed is
 used again, far ahead, as soon as it's out of sight: if it stayed, it would come past when we'd hit something, and look like a second copy of the car we hit.
 
 ## The sky

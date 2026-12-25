@@ -4,6 +4,7 @@
 Three runs at once: a game that's lost, with a crash, a high score and its name, dialled in, kept on a SaveKey and there again after
 a restart; the same with a joystick; and through all five gates, cut short, into the second round."""
 import os
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -79,6 +80,7 @@ def lost(out, joy, pad):
     q.do(30).tap()
     q.do(60, "snap").expect("state", TITLE).expect("hs_l", kept).expect("hs_h", 0x13).do(300, "snap")
     env = dict(JOY1=joy, NVRAM=str(out / "key"))
+    shutil.rmtree(out / "key", ignore_errors=True)  # or the last run's scores may be better
     bad = q.run(out, env)
     again = Script().expect("hs_l", kept).expect("hs_h", 0x13)
     return bad + ["after a restart: " + b for b in again.run(out / "again", env)]

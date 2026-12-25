@@ -265,7 +265,7 @@ drive
     lda #170
     bne .slow
 .coast
-    lda #44
+    lda #88
 .slow
     jsr slower
 .sp
@@ -276,6 +276,8 @@ drive
     cmp #KERB+8
     bcc .onroad
     inc offr
+    lda skid                ; (sliding, nothing slows it: it goes on into what's there)
+    bne .onroad
     lda speed+1
     cmp #18
     bcc .onroad
@@ -290,7 +292,6 @@ drive
     ldy lastseg
     iny
     lda t_ch,y
-    asl
     asl
     asl
     sta steer
@@ -367,13 +368,13 @@ drive
     lda px+2
     adc t1
     sta px+2
-    ; and the bend pushes out: px -= curve x speed^2, three eighths of a sixteenth.
-    ; At top speed the tightest bend takes 4 tenths of the wheel; the rest is for getting round cars
+    ; and the bend pushes out: px -= curve x speed^2 (docs/ENGINE.md)
     lda speed+1
     sta M_A
     ldy #0
     sty M_A+1
-    lda M_P+1               ; speed x (speed x 8, there still) / 256, x 3 / 4
+    lda M_P+1               ; speed x (speed x 8, there still) / 256, x 3 / 8
+    lsr
     lsr
     sta t4
     lsr
@@ -403,7 +404,7 @@ drive
     lda M_P+2
 .size
     sta t1
-    ; more than the tyres can hold, and they slide: seventeen times as far for what's over
+    ; more than the tyres can hold, and they slide: nine times as far for what's over
     ldx #0
     sec
     lda t0
@@ -414,9 +415,7 @@ drive
     bcc .grip
     sta t4
     inx
-    asl t3                  ; x 16
-    rol t4
-    asl t3
+    asl t3                  ; x 8
     rol t4
     asl t3
     rol t4
@@ -749,9 +748,15 @@ traffic
     bcc .near
     cmp #24
     bcs .near
-    lda stage               ; more of them the further we get
+    lda round               ; more of them the further we get: 2 in 256 steps, and 3 more a stage
+    beq .r0
+    lda #5
+.r0
     clc
-    adc round
+    adc stage
+    sta t2
+    asl
+    adc t2
     adc #2
     sta t2
     lda M_RND

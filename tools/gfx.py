@@ -109,7 +109,7 @@ BODY, WHITE, BLACK = 1, 2, 3
 
 
 def player(turn):
-    """Our car from behind, 80 x 30: an open two-seater. turn -2 to 2: how far its nose is round"""
+    """Our car from behind, 80 x 30: an open two-seater. turn -3 to 3: how far its nose is round"""
     p = Pic(80, 30)
     t = turn * 4
     p.rect(3, 26, 77, 30, BLACK)                                                     # shadow
@@ -473,7 +473,7 @@ def main():
     chev = chevron()
     cr, cl = [keep(p) for p in sizes("chevron", chev)], [keep(p) for p in sizes("chevron", chev.flip())]
     gates = [keep(p) for p in sizes("gate", gate())]
-    players = [(None, rows(player(t).sample(40, 30))) for t in (-2, -1, 0, 1, 2)]
+    players = [(None, rows(player(t).sample(40, 30))) for t in (-3, -1, 0, 1, 3)]
     fx = [keep(boom(0)), keep(boom(1)), keep(dust(0))]
     scen = {nm: [keep(p) for p in sizes(nm, SCENERY[nm]())] for st in STAGES for nm in (st["tall"], st["low"])}
     # The next stage comes in while this one's still on the screen, so what they share has the same place in all of them:

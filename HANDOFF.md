@@ -18,22 +18,20 @@ playing it:
    start) and `extra` (at each gate) in `tools/stages.py`, less 3 seconds a round. The stage clear screen has gone.
 7. On the real console with the AstroCart, the sky went black or grey at a gate and the car stuck, though the game went on. What fits: bank switches in the middle of the picture cost
    display list interrupts, and nothing put the count of them right. One dropped on purpose in the emulator did much the same. Now switches are in `n_end` only, and the count mends itself
-   (docs/ENGINE.md, "Bank switches on the AstroCart"). **Not yet tried on the console.**
+   (docs/ENGINE.md, "Bank switches on the AstroCart"). Jason, on the console, loaded over USB: "It's working
+   well now". The SD card hasn't been tried.
+8. Jason finished all five stages at the first try, with 120620: the bends didn't look hard, crashes were rare, and it hardly got harder. Now bends look twice as sharp and the hard ones
+   tighten, up to 127; sliding points the nose into the bend and goes on into the signs; lifting off slows it twice as fast; and cars change lanes from 2 (stage 1) to 14 (stage 5)
+   times in 256 steps, where it was 2 to 6. **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 
-- `tests/drive.py`: the bot gets home on every stage, and with `--hands human` (sees 9 frames late, turns 2 lines a frame, half expects the
-  bends) with 7 to 16 seconds left and never off the road. About 20 to 60 cars change lanes in a stage.
-- `--tour 6 --hands human`: from the start through seven gates without a stop, with 18, 14, 14, 14, 13, 11 and 9 seconds left at them.
+- `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): home on every stage, never off the road. 24
+  cars change lanes on Palm Coast, 110 on Neon City.
+- `--tour 7 --hands human`: non-stop, with 12, 11, 13, 12 and 9 seconds left at the first round's gates, then 6 and 3. No crashes in that; one costs about 4 seconds.
 - Each stage's drive goes on through the gate, and then all of the cartridge's RAM that's the stage's is compared with its file: no byte is wrong.
   Every frame around the five gates was looked at by a script for flashes: none.
-- `--how flat`: never lifting off the gas goes off the road on every stage, with crashes on Red Mesa, Pine Pass and Neon City. It's slower than lifting on every stage.
-- `tests/balance.py`: the wheel is worth the same both ways, to a pixel, at five speeds, from four places the paddle might be when a game starts.
-- The title's sky, over 80 frames in a row: no line of it changes.
-- Late pictures (more than two frames): Palm Coast 10%, Red Mesa 5 to 8%, Pine Pass 15 to 17%, Night Drive 5 to 7%, Neon City 11 to 16%. The game keeps its speed when one is late.
-- `--how off`: driving off the road crashes. `--how ram`: running into cars costs speed.
-- `tests/flow.py`: title, a race, game over, a name, the score still there after a restart, with a paddle and with a joystick; SELECT; all
-  five gates and on into the second round.
+- `--how flat`: never lifting off the gas crashes 5 times on Palm Coast, and 12 to 17 times on the others, where the time runs out.
 - `tests/lost.py`: the count of interrupts made wrong 57 times in each of two stages; right again within 3 frames, with the paddle's reading.
 - `tests/paddles.py`: either wheel, or neither, turned, with either button: that wheel steers and the car goes.
 - The paddle, turned slowly by the emulator from end to end: the count follows it evenly, and full lock is within reach both ways.
@@ -52,4 +50,4 @@ playing it:
 
 - Neon City's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- About 80 bytes are left in the fixed bank.
+- About 50 bytes are left in the fixed bank.

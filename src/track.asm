@@ -350,7 +350,7 @@ seg_make
     dec g_left
     lda g_tc                ; ease into it
     ldy g_c
-    ldx #4
+    ldx #6
     jsr ease
     sta g_c
     lda g_tg
@@ -359,7 +359,7 @@ seg_make
     jsr ease
     sta g_g
     ldy gen
-    lda #32                 ; x 32
+    lda #64                 ; both x 64
     sta M_B
     lda #0
     sta M_B+1
@@ -369,8 +369,6 @@ seg_make
     sta t_cl,y
     lda M_P+1
     sta t_ch,y
-    lda #64                 ; and x 64
-    sta M_B
     lda g_g
     jsr .mul
     lda M_P

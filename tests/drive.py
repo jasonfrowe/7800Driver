@@ -18,7 +18,7 @@ EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
 NAMES = "state stage timer score late pics speed pos px crash pval haspad car_h car_x wcentre t_cl t_ch first offr car_to ph gate_was bonus lut_lo info sections".split()
 
 
-def drive(out, stage=0, frames=4600, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lua=ROOT / "tests/drive.lua"):
+def drive(out, stage=0, frames=5200, snaps=(), start=150, joy="paddle", cfg=None, how="", hands="", lua=ROOT / "tests/drive.lua"):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     for p in (out / "a7800").glob("*.png"):
@@ -35,7 +35,7 @@ def drive(out, stage=0, frames=4600, snaps=(), start=150, joy="paddle", cfg=None
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", type=int)
-    ap.add_argument("--frames", type=int, default=4600)
+    ap.add_argument("--frames", type=int, default=5200)
     ap.add_argument("--snaps", default="")
     ap.add_argument("--hands", default="", choices=("human",), help="slow to see and slow to turn, as a person is")
     ap.add_argument("--how", default="", choices=("off", "ram", "flat"), help="drive badly: off the road, into the cars, or without ever lifting off the gas. That must cost crashes, bumps, or time off the road")
@@ -45,7 +45,10 @@ def main():
     snaps = [int(x) for x in a.snaps.split(",") if x]
     if a.tour:
         log = [x for x in drive(Path(a.out) / "tour", 0, 400 + 4000 * a.tour, snaps, how=a.how, hands=a.hands) if x["state"] in (2, 3)]
+        log = log[:next((i + 1 for i, x in enumerate(log) if x["state"] == 3), len(log))]       # (the bot would play again)
         for x, y in zip(log, log[1:]):
+            if y["state"] == 2 and y["stage"] == x["stage"]:         # the last frame, between gates
+                break
             n = y["pics"] - x["pics"]
             print(f"stage {x['stage'] + 1}: " + (f"gate in {(y['f'] - x['f']) / 60:.1f} s with {y['bonus']} s left, {y['timer']} after it" if y["state"] == 2 else f"OUT OF TIME at segment {y['seg']}") +
                   f", {y['crashes'] - x['crashes']} crashes, {y['bumps'] - x['bumps']} bumps, off the road {(y['off'] - x['off']) / 60:.1f} s, {y['late'] - x['late']} of {n} pictures late")
