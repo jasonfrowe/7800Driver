@@ -7,7 +7,7 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 EMU="${A7800:-$HOME/Software/a7800/mame64}"
 ROM="$ROOT/build/7800_Driver${TWO:+_2P}.a78"
-[ -f "$ROM" ] || python3 "$ROOT/tools/build.py" ${TWO:+--two}
+[ -f "$ROM" ] || python3 "$ROOT/tools/build.py"
 if ! grep -qs 'POTY.*reverse="yes"' "$ROOT/cfg/a7800.cfg"; then
     mkdir -p "$ROOT/cfg"
     [ ! -f "$(dirname "$EMU")/cfg/default.cfg" ] || cp "$(dirname "$EMU")/cfg/default.cfg" "$ROOT/cfg/"

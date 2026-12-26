@@ -53,10 +53,9 @@ issue.
 ## Building
 
 ```
-python3 tools/build.py          # build/7800_Driver.a78
+python3 tools/build.py          # both: build/7800_Driver.a78, and build/7800_Driver_2P.a78 for two players
 tools/play.sh                   # play it in the a7800 fork; the mouse is the wheel
-python3 tools/build.py --two    # build/7800_Driver_2P.a78, for two
-TWO=1 tools/play.sh             # and play that
+TWO=1 tools/play.sh             # the two-player cartridge
 ```
 
 Python 3 and [wasmtime](https://wasmtime.dev) are all it needs: dasm and 7800sign are here, as WebAssembly. To make the pictures, stages or

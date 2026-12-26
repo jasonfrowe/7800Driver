@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Build 7800 Driver: assemble, put the banks together, sign, and add the .a78 header.
 
-    python3 tools/build.py            assemble what's in src/ (needs wasmtime only)
-    python3 tools/build.py --two      the two-player cart (branch two-player): build/7800_Driver_2P.a78
-    python3 tools/build.py --assets   first make src/gen again (the pictures need numpy and Pillow)
+    python3 tools/build.py            both carts, from what's in src/ (needs wasmtime only)
+    python3 tools/build.py --one      only the one-player cart: build/7800_Driver.a78
+    python3 tools/build.py --two      only the two-player cart: build/7800_Driver_2P.a78
+    python3 tools/build.py --assets   first make src/gen and src/gen2 again (the pictures need numpy and Pillow). With --one or --two, just that one's
 
-The cart is 128K: seven 16K banks at $8000 (the road, six stages, the font after the last), and 16K fixed at $C000.
+Each is 128K: seven 16K banks at $8000 (the road, six stages, the font after the last), and 16K fixed at $C000.
 """
 import re
 import subprocess
@@ -46,6 +47,8 @@ def symbols(work=WORK):
 
 
 def main():
+    if not TWO and "--one" not in sys.argv:     # both, one after the other; and the second even if the first fails, to see what's wrong with each
+        sys.exit(max([subprocess.run([sys.executable, __file__, one, *sys.argv[1:]]).returncode for one in ("--one", "--two")]))
     B.mkdir(exist_ok=True)
     if "--assets" in sys.argv:
         for t in ("gfx", "music"):
@@ -54,7 +57,7 @@ def main():
     out.unlink(missing_ok=True)
     r = wasm(ROOT, "tools/dasm/dasm.wasm", "src/main.asm", "-Isrc", f"-I{PICS.relative_to(ROOT)}", f"-DTWO={int(TWO)}", "-f3", f"-obuild/{WORK}.bin", f"-lbuild/{WORK}.lst", f"-sbuild/{WORK}.sym")
     log = r.stdout + r.stderr
-    (B / "dasm.log").write_text(log)
+    (B / f"{WORK}.log").write_text(log)
     if not out.exists() or re.search(r"error|unresolved|not found|overflow", log, re.I):
         sys.exit("\n".join([x for x in log.splitlines() if x.strip()][-40:]) + "\nASSEMBLY FAILED")
     main16 = out.read_bytes()

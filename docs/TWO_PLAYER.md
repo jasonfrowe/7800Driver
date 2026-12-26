@@ -1,6 +1,6 @@
 # Two players
 
-A race, head to head, on a split screen: `python3 tools/build.py --two` makes `build/7800_Driver_2P.a78`, a cartridge of its own. It's on the branch `two-player`. The first through the gate wins,
+A race, head to head, on a split screen: `python3 tools/build.py` makes `build/7800_Driver_2P.a78`, a cartridge of its own, beside the one-player one (`--two`: only this). The first through the gate wins,
 or the first to be 200 segments ahead. Each has a paddle of the one pair in the left port, traffic of their own, and sees the other's car.
 
 ![Two players](two_player.png)

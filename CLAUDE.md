@@ -7,8 +7,8 @@ the display, the road or the memory map.
 ## Commands
 
 ```
-python3 tools/build.py                          assemble: build/7800_Driver.a78, and what room is left
-.venv/bin/python tools/build.py --assets        make src/gen again first (stages, pictures, music)
+python3 tools/build.py                          assemble both carts, build/7800_Driver.a78 and 7800_Driver_2P.a78, and what room is left in each. --one or --two: only that
+.venv/bin/python tools/build.py --assets        make src/gen and src/gen2 again first (stages, pictures, music)
 python3 tools/fixbranches.py                    when dasm says a branch is out of range
 tools/play.sh                                   play it; the mouse is the wheel (JOY=1: a joystick)
 python3 tests/drive.py [--stage N] [--snaps F,F]    a bot drives all six stages at once, headless (30 s)
@@ -22,7 +22,7 @@ python3 tests/balance.py OUT                    left and right are worth the sam
 python3 tests/lost.py OUT                       interrupts lost, as on the real cart: the count must come right (20 s)
 python3 tests/paddles.py OUT                    either wheel with either button (5 s)
 python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
-python3 tools/build.py --two                    the two-player cart, from the same source (docs/TWO_PLAYER.md). After a change to src/, build and test both
+                                                The two-player cart (docs/TWO_PLAYER.md) is from the same source: after a change to src/, test both
 python3 tests/two.py                            two bots race on all six roads (1 minute). --solo, --slow2 20
 .venv/bin/python tests/two_sky.py OUT           its skies' colours change at the same lines in every frame (20 s)
 python3 tests/two_shove.py OUT                  the two cars side by side, one into the other's back, and a match (30 s)
