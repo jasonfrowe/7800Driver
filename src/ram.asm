@@ -254,6 +254,9 @@ skid2       ds 2
 btn         ds 2    ; $10: the button's down
 human       ds 2    ; there's somebody at this wheel
 won         ds 1
+wins        ds 2    ; races, of the match
+beside      ds 2    ; this one was alongside the other at its last step
+shove       ds 2    ; and is being pushed, pixels a step
 behind      ds 1    ; the picture's a frame ahead of the last step
 pos_sv      ds 4
 seen_at     ds 4    ; where each was drawn, for the tests

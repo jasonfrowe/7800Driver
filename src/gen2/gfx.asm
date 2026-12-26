@@ -68,18 +68,19 @@ patterns
     .byte 198,198,198,198,198,198,198,198      ; gate
 ; text, each ending with a 0
 m6      = $B6D0   ; PRESS YOUR BUTTON TO RACE
+m7      = $B7D0   ; YOU WIN THE MATCH!  0-0
+m9      = $B7E8   ; YOU LOSE THE MATCH  0-0
 m8      = $B6EA   ; SELECT: ANOTHER ROAD
-m4      = $B7D0   ; YOU WIN!
-m5      = $B7D9   ; YOU LOSE
-s_p     = $B7E2   ; PLAYER
-m7      = $B7E9   ; READY
-s_kmh   = $B7EF   ; KM/H
-m3      = $B7F4   ; GO!
-s_first = $B7F8   ; 1ST
-s_second= $B7FC   ; 2ND
-m0      = $B8D0   ; 3
-m1      = $B8D2   ; 2
-m2      = $B8D4   ; 1
+m4      = $B8D0   ; YOU WIN!  RACES 0-0
+m5      = $B8E4   ; YOU LOSE  RACES 0-0
+s_p     = $B8F8   ; PLAYER
+s_kmh   = $B9D0   ; KM/H
+m3      = $B9D5   ; GO!
+s_first = $B9D9   ; 1ST
+s_second= $B9DD   ; 2ND
+m0      = $B9E1   ; 3
+m1      = $B9E3   ; 2
+m2      = $B9E5   ; 1
 ; what's copied for the next stage: its pages in PICS, in pairs
 TALL_AT = 8
 TALL_N  = 2

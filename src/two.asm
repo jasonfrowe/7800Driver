@@ -9,7 +9,8 @@
 ROW_WIN  = 4
 ROW_LOSE = 5
 ROW_JOIN = 6
-ROW_READY = 7
+ROW_MWIN = 7
+ROW_MLOSE = 9
 ROW_SEL  = 8
 T_HUD    = 0                ; the rows of text: the top player's two, and the bottom one's
 T_MSG    = 40
@@ -17,6 +18,7 @@ T_HUD2   = 80
 T_MSG2   = 120
 SET      = NCAR/2
 DIVIDER  = $40              ; in ev_w
+MATCH    = 2                ; races won, and it's over: the best of three
 LEAD     = 200              ; segments, and the race is won: 17 seconds at full speed
 
 ; ---------------------------------------------------------------------------
@@ -487,12 +489,12 @@ game_step
     lsr
     bcc .nosel
     lda state
-    beq .road
+    beq next_road
     lda rev                 ; racing, it turns the wheels' direction round
     eor #1
     sta rev
     jmp .nosel
-.road
+next_road
     ldx stage
     inx
     cpx #NSTAGE
@@ -562,27 +564,83 @@ both
     sta skid2,x
     jmp swap_me
 
-; meet: into the back of the other player? As touch, but it's nobody's fault if they're side by side
+; meet: the other player's car. From behind it's a bump, as touch. Side by side they shove each other across the road, and who's steering
+; into the other shoves harder. What tells them apart is whether we were beside it already when we touched
     SUBROUTINE
 meet
     jsr rival
+    ldy me
+    lda state
+    cmp #ST_RACE
+    bne .apart
+    lda crash               ; (a wreck can be driven through)
+    ora own_sv+[crash-steer]
+    bne .apart
+    ldx #0                  ; pushed: it goes on for some steps, less and less
+    lda shove,y
+    beq .still
+    bpl .right
+    dex
+.right
+    stx t0
+    clc
+    adc px+1
+    sta px+1
+    lda px+2
+    adc t0
+    sta px+2
+    ldx shove,y
+    bmi .up
+    dex
+    dex
+.up
+    inx
+    txa
+    sta shove,y
+.still
     ldx carhi
     lda car_h,x
-    bne .r
+    beq .ahead
+    cmp #$FF
+    bne .away
     lda car_l,x
-    cmp #$50
-    bcs .r
-    lda own_sv+[autop-steer] ; (not into one that isn't there)
+    cmp #256-ALONG+1
+    bcs .along
+.away
+    lda #0
+    sta beside,y
+.r
+    rts
+.apart
+    lda #0
+    sta shove,y
+    sta beside,y
+    rts
+.ahead
+    lda car_l,x
+    cmp #ALONG
+    bcs .away
+.along
+    jsr gap
+    ldy me
+    cmp #32
+    bcc .touch
+    lda #1
+    sta beside,y
+    rts
+.touch
+    lda beside,y
+    bne .side
+    lda car_h,x             ; it ran into us: that's for its own step
     bne .r
-    lda autop
-    ora crash
+    lda autop               ; (the computer goes through)
     ora hurt
     bne .r
-    jsr gap
-    cmp #32
-    bcs .r
     lda car_vh,x
+    cmp #10                 ; nearly standing: through it, or whoever's behind it could never get away
+    bcc .r
     cmp speed+1
+    beq .same
     bcs .r
     lsr                     ; we lose half of its speed, and it gets a push
     pha
@@ -595,8 +653,57 @@ meet
 .p
     pla
     jmp bumped
-.r
+.same                       ; no faster than it to speak of: nose to tail
+    lda speed
+    cmp own_sv+1
+    bcc .r
+    dec speed+1
     rts
+.side
+    lda shove,y             ; (one shove at a time)
+    bne .r
+    lda car_x,x             ; on our right, or our left?
+    sec
+    sbc px+1
+    sta t1
+    lda steer
+    jsr .toward
+    jsr .kick
+    jsr .toward
+    pha
+    lda own_sv
+    jsr neg
+    jsr .toward
+    jsr .kick
+    jsr neg
+    jsr .toward
+    ldy me
+    sta shove,y
+    tya
+    eor #1
+    tay
+    pla
+    sta shove,y
+    lda #SFX_BUMP
+    jmp sfx
+.toward                     ; right is towards it, or left
+    bit t1
+    bpl .t
+    jmp neg
+.kick                       ; how hard, for a wheel turned that far: 3 to 10
+    cmp #$80
+    bcc .k
+    lda #0
+.k
+    lsr
+    lsr
+    lsr
+    lsr
+    clc
+    adc #3
+.t
+    rts
+ALONG = $50                 ; 1/256 segments: how near is alongside
 
 ; wheel_in: steer and joy, for the one whose turn it is
     SUBROUTINE
@@ -653,6 +760,9 @@ centre
 wait_enter
     lda first
     sta stage
+    lda #0
+    sta wins
+    sta wins+1
 wait_stage
     lda #ST_TITLE
     jsr set_state
@@ -682,6 +792,10 @@ race_load
     lda #0
     sta round
     sta won
+    sta beside
+    sta beside+1
+    sta shove
+    sta shove+1
     jsr stage_load
     ldx #OWN_N-1            ; the same for the other
 .a
@@ -801,7 +915,10 @@ s_race
 home                        ; is this one through the gate? (The first to be asked has half a chance more: they'd have to come at the same step)
     lda state
     cmp #ST_RACE
-    bne .r
+    beq .on
+.no
+    rts
+.on
     sec                     ; or so far ahead that the road behind is gone? There are 256 segments of it, 19 of them ahead of us
     lda pos+2
     sbc own_sv+POS+2
@@ -816,16 +933,30 @@ home                        ; is this one through the gate? (The first to be ask
     cmp gate_at
     lda pos+3
     sbc gate_at+1
-    bcc .r
+    bcc .no
 .won
     ldx me
+    inc wins,x
     inx
     stx won
     lda #SFX_GOAL
     jsr sfx
+    jsr stars
+    ldx me
+    lda wins,x
     ldx #ROW_WIN
-    jsr .mine
-    ldx #ROW_LOSE
+    ldy #ROW_LOSE
+    cmp #MATCH
+    bcc .race
+    ldx #ROW_MWIN
+    ldy #ROW_MLOSE
+.race
+    tya
+    pha
+    lda me
+    jsr .tell
+    pla
+    tax
     lda me
     eor #1
     jsr .tell
@@ -833,14 +964,30 @@ home                        ; is this one through the gate? (The first to be ask
     sta msg_t
     lda #ST_OVER
     jmp set_state
-.mine
-    lda me
-.tell
+.tell                       ; message X to player A, and the races each has won in place of its 0-0
+    pha
     tay
     lda .at,y
-    jmp msg
-.r
-    rts
+    jsr msg
+    sec
+    lda dst
+    sbc #3
+    sta dst
+    bcs .d
+    dec dst+1
+.d
+    pla
+    pha
+    tay
+    lda wins,y
+    jsr digit
+    lda #45                 ; -
+    jsr putc
+    pla
+    eor #1
+    tay
+    lda wins,y
+    jmp digit
 .at .byte T_MSG,T_MSG2
 
     SUBROUTINE
@@ -850,7 +997,19 @@ s_home
     lda btn                 ; again
     ora btn+1
     beq .on
-    jmp wait_stage
+    ldx #1                  ; the next race: a new match, if this one's won
+.m
+    lda wins,x
+    cmp #MATCH
+    bcs .new
+    dex
+    bpl .m
+    jmp next_road
+.new
+    lda #0
+    sta wins
+    sta wins+1
+    jmp next_road
 .on
     jmp both
 
@@ -908,8 +1067,8 @@ msg                         ; message X in the middle of the row at txt + A
     lda sp
     ldy sp+1
     jmp print
-msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8
-msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8
+msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9
+msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9
 
 huds                        ; what stays in the two rows
     ldx #0
@@ -936,7 +1095,30 @@ huds                        ; what stays in the two rows
     jsr digit
     AT txt+T_HUD2+8
     lda #2
-    jmp digit
+    jsr digit
+stars                       ; one for each race won
+    ldx #MATCH
+.st
+    lda #0
+    cpx wins
+    beq .s1
+    bcs .s2
+.s1
+    lda #STAR
+.s2
+    sta txt+T_HUD+14,x
+    lda #0
+    cpx wins+1
+    beq .s3
+    bcs .s4
+.s3
+    lda #STAR
+.s4
+    sta txt+T_HUD2+14,x
+    dex
+    bne .st
+    rts
+STAR = INK2+10              ; *
 
 ; hud_step: once a picture; a part each time
     SUBROUTINE
@@ -1043,7 +1225,7 @@ hud_show                    ; for the one whose half is being drawn: they take t
     bcc .f
     lda #3
 .f
-    sta txt+17,y
+    sta txt+18,y
     iny
     inx
     cpx #12

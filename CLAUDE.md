@@ -25,6 +25,7 @@ python3 tests/flow.py OUT                       every screen, paddle and joystic
 python3 tools/build.py --two                    the two-player cart, from the same source (docs/TWO_PLAYER.md). After a change to src/, build and test both
 python3 tests/two.py                            two bots race on all six roads (1 minute). --solo, --slow2 20
 .venv/bin/python tests/two_sky.py OUT           its skies' colours change at the same lines in every frame (20 s)
+python3 tests/two_shove.py OUT                  the two cars side by side, one into the other's back, and a match (30 s)
 python3 tests/two_paddles.py OUT                each paddle from end to end, through the middle of the screen (10 s).  And lost.py OUT --two
 .venv/bin/python tools/shots.py DIR OUT.png     a run's pictures side by side
 .venv/bin/python tools/make_gif.py              the README's pictures and GIF

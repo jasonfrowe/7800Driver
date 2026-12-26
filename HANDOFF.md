@@ -43,6 +43,7 @@ playing it:
 **So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Next is a two-player mode, on the branch `two-player`:
 see `docs/TWO_PLAYER.md`. **This is that branch.** Jason: head to head, traffic for each, a cartridge of its own. It can be
 raced on all six roads, at 20 pictures a second. Jason: "works well", "lots of fun"; the bottom sky's colours flickered, and that's been put right (`tests/two_sky.py`).
+Since then: shoving side by side, the best of three, a lighter blue car at night. **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 

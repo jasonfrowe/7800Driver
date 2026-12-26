@@ -8,6 +8,9 @@ time is the clock at the start of a game that begins there (the first's, but in 
 The last 28 segments have nothing tall beside them, and the first stretch nothing low: that's when the pictures change.
 Colours are the 7800's, $HL: hue and brightness.
 """
+import sys
+
+TWO = "--two" in sys.argv               # for the two-player cart
 R, L, FAR = 0x80, 0x40, 0x20
 TALL, LOW, CHEVL, CHEVR, GATE = 2, 3, 4, 5, 6
 # what stands at each of 8 places, two segments apart
@@ -74,7 +77,7 @@ def data(st):
     pal += list(st["far"])
     night = st["road"] < 2
     pal += [0x43, 0x0F, 0x00]                   # ours
-    pal += [0x86, 0x0F, 0x00] if not night else [0x82, 0x36, 0x00]
+    pal += [0x86, 0x0F, 0x00] if not night or TWO else [0x82, 0x36, 0x00]       # traffic; with two players, the second's own car
     pal += [0x1A, 0x0F, 0x00] if not night else [0x22, 0x36, 0x00]
     pal += list(st["wood"]) + [0x0F, 0x1C, 0x46]
     length = sum(s[0] for s in st["script"])

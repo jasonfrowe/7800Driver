@@ -484,10 +484,11 @@ TEXT = {'s_pass': '    PASS',
 
 if TWO:
     TEXT = {'m0': '3', 'm1': '2', 'm2': '1', 'm3': 'GO!',
-            'm4': 'YOU WIN!',
-            'm5': 'YOU LOSE',
+            'm4': 'YOU WIN!  RACES 0-0',             # (two.asm puts the numbers in)
+            'm5': 'YOU LOSE  RACES 0-0',
             'm6': 'PRESS YOUR BUTTON TO RACE',
-            'm7': 'READY',
+            'm7': 'YOU WIN THE MATCH!  0-0',
+            'm9': 'YOU LOSE THE MATCH  0-0',
             'm8': 'SELECT: ANOTHER ROAD',
             's_first': '1ST', 's_second': '2ND',
             's_p': 'PLAYER',
