@@ -23,9 +23,13 @@
     include "track.asm"
     include "game.asm"
     include "hud.asm"
+    if TWO
+    include "two.asm"
+    else
     include "save.asm"
+    endif
     include "sound.asm"
-    include "gen/gfx.asm"
+    include "gfx.asm"
     include "gen/music.asm"
 
 ; ---------------------------------------------------------------------------
@@ -77,9 +81,14 @@ START
     lda #1                  ; math unit: signed
     sta M_CTRL
     jsr snd_init
+    if TWO
+    jsr display_init
+    jsr wait_enter
+    else
     jsr save_init
     jsr display_init
     jsr title_enter
+    endif
 
 ; ---------------------------------------------------------------------------
 ; The main loop. A picture is two frames' work, and so is a step of the game. When the last
@@ -117,7 +126,11 @@ main_loop
     inc pics+1
 .l0
     ldx span
+    if TWO                  ; three frames a picture
+    cpx #4
+    else
     cpx #3
+    endif
     bcc .l1
     inc late
     bne .l1
@@ -150,6 +163,7 @@ main_loop
     jsr picture
     jmp main_loop
 
+    if TWO == 0
 picture
     lda far_k               ; the fog comes in, or lifts
     cmp i_far
@@ -169,6 +183,7 @@ picture
     jsr us
     jsr rows_end
     jmp picture_done
+    endif
 
 ; ---------------------------------------------------------------------------
 ; NMI, from the display list interrupts, by where on the screen it is:
@@ -202,6 +217,43 @@ n_row
     pla
     rti
 .ev
+    if TWO
+    txa
+    pha
+    ldx ev_p
+    lda ev_w,x
+    bmi .nopoll
+    lda INPT0
+    bmi .e1
+    inc pcnt
+.e1
+    lda INPT1
+    bmi .nopoll
+    inc pcnt+1
+.nopoll
+    lda ev_w,x
+    and #$7F
+    cmp #$7F
+    beq .bottom
+    pha
+    lda ev_c+1,x            ; (first: the next one may come while this one waits)
+    sta ev_cnt
+    inc ev_p
+    pla
+    beq .now
+    sta WSYNC               ; (only after rows with nothing in them. Others may take MARIA nearly all of the line)
+.now
+    lda ev_col,x
+    sta BACKGRND
+    pla
+    tax
+    pla
+    rti
+.bottom
+    pla
+    tax
+    jmp n_end
+    else
     lda ev_i
     beq *+5
     jmp n_end
@@ -223,6 +275,7 @@ n_row
     pla
     tax
     jmp .poll
+    endif
 
     SUBROUTINE
 n_sync
@@ -284,7 +337,14 @@ n_sky
     lda #0
     sta ev_i
     ldx shown
+    if TWO
+    beq *+4
+    ldx #8
+    stx ev_p
+    lda ev_c,x
+    else
     lda ev_n,x
+    endif
     sta ev_cnt
     lda INPT0
     bmi .p1
@@ -307,7 +367,9 @@ n_end
     pha
     cld
     lda #0
+    if TWO == 0
     sta WSYNC
+    endif
     sta BACKGRND
     lda #SYNC_T
     sta TIM64T
@@ -325,9 +387,29 @@ n_end
 .pot
     lda pcnt,x
     asl
+    if TWO
+    adc #15
+    else
     adc #14
+    endif
     sec
     sbc shown               ; in 2 lines: 14 + 2 n, or with buffer 1's one more at the top, 13 + 2 n
+    if TWO                  ; the last from each buffer, however many frames they're up
+    pha
+    lda shown
+    bne .b1
+    pla
+    sta pt_a,x
+    jmp .sum
+.b1
+    pla
+    sta pt_b,x
+.sum
+    clc
+    lda pt_a,x
+    adc pt_b,x
+    sta pval,x
+    else
     pha
     clc
     adc pt_b,x
@@ -336,6 +418,7 @@ n_end
     sta pt_b,x
     pla
     sta pt_a,x
+    endif
     lda INPT0,x
     bpl .low
     lda pcnt,x
@@ -446,8 +529,13 @@ pal_set
 ; ---------------------------------------------------------------------------
 ; The screen, 243 lines: 10 blank, the HUD (8, 8), 2, six rows of text (8 each), 28 of sky, the 64 rows (128), 11 blank
 SKYWAIT = 4
+    if TWO
+S_FREE = 1
+S_ROWS = 5
+    else
 S_FREE = 4                  ; the sky's colour changes: this one's 28 lines before the rows
 S_ROWS = 6
+    endif
     SUBROUTINE
 display_init
     ; the font, and the title
@@ -466,6 +554,7 @@ display_init
     ldx #8
     jsr copy_pages
     ; the lists of lists
+    if TWO == 0
     ldx #DLLROWS-1
 .t
     lda dll_top,x
@@ -510,6 +599,9 @@ display_init
     sta dll1+DLLROWS+192,x
     dex
     bpl .b
+    else
+    jsr dll_two
+    endif
     ldx #ROWLOOP_LEN-1
 .rl
     lda rowloop_rom,x
@@ -527,12 +619,14 @@ display_init
     sta textdl,x
     dex
     bpl .d
+    if TWO == 0
     ldx #23
 .h
     lda hud_dl,x
     sta huddl,x
     dex
     bpl .h
+    endif
     rts
 
 ; copy_pages: X pages from (tp) to (sp)
@@ -550,6 +644,7 @@ copy_pages
     bne .c
     rts
 
+    if TWO == 0
 dll_top
     .byte $09,>emptydl,<emptydl
     .byte $07,>huddl,<huddl
@@ -566,6 +661,7 @@ dll_top
 dll_bottom
     .byte $8A,>emptydl,<emptydl
     .byte $0F,>emptydl,<emptydl
+    endif
 
     MAC TEXTROW             ; 40 characters, palette 7. {2}: $60, or 0 for none
     .byte <[{1}],{2},>[{1}],$E0|12,0
@@ -573,6 +669,14 @@ dll_bottom
     .byte 0,0
     ENDM
 text_dl
+    if TWO
+    TEXTROW txt,$60
+    TEXTROW txt+40,$60
+    TEXTROW txt+80,$60
+    TEXTROW txt+120,$60
+    TEXTROW txt+160,$60
+    TEXTROW txt+200,0
+    else
     TEXTROW txt,0
     TEXTROW txt+40,0
     TEXTROW txt+80,0
@@ -582,6 +686,7 @@ text_dl
 hud_dl
     TEXTROW hudtext,$60
     TEXTROW hudtext+40,$60
+    endif
 
 ; black: the display off, for loading. light: on again, in vblank
     SUBROUTINE

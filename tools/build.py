@@ -2,6 +2,7 @@
 """Build 7800 Driver: assemble, put the banks together, sign, and add the .a78 header.
 
     python3 tools/build.py            assemble what's in src/ (needs wasmtime only)
+    python3 tools/build.py --two      the two-player cart (branch two-player): build/7800_Driver_2P.a78
     python3 tools/build.py --assets   first make src/gen again (the pictures need numpy and Pillow)
 
 The cart is 128K: seven 16K banks at $8000 (the road, six stages, the font after the last), and 16K fixed at $C000.
@@ -14,6 +15,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
 GEN = ROOT / "src/gen"
+TWO = "--two" in sys.argv
+PICS = ROOT / "src/gen2" if TWO else GEN      # the two-player cart's pictures are half as high
+NAME = "7800_Driver_2P" if TWO else "7800_Driver"
+WORK = "two" if TWO else "driver"
 TITLE = "7800 Driver"
 
 
@@ -36,18 +41,18 @@ def header(size):
     return bytes(h)
 
 
-def symbols():
-    return {m[1]: int(m[2], 16) for m in re.finditer(r"^(\S+)\s+([0-9a-f]{4,})", (B / "driver.sym").read_text(), re.M)}
+def symbols(work=WORK):
+    return {m[1]: int(m[2], 16) for m in re.finditer(r"^(\S+)\s+([0-9a-f]{4,})", (B / f"{work}.sym").read_text(), re.M)}
 
 
 def main():
     B.mkdir(exist_ok=True)
     if "--assets" in sys.argv:
         for t in ("gfx", "music"):
-            subprocess.run([sys.executable, str(ROOT / "tools" / f"{t}.py")], check=True)
-    out = B / "driver.bin"
+            subprocess.run([sys.executable, str(ROOT / "tools" / f"{t}.py")] + ["--two"] * TWO, check=True)
+    out = B / f"{WORK}.bin"
     out.unlink(missing_ok=True)
-    r = wasm(ROOT, "tools/dasm/dasm.wasm", "src/main.asm", "-Isrc", "-f3", "-obuild/driver.bin", "-lbuild/driver.lst", "-sbuild/driver.sym")
+    r = wasm(ROOT, "tools/dasm/dasm.wasm", "src/main.asm", "-Isrc", f"-I{PICS.relative_to(ROOT)}", f"-DTWO={int(TWO)}", "-f3", f"-obuild/{WORK}.bin", f"-lbuild/{WORK}.lst", f"-sbuild/{WORK}.sym")
     log = r.stdout + r.stderr
     (B / "dasm.log").write_text(log)
     if not out.exists() or re.search(r"error|unresolved|not found|overflow", log, re.I):
@@ -55,19 +60,19 @@ def main():
     main16 = out.read_bytes()
     if len(main16) != 0x4000:
         sys.exit(f"the main part is {len(main16)} bytes, not 16K")
-    banks = [(GEN / "road.bin").read_bytes()] + [(GEN / f"stage{n}.bin").read_bytes() for n in range(1, 7)]
-    banks[6] += ((GEN / "font.bin").read_bytes() + (GEN / "logo.bin").read_bytes())
+    banks = [(PICS / "road.bin").read_bytes()] + [(PICS / f"stage{n}.bin").read_bytes() for n in range(1, 7)]
+    banks[6] += ((PICS / "font.bin").read_bytes() + (PICS / "logo.bin").read_bytes())
     out.write_bytes(b"".join(b.ljust(0x4000, b"\0") for b in banks) + main16)
-    r = wasm(B, str(ROOT / "tools/dasm/7800sign.wasm"), "-w", "driver.bin")
+    r = wasm(B, str(ROOT / "tools/dasm/7800sign.wasm"), "-w", f"{WORK}.bin")
     if r.returncode:
         sys.exit("signing failed: " + r.stdout + r.stderr)
     rom = out.read_bytes()
-    (B / "7800_Driver.a78").write_bytes(header(len(rom)) + rom)
+    (B / f"{NAME}.a78").write_bytes(header(len(rom)) + rom)
     s = symbols()
     ends = [("code", "END_C000", 0xFF7A), ("zero page", "ZP_END", 0xB0), ("and", "ZP2_END", 0xF8), ("vars2", "VARS2_END", 0x2040),
             ("vars3", "VARS3_END", 0x2140), ("vars4", "VARS4_END", 0x2800)]
     print("free: " + ", ".join(f"{n} {top - s[e]}" for n, e, top in ends))
-    print("built build/7800_Driver.a78")
+    print(f"built build/{NAME}.a78")
 
 
 if __name__ == "__main__":

@@ -72,6 +72,11 @@ stage_load                  ; stage, 0-4. Only on a black screen
     sta lastseg
     sta chain
     ldx i_far
+    if TWO
+    cpx #CLEAR
+    bcc *+4
+    ldx #CLEAR
+    endif
     stx far_k
     cpx #CLEAR
     bcs .hills
@@ -86,6 +91,7 @@ stage_load                  ; stage, 0-4. Only on a black screen
     jsr seg_make
     dec t7
     bne .g
+    if TWO == 0
     ldx #NCAR-1
 .car
     jsr car_new
@@ -96,6 +102,7 @@ stage_load                  ; stage, 0-4. Only on a black screen
     sta car_h,x
     dex
     bpl .car
+    endif
     rts
 
 ; info_get: the stage's palettes and so on, from its tables
@@ -107,6 +114,18 @@ info_get
     sta info,x
     dex
     bpl .l
+    if TWO                  ; four of the six colours: the last does for the first row of the road, too
+    lda i_sky+5
+    sta sky_col+5
+    sta sky_col+4
+    lda i_sky+4
+    sta sky_col+3
+    lda i_sky+2
+    sta sky_col+2
+    lda i_sky
+    sta sky_col+1
+    rts
+    endif
     ldx #5
 .c
     lda i_sky,x
@@ -115,6 +134,7 @@ info_get
     bpl .c
     rts
 
+    if TWO == 0
 ; ---------------------------------------------------------------------------
 ; load_step: the next stage comes in while we drive. n_end does the copying; this says what, once a picture. What's replaced
 ; must be out of sight then, so each job waits for a distance to the gate. (tools/stages.py keeps scenery away from it, tools/gfx.py gives
@@ -334,6 +354,7 @@ j_gate                      ; through it
     lda i_song
     jmp mus_play
 
+    endif
 ; seg_make: the next segment
     SUBROUTINE
 seg_make
@@ -380,6 +401,10 @@ seg_make
     sta t_cl,y
     lda M_P+1
     sta t_ch,y
+    if TWO                  ; hills are half as high, too
+    lda #32
+    sta M_B
+    endif
     lda g_g
     jsr .mul
     lda M_P

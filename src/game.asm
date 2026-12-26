@@ -12,6 +12,9 @@ GRIP     = 256              ; the most the tyres hold in a bend, 1/256 pixel a s
 VMAX     = 48               ; the top speed, 1/256 segment a step
 KERB     = 96
 NSTAGE   = 6
+LOCK   = 21                 ; and this many lines from the middle is full lock
+TURNED = 6                  ; a paddle that has moved this far is being turned
+    if TWO == 0
 
     SUBROUTINE
 game_step
@@ -43,8 +46,6 @@ set_state                   ; A
     rts
 
 ; ---------------------------------------------------------------------------
-LOCK   = 21                 ; and this many lines from the middle is full lock
-TURNED = 6                  ; a paddle that has moved this far is being turned
 ; inputs: joy, joyhit, steer. The wheel is a paddle in the first port, or a joystick
 ; that turns one for you.
     SUBROUTINE
@@ -183,6 +184,7 @@ inputs
     sta steer
     rts
 
+    endif
 ; ---------------------------------------------------------------------------
 ; drive: a step of our car. autop: it drives itself
     SUBROUTINE
@@ -231,8 +233,22 @@ drive
     bpl .sp
 .well
     ; the gas: the pull is less the faster we go
+    if TWO
+    lda state
+    cmp #ST_OVER
+    bcs .coast
+    endif
     lda autop
+    if TWO                  ; the computer takes it easy
+    beq .hand
+    lda speed+1
+    cmp #37
+    bcc .gas
+    bcs .coast
+.hand
+    else
     bne .gas
+    endif
     lda state
     cmp #ST_OVER
     bcs .coast
@@ -489,7 +505,19 @@ drive
     bne .p3
     inc pos+3
 .p3
+    if TWO                  ; only for whoever's in front
+    sec
+    lda gen
+    sbc pos+2
+    tay
+    lda gen+1
+    sbc pos+3
+    bne .made
+    cpy #KMAX+4
+    bcs .made
+    endif
     jsr seg_make
+.made
     jsr new_seg
 .same
     ; the camera leans with the hill
@@ -622,8 +650,10 @@ new_seg
     sta lastseg
     lda autop
     bne .r
+    if TWO == 0
     lda #2
     jsr add
+    endif
     ldy lastseg
     lda t_it,y
     beq .r
@@ -668,6 +698,7 @@ crash_now
     lda #SFX_CRASH
     jmp sfx
 
+    if TWO == 0
 ; add: A tens to the score
     SUBROUTINE
 add
@@ -683,9 +714,11 @@ add
 .r
     rts
 
+    endif
 ; ---------------------------------------------------------------------------
     SUBROUTINE
 traffic
+    if TWO == 0
     lda chain_t
     beq .nc
     dec chain_t
@@ -694,6 +727,7 @@ traffic
     lda #0
     sta chain
 .nc
+    endif
     lda round               ; lane changes: the further we get, the more. 24 in 256 steps, and 12 more a stage
     beq .r0
     lda #NSTAGE
@@ -721,6 +755,10 @@ traffic
     sta cstep
     jsr neg
     sta cstepl
+    if TWO
+    ldx carhi               ; (that one's the other player)
+    dex
+    endif
 .car
     ; its speed, less ours
     sec
@@ -806,8 +844,14 @@ traffic
 .gone
     jsr car_new
 .next
+    if TWO
+    cpx carlo
+    beq .r
+    dex
+    else
     dex
     bmi .r
+    endif
     jmp .car
 .r
     rts
@@ -854,7 +898,11 @@ change
     bcc .stay
 .fair
     stx t5
+    if TWO
+    ldy carhi
+    else
     ldy cars
+    endif
 .o
     cpy t5
     beq .n
@@ -870,7 +918,14 @@ change
     bcc .r                  ; there's one there
 .n
     dey
+    if TWO
+    bmi .free
+    cpy carlo
+    bcs .o
+.free
+    else
     bpl .o
+    endif
     lda t4
     sta car_to,x
     ldy t3
@@ -911,7 +966,11 @@ touch                       ; car X is right in front of us
     ora crash
     bne .r
     jsr gap
+    if TWO
+    cmp #34
+    else
     cmp #40                 ; (they're 48 wide: a scrape is let off)
+    endif
     bcs .r
     lda car_vh,x
     cmp speed+1
@@ -925,15 +984,27 @@ bumped                      ; (into something low, too. A: the speed that's left
     sta speed+1
     lda #HURT
     sta hurt
+    if TWO == 0
     lda #0
     sta chain
+    endif
     txa
     pha
     lda #SFX_BUMP
+    if TWO
+    jsr sfx
+    pla
+    tax
+    else
     bne sfx_x
+    endif
 .r
     rts
 
+    if TWO
+passed
+    rts
+    else
     SUBROUTINE
 passed                      ; car X: 100 points, times the passes in a row; twice that if it was close
     lda crash
@@ -1336,3 +1407,4 @@ s_entry
     sta hs_n+10,x
     jsr save_store
     jmp title_enter
+    endif

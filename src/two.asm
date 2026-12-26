@@ -1,0 +1,1058 @@
+; ===========================================================================
+; Two players, one above the other: a race to the gate. Only in the two-player cart (tools/build.py --two).
+; docs/TWO_PLAYER.md
+;
+; drive, traffic, road and the rest know of one player: steer to autop, and own2, are whoever's turn it is, and swap_me
+; changes them for the other's. The cars are two sets in the same tables, and the last of each set is the other player.
+; ===========================================================================
+
+ROW_WIN  = 4
+ROW_LOSE = 5
+ROW_JOIN = 6
+ROW_READY = 7
+ROW_SEL  = 8
+T_HUD    = 0                ; the rows of text: the top player's two, and the bottom one's
+T_MSG    = 40
+T_HUD2   = 80
+T_MSG2   = 120
+SET      = NCAR/2
+LEAD     = 200              ; segments, and the race is won: 17 seconds at full speed
+
+; ---------------------------------------------------------------------------
+    SUBROUTINE
+swap_me
+    ldx #OWN_N-1
+.a
+    lda steer,x
+    ldy own_sv,x
+    sta own_sv,x
+    sty steer,x
+    dex
+    bpl .a
+    ldx #OWN2_N-1
+.b
+    ldy own2_sv,x
+    lda own2,x
+    sta own2_sv,x
+    tya
+    sta own2,x
+    dex
+    bpl .b
+    lda me
+    eor #1
+who                         ; A's the one whose turn it is
+    sta me
+    tax
+    lda who_row,x
+    sta vbase
+    lda who_lo,x
+    sta carlo
+    clc
+    adc #SET-1
+    sta carhi
+    rts
+who_row .byte 32,0
+who_lo  .byte 0,SET
+
+; rival: the other player's car, as the last of our cars
+    SUBROUTINE
+rival
+    ldx carhi
+POS = pos - steer
+PXX = px - steer
+    sec
+    lda own_sv+POS+1
+    sbc pos+1
+    sta car_l,x
+    lda own_sv+POS+2
+    sbc pos+2
+    sta car_h,x
+    lda own_sv+POS+3
+    sbc pos+3
+    beq .ahead              ; not more than 127 either way
+    cmp #$FF
+    bne .far
+    lda car_h,x
+    bpl .far
+    bmi .there
+.ahead
+    lda car_h,x
+    bpl .there
+.far
+    lda #$80
+    sta car_h,x
+.there
+    lda own_sv+PXX+1        ; (on the grass it can be too far out for a byte)
+    ldy own_sv+PXX+2
+    bmi .left
+    cmp #126
+    bcc .x
+    lda #126
+    bne .x
+.left
+    cmp #130
+    bcs .x
+    lda #130
+.x
+    sta car_x,x
+    sta car_to,x
+    lda own_sv+1
+    sta car_vl,x
+    lda own_sv+2
+    sta car_vh,x
+    lda #0
+    sta car_kind,x
+    sta car_past,x
+    rts
+
+; ---------------------------------------------------------------------------
+; picture: both halves
+    SUBROUTINE
+picture
+    lda due                 ; pictures take three frames and steps two, so every other one is drawn from half a step further on: or the road
+    cmp #1                  ; would go by in jerks
+    beq *+4
+    lda #0
+    sta behind
+    jsr .buf
+    jsr rows_init
+    jsr .half
+    jsr .half
+    jsr .buf
+    jsr rows_end
+    jmp picture_two
+.buf
+    lda shown
+    eor #1
+    lsr
+    ror
+    lsr
+    sta bufr
+    rts
+.half
+    jsr rival               ; (as far from us as at the step)
+    ldx #3
+.keep
+    lda pos,x
+    sta pos_sv,x
+    dex
+    bpl .keep
+    lda behind
+    beq .on
+    clc
+    lda pos
+    adc speed
+    sta pos
+    lda pos+1
+    adc speed+1
+    sta pos+1
+    bcc .on
+    inc pos+2
+    bne .on
+    inc pos+3
+.on
+    lda me
+    asl
+    tax
+    lda pos+1
+    sta seen_at,x
+    lda pos+2
+    sta seen_at+1,x
+    jsr bucket
+    jsr road
+    ldx me
+    lda cur
+    sta grow2,x
+    jsr hills
+    jsr things
+    jsr us
+    ldx #3
+.back
+    lda pos_sv,x
+    sta pos,x
+    dex
+    bpl .back
+    jsr hud_show
+    jmp swap_me
+
+; picture_two: what the interrupts do down the screen, in the buffer that's done. In units of two lines from the top row of the upper half:
+; that half's 32, 16 of black and sky, and the lower half's 32. Buffer 0 has an interrupt at every even one, and 1 at every odd one, and those look
+; at the paddles, so they're timed evenly through the middle. Buffer 1 has one more at 0, 32 and 80, and 0 at 33. The ground's top row has one of its own where it needs one.
+    SUBROUTINE
+picture_two
+    ldy #0
+    lda bufr
+    beq *+3
+    iny
+    sty t1                  ; the buffer
+    tya
+    asl
+    asl
+    asl
+    sta t4                  ; its eight
+    lda grow2
+    ldx #0
+    jsr .ground             ; A = its interrupts from the half's first to the ground, t5 those that are paddles'
+    ldx t4
+    sta ev_c,x
+    lda t6
+    sta ev_w,x
+    lda #16                 ; then to the end of the half
+    sec
+    sbc t5
+    clc
+    adc t1
+    sta ev_c+1,x
+    lda grow2+1
+    ldx #1
+    jsr .ground
+    ldx t4
+    clc
+    adc #2                  ; (from 44 or 45 to 48, and on)
+    sta ev_c+6,x
+    lda t1
+    beq .b0
+    dec ev_c+6,x
+.b0
+    lda t6
+    sta ev_w+6,x
+    lda #16
+    sec
+    sbc t5
+    clc
+    adc t1
+    sta ev_c+7,x
+    lda i_road
+    sta ev_col,x
+    sta ev_col+6,x
+    lda #0
+    sta ev_col+1,x
+    lda sky_col+1
+    sta ev_col+2,x
+    lda sky_col+2
+    sta ev_col+3,x
+    lda sky_col+3
+    sta ev_col+4,x
+    lda sky_col+4
+    sta ev_col+5,x
+    ldy t1
+    lda mid_w1,y
+    sta ev_w+1,x
+    lda #1
+    sta ev_c+2,x
+    lda mid_w2,y
+    sta ev_w+2,x
+    lda #1                  ; more at 36, 40 and 44, or 37, 41 and 45
+    sta ev_w+3,x
+    sta ev_w+4,x
+    sta ev_w+5,x
+    lda mid_end,y
+    sta ev_w+7,x
+    lda #2
+    sta ev_c+3,x
+    sta ev_c+4,x
+    sta ev_c+5,x
+    lda #1
+    sta ready
+    rts
+mid_w1  .byte 0,$80         ; black, at 32
+mid_w2  .byte $81,1         ; sky, at 33
+mid_end .byte $7F,$FF
+
+.ground                     ; A rows of ground, half X (0 the upper)
+    sta t0
+    stx t2
+    lda t1
+    asl
+    adc t2
+    tay                     ; which rowdl2
+    ldx rowdl2,y            ; the last one's interrupt goes
+    bmi .none
+    lda #$01
+    jsr .setdl
+.none
+    lda #32
+    sec
+    sbc t0
+    sta t3                  ; the unit of its top row, from the half's first
+    lda #0
+    sta t6
+    lda t3
+    clc
+    adc t1
+    lsr                     ; carry: it isn't a paddle's
+    sta t5
+    lda #$FF
+    sta rowdl2,y
+    bcc .own
+    lda t3                  ; (never the very first)
+    clc
+    ldx t2
+    adc half_at,x
+    sta rowdl2,y
+    tax
+    lda #$81
+    jsr .setdl
+    lda #$80
+    sta t6
+    lda t5
+    sec
+    adc #0
+    rts
+.own
+    lda t5
+    rts
+half_at .byte 7,7+32+9      ; the halves' first entries in the list of lists
+
+.setdl                      ; A into entry X of buffer t1's list
+    pha
+    txa
+    sta t7
+    asl
+    adc t7
+    tax
+    pla
+    ldy t1
+    bne .d1
+    sta dll0,x
+    jmp .dx
+.d1
+    sta dll1,x
+.dx
+    lda t1                  ; Y as it was
+    asl
+    adc t2
+    tay
+    rts
+
+; dll_two: the two lists of lists
+    SUBROUTINE
+dll_two
+    ldx #0
+    stx t1                  ; the buffer
+.buf
+    ldy #0
+.top
+    lda two_top,y
+    jsr .put
+    iny
+    cpy #7*3
+    bne .top
+    ldy #63
+    jsr .rows               ; 63 to 32
+    tya
+    pha
+    ldy #0
+    lda t1
+    bne .m1
+    lda #$81
+    jsr .blank
+    lda #$81
+    jsr .blank
+.m0
+    lda #$83
+    jsr .blank
+    iny
+    cpy #7
+    bne .m0
+    beq .mid
+.m1
+    lda #$81
+    jsr .blank
+.m2
+    lda #$83
+    jsr .blank
+    iny
+    cpy #7
+    bne .m2
+    lda #$81
+    jsr .blank
+.mid
+    pla
+    tay
+    jsr .rows               ; 31 to 0
+    ldy #0
+.bot
+    lda two_bottom,y
+    jsr .put
+    iny
+    cpy #4*3
+    bne .bot
+    ldx #0
+    inc t1
+    lda t1
+    cmp #2
+    bne .buf
+    lda #$81                ; both have one on the top row, for the last of the sky
+    sta dll1+DLLROWS
+    lda #$FF
+    ldx #3
+.f
+    sta rowdl2,x
+    dex
+    bpl .f
+    rts
+
+.rows
+    tya                     ; an interrupt on odd rows, and in the other buffer on even ones
+    eor t1
+    lsr
+    lda #$01
+    bcc .even
+    ora #$80
+.even
+    jsr .put
+    tya
+    ldx t1
+    beq .r0
+    ora #64
+.r0
+    sta t2
+    ldx t3
+    tya
+    pha
+    ldy t2
+    lda row_hi,y
+    jsr .put
+    lda row_full,y
+    sec
+    sbc #28
+    jsr .put
+    pla
+    tay
+    dey
+    cpy #255
+    beq .rx
+    cpy #31
+    bne .rows
+.rx
+    rts
+
+.blank                      ; a zone with nothing in it: A
+    jsr .put
+    lda #>emptydl
+    jsr .put
+    lda #<emptydl
+.put                        ; A at X in the list, and X on
+    stx t3
+    pha
+    lda t1
+    beq .p0
+    pla
+    sta dll1,x
+    inx
+    stx t3
+    rts
+.p0
+    pla
+    sta dll0,x
+    inx
+    stx t3
+    rts
+
+; 243 lines: 10 blank, 8 + 8 of text, 30 of sky, 64 of road; 2 black and 30 of sky, 64 of road, 8 + 8 of text, 11 blank
+two_top
+    .byte $09,>emptydl,<emptydl
+    .byte $07,>textdl,<textdl
+    .byte $07,>[textdl+12],<[textdl+12]
+    .byte $87,>emptydl,<emptydl
+    .byte $87,>emptydl,<emptydl
+    .byte $87,>emptydl,<emptydl
+    .byte $85,>emptydl,<emptydl
+two_bottom
+    .byte $87,>[textdl+24],<[textdl+24]
+    .byte $07,>[textdl+36],<[textdl+36]
+    .byte $0A,>emptydl,<emptydl
+    .byte $0F,>emptydl,<emptydl
+
+; ---------------------------------------------------------------------------
+; The game: ST_TITLE waits for the players, and drives itself; ST_COUNT, ST_RACE; ST_OVER when somebody's home
+    SUBROUTINE
+load_step                   ; (one stage a race)
+    rts
+
+    SUBROUTINE
+game_step
+    inc st_t
+    inc st_t
+    bne .t
+    inc st_t+1
+.t
+    lda SWCHB
+    eor #$FF
+    and #$03                ; reset, select
+    tax
+    eor joyold
+    stx joyold
+    and joyold
+    sta joyhit
+    lsr
+    bcc .noreset
+    jmp wait_enter
+.noreset
+    lsr
+    bcc .nosel
+    lda state
+    beq .road
+    lda rev                 ; racing, it turns the wheels' direction round
+    eor #1
+    sta rev
+    jmp .nosel
+.road
+    ldx stage
+    inx
+    cpx #NSTAGE
+    bne .st
+    ldx #0
+.st
+    stx stage
+    jmp wait_stage
+.nosel
+    lda SWCHA               ; the paddles' buttons: a joystick's right is the first's, left the second's. 0 is down
+    ldx #0
+    asl
+    bcs .u0
+    ldx #$10
+.u0
+    stx btn
+    ldx #0
+    asl
+    bcs .u1
+    ldx #$10
+.u1
+    stx btn+1
+    ldx state
+    lda st_hi,x
+    pha
+    lda st_lo,x
+    pha
+    rts
+st_lo .byte <[s_wait-1],<[s_ready-1],<[s_race-1],<[s_home-1]
+st_hi .byte >[s_wait-1],>[s_ready-1],>[s_race-1],>[s_home-1]
+
+set_state                   ; A
+    sta state
+    lda #0
+    sta st_t
+    sta st_t+1
+    rts
+
+; both: a step for each
+    SUBROUTINE
+both
+    jsr .one
+.one
+    jsr wheel_in
+    lda state
+    cmp #ST_COUNT
+    beq .still
+    jsr drive
+    jsr traffic
+    jsr meet
+    jsr home
+.still
+    ldx me                  ; what the NMI plays
+    lda #0
+    ldy state
+    beq .q
+    lda eng_v
+.q
+    sta eng2_v,x
+    lda eng_f
+    sta eng2_f,x
+    lda skid
+    ldy state
+    bne .s
+    lda #0
+.s
+    sta skid2,x
+    jmp swap_me
+
+; meet: into the back of the other player? As touch, but it's nobody's fault if they're side by side
+    SUBROUTINE
+meet
+    jsr rival
+    ldx carhi
+    lda car_h,x
+    bne .r
+    lda car_l,x
+    cmp #$50
+    bcs .r
+    lda own_sv+[autop-steer] ; (not into one that isn't there)
+    bne .r
+    lda autop
+    ora crash
+    ora hurt
+    bne .r
+    jsr gap
+    cmp #32
+    bcs .r
+    lda car_vh,x
+    cmp speed+1
+    bcs .r
+    lsr                     ; we lose half of its speed, and it gets a push
+    pha
+    lda own_sv+2
+    clc
+    adc #6
+    cmp #VMAX
+    bcs .p
+    sta own_sv+2
+.p
+    pla
+    jmp bumped
+.r
+    rts
+
+; wheel_in: steer and joy, for the one whose turn it is
+    SUBROUTINE
+wheel_in
+    ldx me
+    lda btn,x
+    sta joy
+    lda wcentre,x
+    sec
+    sbc pval,x
+    ldx rev
+    beq .r1
+    jsr neg
+.r1
+    sta wpos
+    cmp #0
+    bmi .neg
+    cmp #LOCK+1
+    bcc .x3
+    lda #64
+    bne .set
+.neg
+    cmp #256-LOCK
+    bcs .x3
+    lda #256-64
+    bne .set
+.x3
+    asl
+    clc
+    adc wpos
+.set
+    sta steer
+    rts
+
+; centre: where wheel X is, is straight on, and there's somebody at it
+    SUBROUTINE
+centre
+    lda pval,x
+    cmp #30+LOCK
+    bcs .c1
+    lda #30+LOCK
+.c1
+    cmp #160-LOCK
+    bcc .c2
+    lda #160-LOCK
+.c2
+    sta wcentre,x
+    lda #1
+    sta human,x
+    rts
+
+; ---------------------------------------------------------------------------
+    SUBROUTINE
+wait_enter
+    lda first
+    sta stage
+wait_stage
+    lda #ST_TITLE
+    jsr set_state
+    jsr black
+    jsr mus_stop
+    jsr race_load
+    ldx #1
+    stx autop
+    stx own_sv+[autop-steer]
+    dex
+    stx human
+    stx human+1
+    jsr huds
+    lda #T_MSG
+    ldx #ROW_JOIN
+    jsr msg
+    lda #T_MSG2
+    ldx #ROW_SEL
+    jsr msg
+    jmp light
+
+; race_load: the stage, and both at its start
+    SUBROUTINE
+race_load
+    lda #0
+    jsr who
+    lda #0
+    sta round
+    sta won
+    jsr stage_load
+    ldx #OWN_N-1            ; the same for the other
+.a
+    lda steer,x
+    sta own_sv,x
+    dex
+    bpl .a
+    ldx #OWN2_N-1
+    lda #0
+.b
+    sta own2,x
+    sta own2_sv,x
+    dex
+    bpl .b
+    lda #256-36             ; side by side
+    sta px+1
+    lda #$FF
+    sta px+2
+    lda #36
+    sta own_sv+PXX+1
+    ldx #NCAR-1
+.car
+    jsr car_new
+    txa
+    cmp #SET
+    bcc .c
+    sbc #SET
+.c
+    sta t0                  ; spread out, 3 apart
+    asl
+    adc t0
+    adc #7
+    sta car_h,x
+    dex
+    bpl .car
+    rts
+
+s_wait
+    ldx #1
+.w
+    lda btn,x
+    beq .n
+    jsr centre
+    jmp race_enter
+.n
+    dex
+    bpl .w
+    jmp both
+
+    SUBROUTINE
+race_enter
+    jsr black
+    jsr race_load
+    lda #0
+    sta autop
+    sta own_sv+[autop-steer]
+    lda #ST_COUNT
+    jsr set_state
+    jsr huds
+    jmp light
+
+; s_ready: 3, 2, 1. Whoever hasn't pressed a button by GO is driven by the computer
+    SUBROUTINE
+s_ready
+    ldx #1
+.w
+    lda human,x
+    bne .n
+    lda btn,x
+    beq .n
+    jsr centre
+.n
+    dex
+    bpl .w
+    lda st_t
+    ldx #0
+    cmp #2
+    beq .say
+    inx
+    cmp #62
+    beq .say
+    inx
+    cmp #122
+    beq .say
+    cmp #182
+    bne .tick
+    ldx #3
+    jsr say2
+    lda human
+    eor #1
+    sta autop
+    lda human+1
+    eor #1
+    sta own_sv+[autop-steer]
+    lda i_song
+    jsr mus_play
+    lda #SFX_GO
+    jsr sfx
+    lda #ST_RACE
+    jmp set_state
+.say
+    jsr say2
+    lda #SFX_BEEP
+    jsr sfx
+.tick
+    lda #2                  ; ticking over
+    sta eng_v
+    sta own2_sv+[eng_v-own2]
+    lda #18
+    sta eng_f
+    sta own2_sv+[eng_f-own2]
+    jmp both
+
+s_race
+    jmp both
+    SUBROUTINE
+home                        ; is this one through the gate? (The first to be asked has half a chance more: they'd have to come at the same step)
+    lda state
+    cmp #ST_RACE
+    bne .r
+    sec                     ; or so far ahead that the road behind is gone? There are 256 segments of it, 21 of them ahead of us
+    lda pos+2
+    sbc own_sv+POS+2
+    tay
+    lda pos+3
+    sbc own_sv+POS+3
+    bne .gate               ; (behind: $FF. It can't be more than 255 ahead)
+    cpy #LEAD
+    bcs .won
+.gate
+    lda pos+2
+    cmp gate_at
+    lda pos+3
+    sbc gate_at+1
+    bcc .r
+.won
+    ldx me
+    inx
+    stx won
+    lda #SFX_GOAL
+    jsr sfx
+    ldx #ROW_WIN
+    jsr .mine
+    ldx #ROW_LOSE
+    lda me
+    eor #1
+    jsr .tell
+    lda #200
+    sta msg_t
+    lda #ST_OVER
+    jmp set_state
+.mine
+    lda me
+.tell
+    tay
+    lda .at,y
+    jmp msg
+.r
+    rts
+.at .byte T_MSG,T_MSG2
+
+    SUBROUTINE
+s_home
+    lda st_t+1
+    beq .on
+    lda btn                 ; again
+    ora btn+1
+    beq .on
+    jmp wait_stage
+.on
+    jmp both
+
+; ---------------------------------------------------------------------------
+; The text
+    SUBROUTINE
+say2                        ; message X to both
+    txa
+    pha
+    lda #60
+    sta msg_t
+    lda #T_MSG
+    jsr msg
+    pla
+    tax
+    lda #T_MSG2
+msg                         ; message X in the middle of the row at txt + A
+    sta t7
+    clc
+    adc #<txt
+    sta dst
+    lda #>txt
+    adc #0
+    sta dst+1
+    lda msg_lo,x
+    sta sp
+    lda msg_hi,x
+    sta sp+1
+    lda #INK2
+    sta ink
+    ldy #39
+    lda #0
+.c
+    sta (dst),y
+    dey
+    bpl .c
+    iny
+.n
+    lda (sp),y
+    beq .len
+    iny
+    bne .n
+.len
+    sty t0
+    lda #40
+    sec
+    sbc t0
+    lsr
+    clc
+    adc dst
+    sta dst
+    bcc .o
+    inc dst+1
+.o
+    lda sp
+    ldy sp+1
+    jmp print
+msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8
+msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8
+
+huds                        ; what stays in the two rows
+    ldx #0
+    txa
+.z
+    sta txt,x
+    inx
+    cpx #240
+    bne .z
+    lda #0
+    sta msg_t
+    INK INK1
+    AT txt+T_HUD+1
+    TXT s_p
+    AT txt+T_HUD2+1
+    TXT s_p
+    AT txt+T_HUD+35
+    TXT s_kmh
+    AT txt+T_HUD2+35
+    TXT s_kmh
+    INK INK2
+    AT txt+T_HUD+8
+    lda #1
+    jsr digit
+    AT txt+T_HUD2+8
+    lda #2
+    jmp digit
+
+; hud_step: once a picture; a part each time
+    SUBROUTINE
+hud_step
+    lda msg_t
+    beq .nomsg
+    dec msg_t
+    bne .nomsg
+    ldx #39
+    lda #0
+.c
+    sta txt+T_MSG,x
+    sta txt+T_MSG2,x
+    dex
+    bpl .c
+.nomsg
+    inc turn
+    rts
+    SUBROUTINE
+hud_show                    ; for the one whose half is being drawn: they take turns
+    lda turn
+    eor me
+    lsr
+    bcc *+3
+    rts
+    ldx me
+    lda .row,x
+    sta t4                  ; where its row is
+    lda turn
+    and #2
+    beq .speed
+    jmp .bar
+.speed
+    INK INK2
+    lda t4
+    clc
+    adc #<[txt+31]
+    sta dst
+    lda #>[txt+31]
+    adc #0
+    sta dst+1
+    lda speed
+    sta M_A
+    lda speed+1
+    sta M_A+1
+    lda #5
+    sta M_B
+    lda #0
+    sta M_B+1
+    lda M_P+1
+    sta t0
+    lda M_P+2
+    sta t1
+    jsr num3
+    ; first or second
+    lda t4
+    clc
+    adc #<[txt+11]
+    sta dst
+    lda #>[txt+11]
+    adc #0
+    sta dst+1
+    lda pos+1
+    cmp own_sv+POS+1
+    lda pos+2
+    sbc own_sv+POS+2
+    lda pos+3
+    sbc own_sv+POS+3
+    bcs .first
+    INK INK1
+    TXT s_second
+    rts
+.first
+    INK INK3
+    TXT s_first
+    rts
+.bar                        ; how far we've come: 12 pieces
+    lda pos+2
+    sta M_N
+    lda pos+3
+    sta M_N+1
+    lda #0
+    sta M_N+2
+    sta M_N+3
+    lda i_len               ; / 12
+    sta M_A
+    lda i_len+1
+    sta M_A+1
+    lda #<[65536/12]
+    sta M_B
+    lda #>[65536/12]
+    sta M_B+1
+    lda M_P+2
+    sta M_D
+    lda #0
+    sta M_D+1
+    lda M_Q
+    sta t0
+    ldy t4
+    ldx #0
+.b
+    lda #3+INK2
+    cpx t0
+    bcc .f
+    lda #3
+.f
+    sta txt+17,y
+    iny
+    inx
+    cpx #12
+    bne .b
+    rts
+.row .byte T_HUD,T_HUD2

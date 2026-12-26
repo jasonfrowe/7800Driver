@@ -1,63 +1,46 @@
-# Two players: a plan
+# Two players
 
-Two players at once on a split screen, one above the other, with the two paddles of one pair. **Nothing of it is built yet.** This is what was measured, what follows from it, and
-what's still to be decided.
+A race, head to head, on a split screen: `python3 tools/build.py --two` makes `build/7800_Driver_2P.a78`, a cartridge of its own. It's on the branch `two-player`. The first through the gate wins,
+or the first to be 200 segments ahead. Each has a paddle of the one pair in the left port, traffic of their own, and sees the other's car.
 
-## Is it fast enough? Yes, at 20 pictures a second
+![Two players](two_player.png)
 
-Measured in the emulator with the game as it is, by drawing everything twice into the same lists (`--hands good`, stages 1, 3 and 6):
+It has been played by bots in the emulator only: **not by people, and not on a console.**
 
-| | Frames a picture | Pictures a second |
-|---|---|---|
-| One player, now | 2.06 to 2.13 | 28 to 29 |
-| Two views of full height | 4.02 to 4.16 | 14 to 15 |
-| Two views of half the height (`HNEAR` halved) | 3.03 to 3.23 | 19 to 20 |
+## Playing it
 
-The last is the split screen's case. It had one player's game step, 6 to 8 cars a view and cars of full size. Two steps cost more, and fewer, smaller cars cost less. So the aim is **a picture every three
-frames, 20 a second**. The game goes on taking a step for every two frames gone by, as when a picture is late now, so speeds and the clock don't change.
+- The title is the road itself. **SELECT** changes the road (six of them).
+- **Press your button** with the wheel in the middle: that starts 3, 2, 1. The other player has until GO to press theirs. If nobody does, the computer drives that car: no faster than 185 km/h, but it hits nothing.
+- The first paddle's car is red, in the top half; the second's is blue, in the bottom half. Traffic is yellow.
+- A bump into the other car costs you what any bump does, and gives them a push. Side by side, nothing happens.
+- After the finish, a button goes back to the title. RESET always does. In a race SELECT turns both wheels' directions round.
 
-## The screen
+`TWO=1 tools/play.sh` plays it in the emulator: the mouse is the first paddle, and the computer has the second car.
 
-It fits exactly, with the 64 rows there are now, so the display lists need no more memory:
+## How it's made
 
-| Lines | |
-|---|---|
-| 10 | blank |
-| 16 + 30 + 64 | the top player: HUD, sky (and messages), 32 rows of road |
-| 2 | a line between them |
-| 16 + 30 + 64 | the bottom player: the same |
-| 11 | blank |
+One source makes both cartridges: `TWO` is 1 or 0 (`tools/build.py`), and the one-player cartridge is the same, byte for byte, as without any of this. What's only for two is in `src/two.asm`. Pictures of
+half the height are in `src/gen2` (`tools/build.py --two --assets`).
 
-Our cars and the traffic must be drawn at half the height, or they hide the road: in the measurement above they did. That's a second set of pictures, in the banks' free space (7.5K each).
+- **State**: `drive`, `traffic`, `road` and the rest know of one player. `steer` to `autop` in the zero page, and `own2` on, are whoever's turn it is, and `swap_me` changes them for the other's. The cars are two
+  sets of six in the same tables (`carlo` to `carhi`), and the last of each is the other player's car, put there by `rival`.
+- **The screen**, 243 lines: 10 blank; the top player's two rows of text; 30 of sky; 32 rows of road; 2 black; 30 of sky; 32 rows; the bottom player's text; 11 blank. That's the 64 rows of road there always were. The bottom
+  one's text is below the road, not above it, for the paddles' sake:
+- **The paddles** are timed by an interrupt every four lines. With nothing but sky in the middle of the screen, they go on evenly through it. `tests/two_paddles.py` turns each from end to end.
+- **What the interrupts do** is a list for each buffer (`ev_c`, `ev_col`, `ev_w`), made with the picture (`picture_two`). An interrupt writes down what's next before it waits for a line, as the next one can
+  come meanwhile. Next to rows of road there's no waiting: MARIA may leave none of the line.
+- **Time**: a picture takes three frames and a step of the game two, so there are one or two steps to a picture, and the road would go by in jerks. Every other picture is drawn from half a step further on (`behind`).
+- **The road's memory** is 256 segments, 21 of them ahead of whoever leads. So 200 behind is a lost race (`LEAD`).
+- Nothing is drawn beyond 17 segments (`KMAX`), and no cars beyond 12: at half the height it's less than a row.
 
-## The game: what's suggested
+## Measured, in the emulator
 
-- **A race, over one stage, to the gate.** The players choose the stage. The first there wins; best of three, perhaps.
-- Both see the same road, and **each other's car** on it, and can bump it.
-- **Each has traffic of their own**, five cars: far apart, shared cars would only ever be near one of them. It's the odd thing about this plan, when they're side by side.
-- No clock: the other player is the clock. A bump and a crash cost what they do now.
-- Each paddle steers its own car, and its own button is the gas. The first button on the title for one player, both together for two, say.
+Two bots, on all six roads (`tests/two.py`): 3.03 to 3.11 frames a picture, **19.3 to 19.8 a second**, and 30 in the fog. Races take 64 to 74 s. No line of the screen takes MARIA too long.
+`tests/lost.py --two`: the count of interrupts, made wrong 57 times, comes right, with the paddles, in 8 frames at most.
 
-One stage at a time, as the pictures of only one fit in the cartridge's RAM, and the two players would go through a gate at different moments.
+## Not done
 
-## What's hard
-
-1. **Room for the program. This decides the shape of it.** The fixed bank has 10 bytes left. Code can't go in the other banks, as bank 0 has to be in while there's a picture, and that's full. So
-   the branch builds **a cartridge of its own** at first, without the high scores' entry, the SaveKey, the moves through a gate, and all but one song. If it's fun, the way to one cartridge is to get
-   the songs (nearly 5K with their tables) out of the fixed bank.
-2. **The paddles are timed down the screen**, from line 28 to 157 after they're let go, by interrupts every four lines of road. Now the middle of the screen has a HUD and a sky in that stretch. Their zones must be
-   short, or counted for what they are, or the wheel has a dead or a jumpy place in the middle. Do this first, and measure it with `tests/balance.py`.
-3. **Interrupts for two horizons**: each view changes from sky to road at a row of its own. `n_row` counts to one such change now, and it takes two, with a sky between them.
-4. **How far apart they can be.** 256 segments of road are kept, and the last player needs the ones the first has passed. Past about 200, some 18 seconds at full speed, the one behind has to be helped along, or has lost.
-5. **State for two**: some 35 bytes of zero page and the cars' tables. The simplest is to swap them, for a step and for a picture, so that `drive`, `traffic`, `road` and `things` stay as they are. Two times five cars is
-   ten entries, where there are nine.
-6. The TIA has two voices: an engine and the effects. With two engines, the effects have to go to a POKEY.
-
-## In what order
-
-1. The split picture: two views of one car, half height, 20 a second. **Stop and look: is it any good to look at?**
-2. The paddles, across the middle.
-3. Two cars, two states, the start and the finish.
-4. Each other's car, traffic for both, bumps.
-5. Sound, HUD, the title, tests with two bots.
-6. Decide: one cartridge or two.
+- Whether the red and the blue car are easy to tell apart on every road: at night the blue one is dark.
+- The effects share the TIA's two channels, one for each player, with that one's engine.
+- Best of three, or a count of races won.
+- One cartridge for both. There are 1.2K left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.

@@ -22,6 +22,9 @@ python3 tests/balance.py OUT                    left and right are worth the sam
 python3 tests/lost.py OUT                       interrupts lost, as on the real cart: the count must come right (20 s)
 python3 tests/paddles.py OUT                    either wheel with either button (5 s)
 python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
+python3 tools/build.py --two                    the two-player cart, from the same source (docs/TWO_PLAYER.md). After a change to src/, build and test both
+python3 tests/two.py                            two bots race on all six roads (1 minute). --solo, --slow2 20
+python3 tests/two_paddles.py OUT                each paddle from end to end, through the middle of the screen (10 s).  And lost.py OUT --two
 .venv/bin/python tools/shots.py DIR OUT.png     a run's pictures side by side
 .venv/bin/python tools/make_gif.py              the README's pictures and GIF
 ```
@@ -41,6 +44,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 | `src/hud.asm` | text and the HUD |
 | `src/save.asm` | what's kept on a SaveKey |
 | `src/sound.asm` | the music's player, and effects |
+| `src/two.asm` | two players: the split screen, and their game. Elsewhere, `if TWO` |
 | `src/gen/` | made by the tools, and committed so that a build needs no numpy |
 | `tools/stages.py` | the stages: colours, scenery, bends, hills, times |
 | `tools/gfx.py` | draws everything, and packs it |

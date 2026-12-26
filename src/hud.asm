@@ -130,6 +130,7 @@ div16
     sta t2
     rts
 
+    if TWO == 0
 ; tens: t0, t1 and a 0 after it, six wide
     SUBROUTINE
 tens
@@ -645,3 +646,4 @@ digits_load
     dex
     bne .p
     rts
+    endif

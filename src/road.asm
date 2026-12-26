@@ -11,7 +11,11 @@
 ; ===========================================================================
 
 WNEAR = 192                 ; half the road's width x 2 at the screen's bottom edge
-HNEAR = 52                  ; rows from there to the horizon
+    if TWO
+HNEAR = 24                  ; rows from there to the horizon
+    else
+HNEAR = 52
+    endif
 
     MAC MUL_B               ; M_B = {1}, 16 bits
     lda {1}
@@ -33,6 +37,12 @@ road
     eor #1
     tax
     lda buf_hi,x
+    if TWO
+    ldy vbase               ; the top half begins at row 32: the sixth page's third
+    beq *+5
+    clc
+    adc #5
+    endif
     tax
     stx RL_1+2
     stx RL_2+2
@@ -47,15 +57,33 @@ road
     lsr
     ror
     lsr
+    if TWO
+    ora vbase
+    sta bufr
+    else
     sta bufr                ; 0 or 64
     jsr rows_init
+    endif
 
     lda far_k               ; the wall of fog: 7 is row 38, and CLEAR is past the top
+    if TWO
+    clc
+    adc #12
+    else
     asl
     adc #24
+    endif
     sta fog_row
+    if TWO
+    ldx vbase
+    beq *+4
+    ldx #80
+    stx yo
+    lda #0
+    else
     lda #0
     sta yo
+    endif
     sta cur
     sta kk
     lda #255
@@ -834,6 +862,9 @@ hills
     cmp #ROWS
     bcs .end
     inx
+    if TWO                  ; half as high
+    inx
+    endif
     cpx #8
     bne .r
 .bare
@@ -846,7 +877,7 @@ hills
     sta rowcur,x
     inx
     txa
-    and #63
+    and #ROWS-1
     bne .c
 .end
     rts
@@ -906,6 +937,7 @@ row_hi
 .r SET .r+1
     REPEND
 
+    if TWO == 0
 ; ---------------------------------------------------------------------------
 ; picture_done: when the colours change in this one, and it's ready to show
 ;   grows = the rows of ground
@@ -981,3 +1013,4 @@ picture_done
 .d1
     sta dll1,x
     rts
+    endif

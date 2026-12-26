@@ -296,7 +296,11 @@ bucket
     sta pt_car,x
     dex
     bpl .c
+    if TWO
+    ldx carhi
+    else
     ldx cars
+    endif
 .car
     lda car_h,x
     bpl .ahead
@@ -313,7 +317,7 @@ bucket
     adc pos+1
     lda car_h,x
     adc #0
-    cmp #KMAX-10            ; (further off it's only a dot or two)
+    cmp #CARSEE
     bcs .no
     adc #HIDE               ; (carry's clear)
     cmp far_k
@@ -329,7 +333,14 @@ bucket
     sta pt_car,y
 .no
     dex
+    if TWO
+    bmi .r
+    cpx carlo
+    bcs .car
+.r
+    else
     bpl .car
+    endif
     rts
 
 ; car_draw: car X, past corner kk
@@ -447,6 +458,9 @@ car_draw
     eor #$FF
     lsr
     lsr
+    if TWO
+    lsr
+    endif
     sta t6
     lda #1
     sta M_D
@@ -524,9 +538,22 @@ car_draw
     ora #$40
     bne .draw
 .clear
+    if TWO                  ; the traffic's yellow. The other player is red, or blue
+    and #$1F
+    ora #$A0
+    cpy #I_TRUCK
+    bcs .draw
+    ldx t7
+    cpx carhi
+    bne .draw
+    and #$1F
+    ldx me
+    ora other_pal,x
+    else
     bit t5
     bpl .draw
     eor #$20                ; the other colour
+    endif
 .draw
     sta lut_pw,y
     jsr sprite
@@ -560,9 +587,17 @@ us
     sec
     sbc t2
     clc
+    if TWO
+    adc #80-16
+    else
     adc #80-20
+    endif
     sta sprx
+    if TWO
+    lda #2
+    else
     lda #6
+    endif
     sta sr0
     lda speed+1             ; it shakes: off the road, and a little flat out
     beq .still
@@ -571,7 +606,11 @@ us
     lda frame
     and #2
     lsr
+    if TWO
+    adc #1
+    else
     adc #5
+    endif
     sta sr0
 .still
     ldx #I_US+2
@@ -625,6 +664,13 @@ us
     dex
 .pic
     stx img
+    if TWO
+    ldy me
+    lda lut_pw,x
+    and #$1F
+    ora our_pal,y
+    sta lut_pw,x
+    endif
     jsr sprite_us
     lda crash
     beq .nocrash
@@ -636,8 +682,10 @@ us
     inx
 .b1
     stx img
+    if TWO == 0
     inc sr0
     inc sr0
+    endif
     jmp sprite
 .nocrash
     lda offr
@@ -650,12 +698,20 @@ us
 .smoke
     lda #I_DUST
     sta img
+    if TWO
+    lda #1
+    else
     lda #4
+    endif
     sta sr0
     lda frame
     and #4
     beq .o
+    if TWO
+    lda #20
+    else
     lda #26
+    endif
 .o
     clc
     adc sprx
@@ -664,3 +720,7 @@ us
 .r
     rts
 spin .byte I_US,I_US+1,I_US+4,I_US+3
+    if TWO
+our_pal   .byte $60,$80
+other_pal .byte $80,$60
+    endif

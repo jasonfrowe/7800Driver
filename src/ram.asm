@@ -89,14 +89,26 @@ speed       ds 2    ; 1/256 segment a step in the high byte
 pos         ds 4    ; 1/65536 segment, 1/256, segment (2)
 px          ds 3    ; the car's place on the road: 1/256 pixel, pixels (2), + right; the kerb's at 96
 pitch       ds 2    ; the camera's, as t_gl
+    if TWO                  ; steer to autop are a player's own: swap_me (two.asm) changes them for the other's
+crash       ds 1
+offr        ds 1
+autop       ds 1
+OWN_N = . - steer
+me          ds 1    ; whose they are now, 0 or 1
+vbase       ds 1    ; the bottom row of that one's half of the screen: 32 or 0
+carlo       ds 1    ; the cars: the first and the last
+carhi       ds 1
+    endif
 state       ds 1
 st_t        ds 2
 stage       ds 1    ; 0-4
 timer       ds 1    ; seconds
 tsub        ds 1
+    if TWO == 0
 crash       ds 1    ; frames left of a crash
 offr        ds 1    ; off the road
 autop       ds 1
+    endif
 ZP2_END = .
     if . > $F8
         err
@@ -110,7 +122,11 @@ PICS    = $5E00     ; the stage's mountains and pictures: 32 pages, and its tabl
 T_LUT   = $7E00
 T_INFO  = $7F40
 T_ROAD  = $7F80
+    if TWO
+ROWS    = 32        ; of each half
+    else
 ROWS    = 64
+    endif
 
 ; --- the console's -------------------------------------------------------------
 t_cl    = $1800     ; the road ahead, by the low byte of its segment: curve
@@ -120,9 +136,19 @@ t_gh    = $1B00
 t_it    = $1C00     ; what stands there
 dll0    = $1D00     ; the two display list lists
 dll1    = $1E00
+    if TWO
+DLLROWS = 7*3
+    else
 DLLROWS = 12*3      ; where the rows' entries begin in them
+    endif
 
+    if TWO
+KMAX    = 17        ; how far we see: at half the height, what's further adds no rows
+CARSEE  = 12        ; and how far cars show
+    else
 KMAX    = 24        ; how far we see
+CARSEE  = KMAX-10   ; (further off it's only a dot or two)
+    endif
 CLEAR   = KMAX+1
 GHOST   = 4         ; in fog, what's further is only a shape
 HIDE    = 3         ; and cars come out of it this many segments nearer than the road does
@@ -160,7 +186,9 @@ VARS3_END = .
     SEG.U vars4
     ORG $2200
 txt         ds 240  ; six rows of 40
+    if TWO == 0
 hudtext     ds 80   ; and two
+    endif
 lut_lo      ds 64   ; the pictures: place, palette and width, width, rows
 lut_hi      ds 64
 lut_pw      ds 64
@@ -178,7 +206,9 @@ i_extra     = info+55
 i_far       = info+56 ; how far we see: CLEAR, or less in fog
 sections    ds 128  ; its road
 textdl      ds 72   ; the text rows' display lists
+    if TWO == 0
 huddl       ds 24
+    endif
 emptydl     ds 2
 pt_v        ds KMAX+2 ; the corners on the screen: middle, half width x 2 (0: not there), row, first row in view
 pt_w        ds KMAX+2
@@ -188,7 +218,11 @@ pt_it       ds KMAX+2
 pt_car      ds KMAX+2 ; the first car past it, + 1
 VARS4A_END = .
 
+    if TWO
+NCAR = 12           ; five each, and the other player's
+    else
 NCAR = 9
+    endif
 CRASHED = 190       ; frames a crash takes: 3.2 s
 HURT = 24           ; steps without the gas after a bump: 0.8 s
 cars        ds 1    ; the last one that's in use: 5 to 8
@@ -205,6 +239,25 @@ car_kind    ds NCAR ; 0 a car 1 a lorry; 128: the other palette
 car_next    ds NCAR
 car_past    ds NCAR ; we've passed it
 
+    if TWO
+ev_c        ds 16   ; what the interrupts do down the screen, 8 for each buffer: how many to this one (0: at once, after the last),
+ev_col      ds 16   ; the colour,
+ev_w        ds 16   ; and lines to wait for it. $80: the paddles aren't looked at. $7F: it's the bottom
+ev_p        ds 1
+grow2       ds 2    ; rows of ground in each half
+rowdl2      ds 4    ; as rowdli: buffer 0's top half and bottom, buffer 1's
+own_sv      ds OWN_N ; the other player's
+own2_sv     ds OWN2_N
+eng2_f      ds 2    ; what the engines and tyres sound like, for the NMI
+eng2_v      ds 2
+skid2       ds 2
+btn         ds 2    ; $10: the button's down
+human       ds 2    ; there's somebody at this wheel
+won         ds 1
+behind      ds 1    ; the picture's a frame ahead of the last step
+pos_sv      ds 4
+seen_at     ds 4    ; where each was drawn, for the tests
+    endif
 ev_n        ds 4    ; the two buffers' interrupts to the ground, and to the bottom
 ev_skip     ds 2    ; the ground's isn't one of the paddle's
 gtop        ds 2    ; rows of ground
@@ -231,19 +284,36 @@ g_g         ds 1
 g_tc        ds 1
 g_tg        ds 1
 g_pat       ds 1
+    if TWO                  ; a player's own, too
+own2
+scroll      ds 2
+skid        ds 1
+hurt        ds 1
+gear        ds 1
+eng_f       ds 1
+eng_v       ds 1
+crside      ds 1
+lastseg     ds 1
+OWN2_N = . - own2
+    else
 scroll      ds 2    ; the mountains
+    endif
 score       ds 2    ; in tens
 chain       ds 1    ; passes in a row
 chain_t     ds 1
 msg_t       ds 1
 clears      ds 1
+    if TWO == 0
 skid        ds 1
 hurt        ds 1    ; steps until the gas works again, after a bump
+    endif
 cstep       ds 1    ; pixels a step when a car changes lanes, right
 cstepl      ds 1    ; and left
+    if TWO == 0
 gear        ds 1
 eng_f       ds 1
 eng_v       ds 1
+    endif
 turn        ds 1    ; the HUD's
 digits      ds 5
 hs_place    ds 1
@@ -258,15 +328,19 @@ far_k       ds 1    ; the first corner that isn't there
 fog_row     ds 1    ; the road goes no higher than this
 gate_at     ds 2    ; the next gate's segment
 gate_was    ds 1    ; and the last one's
+    if TWO == 0
 crside      ds 1    ; the side we crashed on
 lastseg     ds 1
+    endif
 closep      ds 1
 round       ds 1
 first       ds 1    ; the stage a game starts at (the tests change it)
 span        ds 1    ; the frames the last picture was up
 late        ds 2    ; pictures that took more than two frames, for the tests
 pics        ds 2    ; and all of them
+    if TWO == 0
 sv_buf      ds 30
+    endif
 rowloop     ds 170  ; the code that makes a row (road.asm)
 VARS4_END = .
     if . > $2800

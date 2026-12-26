@@ -41,7 +41,8 @@ playing it:
    too soon to surprise: now from 4 segments, not 7, with the road as before (`HIDE` in `src/ram.asm`). The clock is as it was. Jason: "Okay. This is good."
 
 **So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Next is a two-player mode, on the branch `two-player`:
-see `docs/TWO_PLAYER.md` there. **This is that branch**; nothing's built yet, and the plan waits for Jason's say.
+see `docs/TWO_PLAYER.md`. **This is that branch.** Jason: head to head, traffic for each, a cartridge of its own. It can be
+raced on all six roads, at 20 pictures a second. **Not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 

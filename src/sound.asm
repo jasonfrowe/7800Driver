@@ -460,12 +460,20 @@ sfx
     bne .on
     rts
 .on
+    if TWO                  ; a channel each
+    ldx me
+    else
     ldx sfx_chan,y
+    endif
     lda sfx_id,x
     beq .take
     tax
     lda sfx_pri,x
+    if TWO
+    ldx me
+    else
     ldx sfx_chan,y
+    endif
     cmp sfx_pri,y
     beq .take
     bcs .r
@@ -513,6 +521,26 @@ sfx_tick
     lda #0
     sta sfx_id,x
 .off
+    if TWO
+    lda skid2,x
+    beq .engine
+    lda #4
+    sta AUDC0,x
+    lda frame
+    and #3
+    adc #6
+    sta AUDF0,x
+    lda #3
+    bne .v
+.engine
+    lda #3
+    sta AUDC0,x
+    lda eng2_f,x
+    sta AUDF0,x
+    lda eng2_v,x
+.v
+    sta AUDV0,x
+    else
     lda skid                ; channel 1 has the tyres
     beq .quiet
     lda #4
@@ -532,6 +560,7 @@ sfx_tick
     lda eng_v
 .v
     sta AUDV0,x
+    endif
 .n
     dex
     bpl .c

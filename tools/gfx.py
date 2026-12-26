@@ -17,7 +17,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-GEN = ROOT / "src/gen"
+TWO = "--two" in sys.argv               # the two-player cart: a split screen, so everything's half as high, or a little more
+GEN = ROOT / ("src/gen2" if TWO else "src/gen")
 sys.path.insert(0, str(ROOT / "tools"))
 from stages import PATTERNS, STAGES, data  # noqa: E402
 
@@ -261,6 +262,10 @@ CAR, TRUCK, TALL, LOW, CHEVL, CHEVR, GATE, SPARE = range(8)
 WIDE = dict(car=(40, 30), truck=(42, 54), palm=(42, 88), bush=(40, 34), cactus=(28, 70), rock=(40, 34), pine=(36, 92), lamp=(28, 96),
             post=(8, 30), lantern=(20, 56), tower=(40, 96), chevron=(36, 40), gate=(24, 80))
 
+if TWO:
+    WIDE = dict(car=(34, 18), truck=(38, 30), palm=(38, 48), bush=(36, 18), cactus=(26, 40), rock=(36, 18), pine=(32, 50), lamp=(24, 52),
+                post=(8, 16), lantern=(18, 32), tower=(38, 54), chevron=(34, 22), gate=(24, 44))
+
 
 def rows(a):
     """(rows of two lines from the bottom up) of (lower line's bytes, upper line's)"""
@@ -384,14 +389,14 @@ def boom(k):
     p = Pic(80, 40)
     for r, c in (((20, 3), (14, 2), (7, 1)), ((19, 3), (15, 2), (11, 0)))[k]:
         p.poly([(40 + (r if i % 2 else r * .62) * 1.9 * math.cos(i * math.pi / 9), 20 + (r if i % 2 else r * .62) * math.sin(i * math.pi / 9)) for i in range(18)], c)
-    return rows(p.sample(32, 32))
+    return rows(p.sample(32, 18 if TWO else 32))
 
 
 def dust(k):
     p = Pic(24, 10)
     for x, y, r in (((7, 6, 4), (16, 5, 4)), ((5, 4, 3), (18, 3, 3), (12, 7, 2.6)))[k]:
         p.disc(x, y, r, WHITE)
-    return rows(p.sample(12, 10))
+    return rows(p.sample(12, 6 if TWO else 10))
 
 
 # ---------------------------------------------------------------- the font: 64 signs, in three inks, then 64 cells for big numbers or the title
@@ -477,6 +482,18 @@ TEXT = {'s_pass': '    PASS',
         's_kmh': 'KM/H'}
 
 
+if TWO:
+    TEXT = {'m0': '3', 'm1': '2', 'm2': '1', 'm3': 'GO!',
+            'm4': 'YOU WIN!',
+            'm5': 'YOU LOSE',
+            'm6': 'PRESS YOUR BUTTON TO RACE',
+            'm7': 'READY',
+            'm8': 'SELECT: ANOTHER ROAD',
+            's_first': '1ST', 's_second': '2ND',
+            's_p': 'PLAYER',
+            's_kmh': 'KM/H'}
+
+
 # ----------------------------------------------------------------
 
 def main():
@@ -492,7 +509,7 @@ def main():
     chev = chevron()
     cr, cl = [keep(p) for p in sizes("chevron", chev)], [keep(p) for p in sizes("chevron", chev.flip())]
     gates = [keep(p) for p in sizes("gate", gate())]
-    players = [(None, rows(player(t).sample(40, 30))) for t in (-3, -1, 0, 1, 3)]
+    players = [(None, rows(player(t).sample(*((32, 18) if TWO else (40, 30))))) for t in (-3, -1, 0, 1, 3)]
     fx = [keep(boom(0)), keep(boom(1)), keep(dust(0))]
     scen = {nm: [keep(p) for p in sizes(nm, SCENERY[nm]())] for st in STAGES for nm in (st["tall"], st["low"])}
     # The next stage comes in while this one's still on the screen, so what they share has the same place in all of them:
