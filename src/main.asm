@@ -273,34 +273,12 @@ n_row
     tax
     pla
     rti
-.divide                     ; after a row of road it comes late in the line, and by here is always over its end
-    pha
-    pla
-    pha
-    pla
-    pha
-    pla
-    nop
-    lda #0
-    sta WSYNC
-    sta BACKGRND            ; the second line of 32
-    lda shown               ; two lines of black. Buffer 1 has an interrupt of the paddles' in the first, that takes most of it: so it
-    bne .most               ; goes on into the second, and buffer 0 waits for that
-    sta WSYNC
-.most
-    pha
-    pla
-    pha
-    pla
-    pha
-    pla
-    pha
-    pla
-    pha
-    pla
-    nop
+.divide                     ; the two black lines between the halves are drawn (blackdl), so anywhere behind them will do for the sky's
+    ldx #DIVWAIT            ; colour: this is the middle of what works. It must not hang on a line: the console's not the emulator
+.d1
+    dex
+    bne .d1
     lda sky_col+1
-    sta WSYNC
     sta BACKGRND
     jmp .out
 .nopoll                     ; as long as looking at the paddles takes

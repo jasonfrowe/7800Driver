@@ -20,6 +20,9 @@ def run(out, n):
     said, ok = [], len(ims) == N
     k = ims[0].height / 243
     ok = ok and not any(any(im.getpixel((x, int((y + .5) * k)))) for im in ims for x in range(0, im.width, 8) for y in (122, 123))
+    # the sky's colour mustn't come early, either, in the last line of the road
+    sky = ims[0].getpixel((3, int(124.5 * k)))
+    ok = ok and (sky == (0, 0, 0) or not any(im.getpixel((x, int(121.5 * k))) == sky for im in ims for x in range(im.width)))
     for name, (a, b) in SKIES.items():
         seen = set()
         for im in ims:

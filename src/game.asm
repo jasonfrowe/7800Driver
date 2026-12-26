@@ -242,7 +242,7 @@ drive
     if TWO                  ; the computer takes it easy
     beq .hand
     lda speed+1
-    cmp #37
+    cmp ai_cap
     bcc .gas
     bcs .coast
 .hand
@@ -304,6 +304,13 @@ drive
 .onroad
     lda autop
     beq .steer
+    if TWO
+    lda state
+    cmp #ST_RACE
+    bne .pull
+    jmp .move               ; (ai has steered)
+.pull
+    endif
     ; it finds the middle by itself, and shows its wheel turned
     lda #0
     sta skid
@@ -962,8 +969,15 @@ gap_a                       ; (or a car at A)
 
     SUBROUTINE
 touch                       ; car X is right in front of us
+    if TWO                  ; (the computer isn't let off, but on the title)
+    lda state
+    cmp #ST_RACE
+    bne .r
+    lda crash
+    else
     lda autop
     ora crash
+    endif
     bne .r
     jsr gap
     if TWO

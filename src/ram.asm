@@ -254,6 +254,9 @@ skid2       ds 2
 btn         ds 2    ; $10: the button's down
 human       ds 2    ; there's somebody at this wheel
 won         ds 1
+ai_cap      ds 1    ; the computer's car: how fast it cares to go
+ai_lane     ds 1    ; where it wants to be, 0 to 2
+ai_t        ds 1    ; steps until it looks at the road again
 wins        ds 2    ; races, of the match
 beside      ds 2    ; this one was alongside the other at its last step
 shove       ds 2    ; and is being pushed, pixels a step

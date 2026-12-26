@@ -6,6 +6,7 @@ local snaps, last = {}, tonumber(os.getenv("BOT_FRAMES"))
 for f in (os.getenv("BOT_SNAPS") or ""):gmatch("%d+") do snaps[tonumber(f)] = true end
 local first, solo = tonumber(os.getenv("BOT_STAGE")), os.getenv("BOT_SOLO") == "1"
 local lift2 = tonumber(os.getenv("BOT_SLOW2") or "99")                 -- player 2's top speed
+local lift1 = tonumber(os.getenv("BOT_SLOW1") or "99")
 local mem = manager:machine().devices[":maincpu"].spaces["program"]
 local gas = {}
 for _, port in pairs(manager:machine():ioport().ports) do
@@ -57,13 +58,15 @@ emu.register_frame_done(function()
       local hold = (curve < 0 and -d or d) / 256 * 512 / math.max(v, 4)
       local bend = 0
       for i = 1, 14 do bend = math.max(bend, math.abs(s16(mem:read_u8(A.t_cl + (seg + i) % 256), mem:read_u8(A.t_ch + (seg + i) % 256)))) end
-      local lift = v > math.sqrt(1.1 * 65536 / math.max(bend, 1) * 32 / .375) or (p == 1 and v >= lift2)
+      local lift = v > math.sqrt(1.1 * 65536 / math.max(bend, 1) * 32 / .375) or (p == 1 and v >= lift2) or (p == 0 and v >= lift1)
       local steer = math.max(-64, math.min(64, hold + (best - px) * 1.4))
       mem:write_u8(A.wcentre + p, math.floor(r("pval", p) + steer / 3 + .5) % 256)
       gas[p]:set_value((st == 1 and f % 40 < 6 or st == 2 and not lift) and 1 or 0)
+    end
+    for p = 0, 1 do
       local h, c = own(p, "hurt"), own(p, "crash")
-      if h > ph[p] then bumps[p] = bumps[p] + 1 end
-      if c > pc[p] then crashes[p] = crashes[p] + 1 end
+      if h > ph[p] + 10 then bumps[p] = bumps[p] + 1 end               -- (and not when the two are read crossed)
+      if c > pc[p] + 60 then crashes[p] = crashes[p] + 1 end
       ph[p], pc[p] = h, c
     end
   else

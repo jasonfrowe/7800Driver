@@ -37,8 +37,10 @@ def main():
     ap.add_argument("--snaps", default="")
     ap.add_argument("--solo", action="store_true", help="nobody at the second wheel: the computer drives")
     ap.add_argument("--slow2", type=int, default=99, help="player 2 goes no faster than this (48 is the most)")
+    ap.add_argument("--slow1", type=int, default=99, help="and player 1")
     ap.add_argument("--out", default=str(ROOT / "build/two"))
     a = ap.parse_args()
+    os.environ["BOT_SLOW1"] = str(a.slow1)
     stages = [a.stage - 1] if a.stage else range(6)
     snaps = [int(x) for x in a.snaps.split(",") if x]
     with ThreadPoolExecutor(6) as ex:

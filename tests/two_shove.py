@@ -82,7 +82,10 @@ def one(name, turn, **kw):
     hits = sum(any(y[i] and not x[i] for i in (7, 8)) for x, y in zip(a, a[1:]))
     nearest = nearest_of(a)
     way = (e[2] - b[2]) if turn[0] != "0" else (b[1] - e[1])
-    ok = hits > 0 and way > 20 and nearest > 12 and not any(x[3] or x[4] for x in a)
+    if kw.get("solo"):                                                    # (the computer goes back to its lane)
+        far = sorted(x[2] for x in a[100:])
+        way = far[-4] - b[2]
+    ok = hits > 0 and way > (8 if kw.get("solo") else 20) and nearest > 12 and not any(x[3] or x[4] for x in a)
     return ok, f"{b[1:3]} to {e[1:3]}: {hits} shoves, the shoved one goes {way}; never nearer than {nearest}"
 
 

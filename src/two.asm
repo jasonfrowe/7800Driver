@@ -17,6 +17,7 @@ T_MSG    = 40
 T_HUD2   = 80
 T_MSG2   = 120
 SET      = NCAR/2
+DIVWAIT  = 23               ; x 5 cycles
 DIVIDER  = $40              ; in ev_w
 MATCH    = 2                ; races won, and it's over: the best of three
 LEAD     = 200              ; segments, and the race is won: 17 seconds at full speed
@@ -250,7 +251,7 @@ picture_two
     lda #1
     sta ready
     rts
-mid_w1  .byte DIVIDER,$80|DIVIDER   ; at 32: black, and then the sky
+mid_w1  .byte DIVIDER,$80|DIVIDER   ; at 32: the sky
 mid_c2  .byte 2,3
 mid_w2  .byte 3,1
 mid_end .byte $7F,$FF
@@ -324,6 +325,13 @@ half_at .byte 7,7+32+9      ; the halves' first entries in the list of lists
 ; dll_two: the two lists of lists
     SUBROUTINE
 dll_two
+    lda #$FF
+    ldx #19
+.s
+    sta SOLID,x
+    sta SOLID+256,x
+    dex
+    bpl .s
     ldx #0
     stx t1                  ; the buffer
 .buf
@@ -341,8 +349,7 @@ dll_two
     ldy #0
     lda t1
     bne .m1
-    lda #$81
-    jsr .blank
+    jsr .black
     lda #$01
     jsr .blank
 .m0
@@ -353,8 +360,7 @@ dll_two
     bne .m0
     beq .mid
 .m1
-    lda #$81
-    jsr .blank
+    jsr .black
 .m2
     lda #$83
     jsr .blank
@@ -424,6 +430,13 @@ dll_two
 .rx
     rts
 
+.black                      ; the two lines between the halves
+    lda #$81
+    jsr .put
+    lda #>blackdl
+    jsr .put
+    lda #<blackdl
+    jmp .put
 .blank                      ; a zone with nothing in it: A
     jsr .put
     lda #>emptydl
@@ -455,6 +468,11 @@ two_top
     .byte $87,>emptydl,<emptydl
     .byte $87,>emptydl,<emptydl
     .byte $85,>emptydl,<emptydl
+blackdl                     ; both halves of a line, in palette 3's third colour
+    .byte <SOLID,$6C,>SOLID,0
+    .byte <SOLID,$6C,>SOLID,80
+    .byte 0,0
+SOLID = FONTRAM+192         ; 20 bytes, in two pages. (The big numbers' cells: there are none here)
 two_bottom
     .byte $87,>[textdl+24],<[textdl+24]
     .byte $07,>[textdl+36],<[textdl+36]
@@ -542,6 +560,7 @@ both
     lda state
     cmp #ST_COUNT
     beq .still
+    jsr ai
     jsr drive
     jsr traffic
     jsr meet
@@ -563,6 +582,183 @@ both
 .s
     sta skid2,x
     jmp swap_me
+
+; ai: the computer's car, when there's only one player. By the players' rules: it slows down for bends, bumps into what it doesn't see in time, and
+; can be shoved. How fast it goes is for a close race: slower when it's ahead, and a little faster when it's behind
+    SUBROUTINE
+ai
+    lda autop
+    beq .r
+    lda state
+    cmp #ST_RACE
+    beq .go
+.r
+    rts
+.go
+    sec
+    lda pos+2
+    sbc own_sv+POS+2
+    tay
+    lda pos+3
+    sbc own_sv+POS+3
+    bmi .behind
+    bne .most
+    tya
+    lsr
+    cmp #AI_EASE
+    bcc .e
+.most
+    lda #AI_EASE
+.e
+    sta t0
+    lda #AI_PACE
+    sec
+    sbc t0
+    bne .pace
+.behind
+    tya
+    jsr neg
+    lsr
+    lsr
+    cmp #AI_PUSH
+    bcc .b
+    lda #AI_PUSH
+.b
+    clc
+    adc #AI_PACE
+.pace
+    sta ai_cap
+    ldy lastseg             ; the bend that's coming: 48 less 5/8 of it
+    iny
+    iny
+    iny
+    lda t_ch,y
+    bpl .c
+    jsr neg
+.c
+    lsr
+    sta t0
+    lsr
+    lsr
+    clc
+    adc t0
+    sta t0
+    lda #VMAX
+    sec
+    sbc t0
+    cmp ai_cap
+    bcs .look
+    sta ai_cap
+.look
+    dec ai_t                ; something in the way? It looks now and then only
+    bne .on
+    lda M_RND
+    and #15
+    adc #AI_LOOK
+    sta ai_t
+    ldy ai_lane
+    jsr .clear
+    bcs .on
+    cpy #1
+    beq .mid
+    ldy #1                  ; from a side, to the middle
+    bne .try
+.mid
+    lda M_RND               ; from the middle, to either
+    and #2
+    tay
+    jsr .clear
+    bcs .to
+    tya
+    eor #2
+    tay
+.try
+    jsr .clear
+    bcc .on                 ; (nowhere to go: it's a bump)
+.to
+    sty ai_lane
+.on
+    ldy ai_lane             ; that way, 2 pixels a step at most
+    ldx #0
+    lda lanes,y
+    bpl .l
+    dex
+.l
+    sec
+    sbc px+1
+    tay
+    txa
+    sbc px+2
+    bmi .left
+    bne .r2
+    cpy #3
+    bcc .by
+.r2
+    ldy #2
+    bne .by
+.left
+    cmp #$FF
+    bne .l2
+    cpy #$FE
+    bcs .by
+.l2
+    ldy #$FE
+.by
+    ldx #0
+    tya
+    bpl .p
+    dex
+.p
+    stx t0
+    clc
+    adc px+1
+    sta px+1
+    lda px+2
+    adc t0
+    sta px+2
+    tya                     ; and its wheel shows it
+    asl
+    asl
+    asl
+    ldy lastseg
+    iny
+    clc
+    adc t_ch,y
+    sta steer
+    lda #0
+    sta skid
+    rts
+.clear                      ; carry: there's no car near in lane Y
+    lda lanes,y
+    sta t2
+    ldx carhi
+.o
+    lda car_h,x
+    cmp #AI_SEES
+    bcs .n
+    lda car_x,x
+    sec
+    sbc t2
+    bvs .n
+    bpl .d
+    jsr neg
+.d
+    cmp #40
+    bcc .no                 ; (carry clear)
+.n
+    cpx carlo
+    beq .yes
+    dex
+    bpl .o
+.yes
+    sec
+.no
+    rts
+AI_PACE = 41                ; level with the other
+AI_EASE = 9                 ; how much slower at most, when it's ahead: by 1 for 2 segments
+AI_PUSH = 5                 ; and faster, behind: by 1 for 4
+AI_LOOK = 14                ; steps between looks, and up to 16 more
+AI_SEES = 3                 ; segments
 
 ; meet: the other player's car. From behind it's a bump, as touch. Side by side they shove each other across the road, and who's steering
 ; into the other shoves harder. What tells them apart is whether we were beside it already when we touched
@@ -633,8 +829,7 @@ meet
     bne .side
     lda car_h,x             ; it ran into us: that's for its own step
     bne .r
-    lda autop               ; (the computer goes through)
-    ora hurt
+    lda hurt
     bne .r
     lda car_vh,x
     cmp #10                 ; nearly standing: through it, or whoever's behind it could never get away
@@ -796,6 +991,8 @@ race_load
     sta beside+1
     sta shove
     sta shove+1
+    lda #37                 ; (on the title)
+    sta ai_cap
     jsr stage_load
     ldx #OWN_N-1            ; the same for the other
 .a
@@ -890,6 +1087,11 @@ s_ready
     lda human+1
     eor #1
     sta own_sv+[autop-steer]
+    lda human               ; the computer keeps to the side it starts on
+    asl
+    sta ai_lane
+    lda #30
+    sta ai_t
     lda i_song
     jsr mus_play
     lda #SFX_GO
