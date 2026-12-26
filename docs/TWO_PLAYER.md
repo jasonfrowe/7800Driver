@@ -6,13 +6,16 @@ or the first to be 200 segments ahead. Each has a paddle of the one pair in the 
 ![Two players](two_player.png)
 
 Jason has played it: "very impressive and works well", "really good and lots of fun". On the real console, too. The bottom sky's colours bounced, which is put right. The shove: "seems fine. Let's keep it".
-The line between the halves flickered, and the computer's car was "obviously unfair": both are changed, and Jason hasn't played that yet.
+The line between the halves flickered, and the computer's car was "obviously unfair". After
+changes to both: "the black line is better", "the computer is probably fine. It's for practice". The players were swapped, and that's been turned round: not tried by Jason yet.
 
 ## Playing it
 
 - The title is the road itself. **SELECT** changes the road (six of them).
 - **Press your button** with the wheel in the middle: that starts 3, 2, 1. The other player has until GO to press theirs. If nobody does, the computer drives that car: see below.
-- The first paddle's car is red, in the top half; the second's is blue, in the bottom half. Traffic is yellow.
+- Player 1's car is red, in the top half; player 2's is blue, in the bottom half. Traffic is yellow. A car the computer drives says COMPUTER.
+- Player 1 has the paddle at INPT1 with the button at SWCHA's bit 6, as on Jason's console: the other way round, the players were swapped. `PAD0` and `PAD1` in `src/ram.asm` say so.
+  (The emulator calls that one the second.)
 - Into the back of the other car: a bump, as any other, and it gives them a push.
 - **Side by side you shove each other** across the road, each 3 to 10 pixels in the first step and less in each after it: the harder for how far the other's wheel is turned towards you. It costs no speed.
 - A wreck, or a car that's slower than 50 km/h, can be driven through from behind, or nobody could get away from it.
@@ -20,7 +23,7 @@ The line between the halves flickered, and the computer's car was "obviously unf
   so that the race is close, but never as fast as you can go (`ai`, and its numbers `AI_`..., in `src/two.asm`).
 - **The best of three**: a star for each race won. After the finish a button goes on to the next road, or SELECT to another. RESET starts a new match. In a race SELECT turns both wheels' directions round.
 
-`TWO=1 tools/play.sh` plays it in the emulator: the mouse is the first paddle, and the computer has the second car.
+`TWO=1 tools/play.sh` plays it in the emulator: the mouse is player 1's paddle, and the computer has the other car.
 
 ## How it's made
 
@@ -52,4 +55,4 @@ With `--solo` the computer won 7 of 18 races against bots of three speeds, with 
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 0.3K left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 0.2K left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.

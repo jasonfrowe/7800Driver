@@ -522,19 +522,19 @@ next_road
     stx stage
     jmp wait_stage
 .nosel
-    lda SWCHA               ; the paddles' buttons: a joystick's right is the first's, left the second's. 0 is down
+    lda SWCHA               ; the paddles' buttons: a joystick's right is INPT0's, left INPT1's. 0 is down
     ldx #0
     asl
     bcs .u0
     ldx #$10
 .u0
-    stx btn
+    stx btn+PAD0
     ldx #0
     asl
     bcs .u1
     ldx #$10
 .u1
-    stx btn+1
+    stx btn+PAD1
     ldx state
     lda st_hi,x
     pha
@@ -1092,6 +1092,17 @@ s_ready
     sta ai_lane
     lda #30
     sta ai_t
+    INK INK1                ; and it says who that is
+    lda human
+    bne .p2
+    AT txt+T_HUD+1
+    TXT s_cpu
+.p2
+    lda human+1
+    bne .p1
+    AT txt+T_HUD2+1
+    TXT s_cpu
+.p1
     lda i_song
     jsr mus_play
     lda #SFX_GO

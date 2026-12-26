@@ -36,6 +36,13 @@ on. The wheel you turn is the one that steers.
 The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
 the console is switched off.
 
+## Two players
+
+A cartridge of its own, `7800_Driver_2P.a78`: a race on a split screen, one paddle each, the best of three. Side by side you can shove the other car off the road. On your own, the computer
+drives against you. [The manual](docs/MANUAL.md#two-players) has the rules, and [docs/TWO_PLAYER.md](docs/TWO_PLAYER.md) how it's made.
+
+![Two players](docs/two_player.png)
+
 ## What it needs
 
 An AstroCart, or an emulator that has its math unit and both POKEYs (`$0440` and `$0450`). It's a 128K SuperGame image, NTSC.
@@ -48,6 +55,8 @@ issue.
 ```
 python3 tools/build.py          # build/7800_Driver.a78
 tools/play.sh                   # play it in the a7800 fork; the mouse is the wheel
+python3 tools/build.py --two    # build/7800_Driver_2P.a78, for two
+TWO=1 tools/play.sh             # and play that
 ```
 
 Python 3 and [wasmtime](https://wasmtime.dev) are all it needs: dasm and 7800sign are here, as WebAssembly. To make the pictures, stages or

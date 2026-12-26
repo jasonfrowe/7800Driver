@@ -24,6 +24,13 @@ sky_i       ds 1
 ev_cnt      ds 1    ; interrupts to the next colour change
 ev_i        ds 1
 shown       ds 1    ; the display lists on the screen, 0 or 1
+    if TWO                  ; whose the paddles are. Player 1's is the second (INPT1, and SWCHA's bit 6): that's how it is on Jason's console
+PAD0 = 1
+PAD1 = 0
+    else
+PAD0 = 0
+PAD1 = 1
+    endif
 pcnt        ds 2    ; interrupts before each paddle's capacitor was charged
 
 ; the road being drawn (road.asm)

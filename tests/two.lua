@@ -11,7 +11,7 @@ local mem = manager:machine().devices[":maincpu"].spaces["program"]
 local gas = {}
 for _, port in pairs(manager:machine():ioport().ports) do
   for name, field in pairs(port.fields) do
-    if name == "P1 Button 1" then gas[0] = field elseif name == "P2 Button 1" then gas[1] = field end
+    if name == "P2 Button 1" then gas[0] = field elseif name == "P1 Button 1" then gas[1] = field end      -- (player 1 has the second paddle: PAD0)
   end
 end
 local r = function(n, o) return mem:read_u8(A[n] + (o or 0)) end

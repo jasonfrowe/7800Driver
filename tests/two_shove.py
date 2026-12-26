@@ -11,28 +11,26 @@ import two  # noqa: E402
 
 two.NAMES += ["shove", "beside", "wins", "gate_at", "autop"]
 
-# Player 1 starts on the left. Each wheel's turn (right is +), from when they're at speed; and where they're put then, if anywhere
+# Player 1 starts on the left. Each wheel's turn (right is +), from when they're at speed
 SHOVE = """
   if r("state") == 2 then
     t = (t or 0) + 1
     for i = 0, 11 do if i % 6 ~= 5 then mem:write_u8(A.car_h + i, 60) end end
     for p = 0, 1 do
-      gas[p]:set_value((BEHIND > 0 and p == 1 and t >= 60 and own(1, "speed", 1) >= 14) and 0 or 1)
+      gas[p]:set_value(1)
       mem:write_u8(A.wcentre + p, (r("pval", p) + ((t > 100 and t < 160) and ({TURN})[p + 1] or 0)) % 256)
     end
-    if t == 60 and BEHIND > 0 then                                      -- player 2 in front, in the same lane, and slower
-      local a, b = A.pos, A.own_sv + A.pos - A.steer
-      if r("me") == 1 then a, b = b, a end
-      for i = 0, 3 do mem:write_u8(b + i, mem:read_u8(a + i)) end
-      mem:write_u8(b + 2, mem:read_u8(a + 2) + 1)
-      a, b = A.px, A.own_sv + A.px - A.steer
-      if r("me") == 1 then a, b = b, a end
-      for i = 0, 2 do mem:write_u8(b + i, mem:read_u8(a + i)) end
-      mem:write_u8((r("me") == 1 and A.speed or A.own_sv + A.speed - A.steer) + 1, 14)
+    if BEHIND > 0 then                                                 -- player 1 drops back, pulls in behind player 2, and then has the gas on.
+      -- (By driving: what's written to their places may come while the game changes one's for the other's)
+      local x, gap = s16(own(0, "px", 1), own(0, "px", 2)), own(1, "pos", 1) + 256 * own(1, "pos", 2) - own(0, "pos", 1) - 256 * own(0, "pos", 2)
+      if gap > 200 then there = true end
+      gas[0]:set_value((t < 40 or t > 130) and 1 or 0)
+      gas[1]:set_value((t < 80 or own(1, "speed", 1) < 14) and 1 or 0)
+      mem:write_u8(A.wcentre, (r("pval") + ((there and x < 33) and 20 or 0)) % 256)
     end
     said = said or io.open(os.getenv("BOT_OUT") .. ".px", "w")
-    said:write(t, " ", s16(own(0, "px", 1), own(0, "px", 2)), " ", s16(own(1, "px", 1), own(1, "px", 2)), " ", own(0, "hurt"), " ", own(1, "hurt"), " ", own(0, "speed", 1), " ", own(1, "speed", 1), " ", s8(r("shove")), " ", s8(r("shove", 1)), "\\n")
-    if t == 200 then said:close() manager:machine():exit() end
+    said:write(t, " ", s16(own(0, "px", 1), own(0, "px", 2)), " ", s16(own(1, "px", 1), own(1, "px", 2)), " ", own(0, "hurt"), " ", own(1, "hurt"), " ", own(0, "speed", 1), " ", own(1, "speed", 1), " ", s8(r("shove")), " ", s8(r("shove", 1)), " ", own(0, "pos", 1) + 256 * own(0, "pos", 2), " ", own(1, "pos", 1) + 256 * own(1, "pos", 2), "\\n")
+    if t == (BEHIND > 0 and 500 or 200) then said:close() manager:machine():exit() end
   end
   if snaps[f] then"""
 # The race is a short one, and the button's pressed after it

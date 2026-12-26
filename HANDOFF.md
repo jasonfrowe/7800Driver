@@ -40,11 +40,12 @@ playing it:
 13. Jason ran out of time on level 5, 133340 points, with 4 or 5 cars hit a level: by the sums (10 s a stage) it's level 6, and `--hands good` ends on 5 too. In the fog, cars were seen
    too soon to surprise: now from 4 segments, not 7, with the road as before (`HIDE` in `src/ram.asm`). The clock is as it was. Jason: "Okay. This is good."
 
-**So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Next is a two-player mode, on the branch `two-player`:
+**So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Then came a two-player mode, on the branch `two-player`:
 see `docs/TWO_PLAYER.md`. **This is that branch.** Jason: head to head, traffic for each, a cartridge of its own. It can be
 raced on all six roads, at 20 pictures a second. Jason: "works well", "lots of fun"; the bottom sky's colours flickered, and that's been put right (`tests/two_sky.py`).
 Then shoving side by side ("seems fine. Let's keep it"), the best of three, a lighter blue car at night. Then the line between the halves flickered on the console, not in the
-emulator, and the computer's car was unfair. Both are changed: **not tried by Jason yet.**
+emulator, and the computer's car was unfair; both are better, and the computer is "for practice". Last, the players were swapped between the paddles (`PAD0`, `src/ram.asm`): turned round,
+**not tried by Jason yet.**
 
 ## What has been checked, in the emulator
 

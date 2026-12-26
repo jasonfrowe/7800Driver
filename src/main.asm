@@ -208,11 +208,11 @@ n_row
 .poll
     lda INPT0
     bmi .p1
-    inc pcnt
+    inc pcnt+PAD0
 .p1
     lda INPT1
     bmi .r
-    inc pcnt+1
+    inc pcnt+PAD1
 .r
     pla
     rti
@@ -225,11 +225,11 @@ n_row
     bmi .nopoll
     lda INPT0
     bmi .e1
-    inc pcnt
+    inc pcnt+PAD0
 .e1
     lda INPT1
     bmi .nopoll
-    inc pcnt+1
+    inc pcnt+PAD1
 .polled
     lda ev_w,x
     and #$7F
@@ -387,11 +387,11 @@ n_sky
     sta ev_cnt
     lda INPT0
     bmi .p1
-    inc pcnt
+    inc pcnt+PAD0
 .p1
     lda INPT1
     bmi .r
-    inc pcnt+1
+    inc pcnt+PAD1
 .r
     pla
     tax

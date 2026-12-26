@@ -31,7 +31,7 @@ def run(out, pad, way):
     port = (f'<port tag=":joy1:paddle:POT{"XY"[pad]}" type="P{pad + 1}_PADDLE" mask="255" defvalue="128" keydelta="1" centerdelta="0" sensitivity="20">'
             f'<newseq type="{way}">NOT KEYCODE_A</newseq></port>')
     (d / "cfg/a7800.cfg").write_text(f'<?xml version="1.0"?>\n<mameconfig version="10"><system name="a7800"><input>{port}</input></system></mameconfig>')
-    (d / "t.lua").write_text(LUA % ("XY"[pad], s["pval"] + pad, s["pval"] + 1 - pad))
+    (d / "t.lua").write_text(LUA % ("XY"[pad], s["pval"] + 1 - pad, s["pval"] + pad))
     r = subprocess.run([str(EMU / "mame64"), "a7800", "-cart", str(ROOT / "build/7800_Driver_2P.a78"), "-joy1", "paddle", "-video", "none", "-sound", "none", "-nothrottle",
                         "-seconds_to_run", "17", "-cfg_directory", str(d / "cfg"), "-nvram_directory", str(d / "nv"), "-autoboot_script", str(d / "t.lua"),
                         "-skip_gameinfo", "-nomouse"], cwd=EMU, stdin=subprocess.DEVNULL, capture_output=True, text=True)
@@ -43,7 +43,7 @@ def run(out, pad, way):
     back = max([-x * sign for x in step])
     still = {g[3] for g in got}
     ok = max(v) - min(v) > 25 and back <= 2 and max(abs(x) for x in step) <= 6 and max(still) - min(still) <= 2
-    return ok, f"paddle {pad + 1} {way}: the pot went {got[0][1]} to {got[-1][1]}, read {v[0]} to {v[-1]}; its biggest step {max(abs(x) for x in step)}, back by {back}; the other {min(still)} to {max(still)}", got
+    return ok, f"player {2 - pad}, paddle {"XY"[pad]}, {way}: the pot went {got[0][1]} to {got[-1][1]}, read {v[0]} to {v[-1]}; its biggest step {max(abs(x) for x in step)}, back by {back}; the other {min(still)} to {max(still)}", got
 
 
 if __name__ == "__main__":

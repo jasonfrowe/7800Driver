@@ -104,3 +104,22 @@ A SaveKey or an AtariVox keeps the scores, and the wheel's direction. Without on
 A cartridge with a math unit and two POKEYs: the [AstroCart](https://github.com/jasonfrowe/Atari_AstroCart_v4), or an emulator that has both. NTSC.
 
 7800 Driver is free software, under the GPL, version 3.
+
+## Two players
+
+There's a second cartridge, `7800_Driver_2P.a78`, for a race between two on a split screen. It needs a pair of paddles in the left port.
+
+![Two players](two_player.png)
+
+1. **SELECT** picks the road.
+2. Turn your wheel to the middle and **press your button**. 3, 2, 1, GO! The other player has until GO to press theirs. If nobody does, the computer drives that car, for practice.
+3. **Player 1** has the red car, in the top half. **Player 2** has the blue one, in the bottom half. (The wrong way round? Swap paddles.) Each has traffic of their own, in yellow.
+
+**To win a race**, be first through the gate, or get so far ahead that the other's out of the race: about 17 seconds at full speed. There's no clock, and no score.
+
+**Two races win the match.** The stars by your place are the races you've won. After the finish, wait a moment and press a button for the next road.
+
+**Side by side, you can shove**: steer into the other car and it goes sideways, onto the grass or into the traffic. If you both lean in, you bounce off each other. Running into the *back* of the
+other car is a bump, and it's you who pays for it. Bends, bumps and crashes are as they are for one.
+
+In a race, SELECT turns both wheels' directions round. RESET starts a new match.

@@ -491,7 +491,7 @@ if TWO:
             'm9': 'YOU LOSE THE MATCH  0-0',
             'm8': 'SELECT: ANOTHER ROAD',
             's_first': '1ST', 's_second': '2ND',
-            's_p': 'PLAYER',
+            's_p': 'PLAYER', 's_cpu': 'COMPUTER',
             's_kmh': 'KM/H'}
 
 
