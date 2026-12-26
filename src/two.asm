@@ -16,28 +16,28 @@ T_MSG    = 40
 T_HUD2   = 80
 T_MSG2   = 120
 SET      = NCAR/2
+DIVIDER  = $40              ; in ev_w
 LEAD     = 200              ; segments, and the race is won: 17 seconds at full speed
 
 ; ---------------------------------------------------------------------------
     SUBROUTINE
-swap_me
-    ldx #OWN_N-1
-.a
-    lda steer,x
-    ldy own_sv,x
-    sta own_sv,x
-    sty steer,x
-    dex
-    bpl .a
-    ldx #OWN2_N-1
-.b
-    ldy own2_sv,x
-    lda own2,x
-    sta own2_sv,x
-    tya
-    sta own2,x
-    dex
-    bpl .b
+swap_me                     ; (five times a picture, so it has no loop)
+.i SET 0
+    REPEAT OWN_N
+    ldx steer+.i
+    lda own_sv+.i
+    stx own_sv+.i
+    sta steer+.i
+.i SET .i+1
+    REPEND
+.i SET 0
+    REPEAT OWN2_N
+    ldx own2+.i
+    lda own2_sv+.i
+    stx own2_sv+.i
+    sta own2+.i
+.i SET .i+1
+    REPEND
     lda me
     eor #1
 who                         ; A's the one whose turn it is
@@ -177,7 +177,7 @@ picture
 
 ; picture_two: what the interrupts do down the screen, in the buffer that's done. In units of two lines from the top row of the upper half:
 ; that half's 32, 16 of black and sky, and the lower half's 32. Buffer 0 has an interrupt at every even one, and 1 at every odd one, and those look
-; at the paddles, so they're timed evenly through the middle. Buffer 1 has one more at 0, 32 and 80, and 0 at 33. The ground's top row has one of its own where it needs one.
+; at the paddles, so they're timed evenly through the middle. Buffer 1 has one more at 0, 32 and 80. The ground's top row has one of its own where it needs one.
     SUBROUTINE
 picture_two
     ldy #0
@@ -209,54 +209,48 @@ picture_two
     ldx t4
     clc
     adc #2                  ; (from 44 or 45 to 48, and on)
-    sta ev_c+6,x
+    sta ev_c+5,x
     lda t1
     beq .b0
-    dec ev_c+6,x
+    dec ev_c+5,x
 .b0
     lda t6
-    sta ev_w+6,x
+    sta ev_w+5,x
     lda #16
     sec
     sbc t5
     clc
     adc t1
-    sta ev_c+7,x
+    sta ev_c+6,x
     lda i_road
     sta ev_col,x
-    sta ev_col+6,x
-    lda #0
-    sta ev_col+1,x
-    lda sky_col+1
-    sta ev_col+2,x
-    lda sky_col+2
-    sta ev_col+3,x
-    lda sky_col+3
-    sta ev_col+4,x
-    lda sky_col+4
     sta ev_col+5,x
+    lda sky_col+2
+    sta ev_col+2,x
+    lda sky_col+3
+    sta ev_col+3,x
+    lda sky_col+4
+    sta ev_col+4,x
     ldy t1
     lda mid_w1,y
     sta ev_w+1,x
-    lda #1
+    lda mid_c2,y
     sta ev_c+2,x
-    lda mid_w2,y
+    lda mid_w2,y            ; the sky's at 37, 41 and 45. Buffer 0's interrupts are at 36, 40 and 44, so they wait two lines more
     sta ev_w+2,x
-    lda #1                  ; more at 36, 40 and 44, or 37, 41 and 45
     sta ev_w+3,x
     sta ev_w+4,x
-    sta ev_w+5,x
     lda mid_end,y
-    sta ev_w+7,x
+    sta ev_w+6,x
     lda #2
     sta ev_c+3,x
     sta ev_c+4,x
-    sta ev_c+5,x
     lda #1
     sta ready
     rts
-mid_w1  .byte 0,$80         ; black, at 32
-mid_w2  .byte $81,1         ; sky, at 33
+mid_w1  .byte DIVIDER,$80|DIVIDER   ; at 32: black, and then the sky
+mid_c2  .byte 2,3
+mid_w2  .byte 3,1
 mid_end .byte $7F,$FF
 
 .ground                     ; A rows of ground, half X (0 the upper)
@@ -347,7 +341,7 @@ dll_two
     bne .m1
     lda #$81
     jsr .blank
-    lda #$81
+    lda #$01
     jsr .blank
 .m0
     lda #$83
@@ -808,7 +802,7 @@ home                        ; is this one through the gate? (The first to be ask
     lda state
     cmp #ST_RACE
     bne .r
-    sec                     ; or so far ahead that the road behind is gone? There are 256 segments of it, 21 of them ahead of us
+    sec                     ; or so far ahead that the road behind is gone? There are 256 segments of it, 19 of them ahead of us
     lda pos+2
     sbc own_sv+POS+2
     tay

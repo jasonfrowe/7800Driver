@@ -5,7 +5,7 @@ or the first to be 200 segments ahead. Each has a paddle of the one pair in the 
 
 ![Two players](two_player.png)
 
-It has been played by bots in the emulator only: **not by people, and not on a console.**
+Jason has played it: "very impressive and works well", "really good and lots of fun". The bottom sky's colours bounced, which is put right; that hasn't been seen by Jason yet.
 
 ## Playing it
 
@@ -28,14 +28,15 @@ half the height are in `src/gen2` (`tools/build.py --two --assets`).
   one's text is below the road, not above it, for the paddles' sake:
 - **The paddles** are timed by an interrupt every four lines. With nothing but sky in the middle of the screen, they go on evenly through it. `tests/two_paddles.py` turns each from end to end.
 - **What the interrupts do** is a list for each buffer (`ev_c`, `ev_col`, `ev_w`), made with the picture (`picture_two`). An interrupt writes down what's next before it waits for a line, as the next one can
-  come meanwhile. Next to rows of road there's no waiting: MARIA may leave none of the line.
+  come meanwhile. Next to rows of road MARIA may leave little of the line, so there the wait is always for the line
+  after. The sky's colours must change at the same lines in both buffers, though their interrupts are two lines apart, or they bounce, as Jason saw: `tests/two_sky.py` looks for it.
 - **Time**: a picture takes three frames and a step of the game two, so there are one or two steps to a picture, and the road would go by in jerks. Every other picture is drawn from half a step further on (`behind`).
-- **The road's memory** is 256 segments, 21 of them ahead of whoever leads. So 200 behind is a lost race (`LEAD`).
-- Nothing is drawn beyond 17 segments (`KMAX`), and no cars beyond 12: at half the height it's less than a row.
+- **The road's memory** is 256 segments, 19 of them ahead of whoever leads. So 200 behind is a lost race (`LEAD`).
+- Nothing is drawn beyond 15 segments (`KMAX`), and no cars beyond 12: at half the height it's less than a row.
 
 ## Measured, in the emulator
 
-Two bots, on all six roads (`tests/two.py`): 3.03 to 3.11 frames a picture, **19.3 to 19.8 a second**, and 30 in the fog. Races take 64 to 74 s. No line of the screen takes MARIA too long.
+Two bots, on all six roads (`tests/two.py`): 3.03 to 3.13 frames a picture, **19.2 to 19.8 a second**, and 30 in the fog. Races take 64 to 74 s. No line of the screen takes MARIA too long.
 `tests/lost.py --two`: the count of interrupts, made wrong 57 times, comes right, with the paddles, in 8 frames at most.
 
 ## Not done
@@ -43,4 +44,4 @@ Two bots, on all six roads (`tests/two.py`): 3.03 to 3.11 frames a picture, **19
 - Whether the red and the blue car are easy to tell apart on every road: at night the blue one is dark.
 - The effects share the TIA's two channels, one for each player, with that one's engine.
 - Best of three, or a count of races won.
-- One cartridge for both. There are 1.2K left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 0.9K left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.

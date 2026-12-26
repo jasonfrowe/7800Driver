@@ -143,7 +143,7 @@ DLLROWS = 12*3      ; where the rows' entries begin in them
     endif
 
     if TWO
-KMAX    = 17        ; how far we see: at half the height, what's further adds no rows
+KMAX    = 15        ; how far we see: at half the height, what's further adds no rows
 CARSEE  = 12        ; and how far cars show
     else
 KMAX    = 24        ; how far we see

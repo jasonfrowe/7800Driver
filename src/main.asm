@@ -230,7 +230,7 @@ n_row
     lda INPT1
     bmi .nopoll
     inc pcnt+1
-.nopoll
+.polled
     lda ev_w,x
     and #$7F
     cmp #$7F
@@ -240,15 +240,76 @@ n_row
     sta ev_cnt
     inc ev_p
     pla
-    beq .now
-    sta WSYNC               ; (only after rows with nothing in them. Others may take MARIA nearly all of the line)
+    beq .now                ; the ground's top: under the mountains, it needn't be exact
+    cmp #DIVIDER
+    beq .divide
+    ; Between rows with nothing in them the interrupt comes early in the line, and by here that's nearly over: sometimes just, and sometimes
+    ; not. So go well into the next, always
+    pha
+    pla
+    pha
+    pla
+    pha
+    pla
+    pha
+    pla
+    nop
+.line
+    sec
+    sbc #1
+    beq .last
+    sta WSYNC
+    bne .line
+.last
+    lda ev_col,x            ; (ready first, or the line's left end is still the old colour)
+    sta WSYNC
+    sta BACKGRND
+    jmp .out
 .now
     lda ev_col,x
     sta BACKGRND
+.out
     pla
     tax
     pla
     rti
+.divide                     ; after a row of road it comes late in the line, and by here is always over its end
+    pha
+    pla
+    pha
+    pla
+    pha
+    pla
+    nop
+    lda #0
+    sta WSYNC
+    sta BACKGRND            ; the second line of 32
+    lda shown               ; two lines of black. Buffer 1 has an interrupt of the paddles' in the first, that takes most of it: so it
+    bne .most               ; goes on into the second, and buffer 0 waits for that
+    sta WSYNC
+.most
+    pha
+    pla
+    pha
+    pla
+    pha
+    pla
+    pha
+    pla
+    pha
+    pla
+    nop
+    lda sky_col+1
+    sta WSYNC
+    sta BACKGRND
+    jmp .out
+.nopoll                     ; as long as looking at the paddles takes
+    pha
+    pla
+    nop
+    nop
+    nop
+    jmp .polled
 .bottom
     pla
     tax

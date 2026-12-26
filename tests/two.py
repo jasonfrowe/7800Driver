@@ -53,9 +53,9 @@ def main():
             continue
         k, t = end["pics"] - go["pics"], end["f"] - go["f"]
         # (the log may be read while the game changes one player's data for the other's: the two could be crossed in a line. So the winner
-        # is checked at the end, when both have stopped)
+        # is checked at the end, when both have stopped, unless it was close: the other may have rolled further)
         a1, a2 = log[-1]["seg1"], log[-1]["seg2"]
-        right = log[-1]["f"] - end["f"] < 300 or (a1 > a2) == (end["won"] == 1)
+        right = log[-1]["f"] - end["f"] < 300 or abs(a1 - a2) < 15 or (a1 > a2) == (end["won"] == 1)
         bad += end["over"] > 0 or not right
         front, back = max(end["seg1"], end["seg2"]), min(end["seg1"], end["seg2"])
         print(f"stage {n + 1}: player {end['won']} home in {t / 60:.1f} s, {front - back} segments ahead{'' if right else ', BUT THE OTHER WAS IN FRONT'}; bumps {end['bumps1']} {end['bumps2']}, crashes {end['crashes1']} {end['crashes2']}; "
