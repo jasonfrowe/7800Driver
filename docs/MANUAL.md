@@ -41,8 +41,8 @@ press SELECT.
 
 ## The clock
 
-You start with 80 seconds. Every gate adds more, **and what you had left stays on the clock**, up to 99. But each gate gives a little less than the last one for the road ahead,
-and after the sixth stage a good deal less. The seconds you save early are the ones you'll be living on later.
+You start with 80 seconds. Every gate adds more, **and what you had left stays on the clock**, up to 99. But in the first six stages each gate gives a little less than the last one for the road ahead,
+and from the seventh on a second less than that, then two, then three: one more every second stage. The seconds you save early are the ones you'll be living on later.
 
 When the clock reaches zero, the game is over.
 

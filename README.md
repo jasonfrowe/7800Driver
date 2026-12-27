@@ -26,7 +26,7 @@ on. The wheel you turn is the one that steers.
 | Back to the title | RESET | RESET |
 
 - **Reach the next gate** before the clock runs out. It adds time, what you had left stays on the clock, and the scenery changes as you drive through: there's no
-  stopping. Each gate gives less than the last. After the sixth stage they come round again, with more traffic and much less time.
+  stopping. Each gate gives less than the last. After the sixth stage they come round again, with more traffic, and a little less time every second stage.
 - **Passing** cars in a row is worth more each time, and a close pass is worth double.
 - **Lift off for bends**: smoke and a squeal mean the tyres are letting go.
 - **Bumps** cost about two seconds, and **crashes** more than five.

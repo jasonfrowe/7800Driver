@@ -462,6 +462,12 @@ road
     jmp .corner
 
 .two                        ; two on: SL is for two segments now, and the bend and the grade are as they are here
+    if TWO
+    lda kk
+    cmp #KMAX               ; that was the road's end
+    bcc *+5
+    jmp .stop
+    endif
     lda t_cl,y
     asl
     sta t0
@@ -485,6 +491,12 @@ road
     txa
     adc SL+2
     sta SL+2
+    if TWO
+    lda kk
+    cmp #KMAX-2
+    bcc *+5
+    jmp .last
+    endif
     clc
     lda XA
     adc SL
@@ -542,6 +554,79 @@ road
     lda NU+2
     sta pt_nh,x
     rts
+
+    if TWO
+; The road ends at a distance of KMAX, on the way to the next corner. If it ended at a corner, its last row, and the mountains
+; with it, would go up and down as the corners pass
+.last
+    sec                     ; how far that is, d of the 512 to the corner: 2 d
+    lda #0
+    sbc zz
+    sta t0
+    lda #KMAX
+    sbc zz+1
+    asl t0
+    rol
+    sta M_A+1
+    lda t0
+    sta M_A
+    lda SL                  ; XA += SL / 4 * 2 d / 256. (SL can be 18 bits)
+    sta t2
+    lda SL+1
+    sta t3
+    lda SL+2
+    lsr
+    ror t3
+    ror t2
+    lsr
+    ror t3
+    ror t2
+    MUL_B t2
+    clc
+    lda XA
+    adc M_P+1
+    sta XA
+    lda XA+1
+    adc M_P+2
+    sta XA+1
+    lda XA+2
+    adc M_P+3
+    sta XA+2
+    sec                     ; NU += (pitch - grade) / 2 * 2 d / 256
+    lda pitch
+    sbc t_gl,y
+    sta t0
+    lda pitch+1
+    sbc t_gh,y
+    cmp #$80
+    ror
+    sta t1
+    ror t0
+    MUL_B t0
+    clc
+    lda NU
+    adc M_P+1
+    sta NU
+    lda NU+1
+    adc M_P+2
+    sta NU+1
+    lda NU+2
+    adc M_P+3
+    sta NU+2
+    lda #0
+    sta zz
+    lda #KMAX
+    sta zz+1
+    inc kk
+    inc kk
+    jmp .do
+.stop
+    ldx kk                  ; nothing stands there
+    lda #0
+    sta pt_w,x
+    sta pt_w-1,x
+    rts
+    endif
 
 buf_hi .byte >ROWDL,>ROWDL2
 

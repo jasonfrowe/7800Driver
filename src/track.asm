@@ -318,7 +318,8 @@ j_gate                      ; through it
     lda gate_at+1
     adc i_len+1
     sta gate_at+1
-    ; 100 points for each second left, and more time: eight seconds less each round
+    ; 100 points for each second left, and more time: the first round all of it, then half the level (from 0), less 2, not given:
+    ; 1 1 2 2 3 3 seconds, 4 4 5 5 6 6 in the third round, and so on
     lda timer
     sta bonus
     ldx #10
@@ -328,14 +329,18 @@ j_gate                      ; through it
     dex
     bne .b10
     lda round
+    beq .all
     asl
+    adc round
     asl
-    asl
+    adc stage
+    sbc #3                  ; (carry clear: 4. And then it's set)
+    lsr
+.all
     sta t0
     lda i_extra
-    sec
+    clc                     ; one too many off, and the carry that's always left puts it back
     sbc t0
-    clc
     adc timer
     cmp #100
     bcc .t

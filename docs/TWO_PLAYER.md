@@ -43,11 +43,13 @@ half the height are in `src/gen2` (`tools/build.py --two --assets`).
   flickering on Jason's console. Now it can come 75 cycles early or late (`DIVWAIT`). On the console, don't count on a line after a row of road.
 - **Time**: a picture takes three frames and a step of the game two, so there are one or two steps to a picture, and the road would go by in jerks. Every other picture is drawn from half a step further on (`behind`).
 - **The road's memory** is 256 segments, 19 of them ahead of whoever leads. So 200 behind is a lost race (`LEAD`).
+- **The road ends at a fixed distance**, 15 segments, part of the way to the next corner (`.last` in `src/road.asm`). It used to end at a corner, so its last row went up and down as they passed, and the mountains
+  with it: 42 to 75 quick reversals in the first 48 s of a race, and now 0 to 5. In the fog `fog_row` does the same.
 - Nothing is drawn beyond 15 segments (`KMAX`), and no cars beyond 12: at half the height it's less than a row.
 
 ## Measured, in the emulator
 
-Two bots, on all six roads (`tests/two.py`): 3.03 to 3.13 frames a picture, **19.2 to 19.8 a second**, and 30 in the fog. Races take 64 to 74 s. No line of the screen takes MARIA too long.
+Two bots, on all six roads (`tests/two.py`): 3.03 to 3.17 frames a picture, **18.9 to 19.8 a second**, and 30 in the fog. Races take 64 to 74 s. No line of the screen takes MARIA too long.
 With `--solo` the computer won 7 of 18 races against bots of three speeds, with as many bumps as they had.
 `tests/two_shove.py`: who shoves whom, a bump from behind, and a match.
 `tests/lost.py --two`: the count of interrupts, made wrong 57 times, comes right, with the paddles, in 8 frames at most.
@@ -55,4 +57,4 @@ With `--solo` the computer won 7 of 18 races against bots of three speeds, with 
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 0.2K left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 58 bytes left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.

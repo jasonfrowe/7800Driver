@@ -15,7 +15,7 @@ playing it:
 5. High score names couldn't be dialled in: the wheel's place was the letter, 3 lines each, and Jason's pot doesn't turn far enough one way for A to E. Now a lean steps through
    the letters, and 9 lines either side of the middle stop it (`ENT_DEAD`, `ENT_SLOW`, `ENT_FAST` in `src/game.asm`). Jason hasn't said how that is.
 6. Non-stop racing: a gate adds time and changes the scenery, without a pause. `load_step` in `src/track.asm`; `docs/ENGINE.md`, "Through a gate". The clock is `time` (a game's
-   start) and `extra` (at each gate) in `tools/stages.py`, less 8 seconds a round (item 12). The stage clear screen has gone.
+   start) and `extra` (at each gate) in `tools/stages.py`, less a second or more from level 7 on (item 14). The stage clear screen has gone.
 7. On the real console with the AstroCart, the sky went black or grey at a gate and the car stuck, though the game went on. What fits: bank switches in the middle of the picture cost
    display list interrupts, and nothing put the count of them right. One dropped on purpose in the emulator did much the same. Now switches are in `n_end` only, and the count mends itself
    (docs/ENGINE.md, "Bank switches on the AstroCart"). Jason, on the console, loaded over USB: "It's working
@@ -39,6 +39,9 @@ playing it:
    on 15. Jason's about 6, from 17 s left on level 1. If bends, lengths or the top speed change, measure again.
 13. Jason ran out of time on level 5, 133340 points, with 4 or 5 cars hit a level: by the sums (10 s a stage) it's level 6, and `--hands good` ends on 5 too. In the fog, cars were seen
    too soon to surprise: now from 4 segments, not 7, with the road as before (`HIDE` in `src/ram.asm`). The clock is as it was. Jason: "Okay. This is good."
+14. From Jason's notes on the port: 8 s less a round came all at once on level 7, so nearly every game ended there, however well it was driven. Now a gate gives all of `extra` in the first round, and then
+   `round * 3 + stage / 2 - 2` less (both as they are after the gate): 1 1 2 2 3 3 on levels 7 to 12, 4 4 5 5 6 6 on 13 to 18. By the sums of item 12, traffic that costs 4 s a stage ends it on level
+   22 (it was 12), 6 s on 17 (10), 8 s on 11 (8), 10 s on 6 as before, and none at all on 30 (16). Not played on the console yet.
 
 **So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Then came a two-player mode, a second
 cartridge from the same source: see `docs/TWO_PLAYER.md`. `tools/build.py` makes both. Jason: head to head, traffic for each, a cartridge of its own. It can be
@@ -75,4 +78,4 @@ emulator, and the computer's car was unfair; both are better, and the computer i
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- 10 bytes are left in the fixed bank: make room before adding anything. The songs and their tables are the biggest thing in it, nearly 5K.
+- 2 bytes are left in the fixed bank: make room before adding anything. The songs and their tables are the biggest thing in it, nearly 5K.
