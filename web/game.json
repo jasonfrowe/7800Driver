@@ -1,0 +1,24 @@
+{
+  "slug": "7800driver",
+  "title": "7800 Driver",
+  "title_accent": "Driver",
+  "tagline": "Six roads, one clock, and a lot of slow cars in the way: an Atari 7800 driving game for the AstroCart",
+  "rom": "build/7800_Driver.a78",
+  "build": "python3 tools/build.py --one",
+  "ready": "Z starts, and is the gas. F2 picks NORMAL or HARD. Click or press a key for sound.",
+  "controls": [
+    ["Steer", "[←] [→]"],
+    ["Gas", "hold [Z]"],
+    ["Slow down", "let go of [Z]"],
+    ["Brake", "hold [↓]"],
+    ["On the title: NORMAL or HARD", "[F2]"],
+    ["Back to the title", "[F3]"]
+  ],
+  "about": [
+    "Reach the next gate before the clock runs out. It adds time, what you had left stays on the clock, and the scenery changes as you drive through: there's no stopping. Lift off for the bends: smoke and a squeal mean the tyres are letting go. Passing cars in a row is worth more each time, and a close pass is worth double.",
+    "Built for the AstroCart: its math unit draws the road, a real perspective projection with bends, hills and dips, and its two POKEY chips play the rock. High scores are kept in the browser, as on a SaveKey.",
+    "On a console it's made for a paddle; here the arrow keys or a gamepad steer. There's a second cartridge too, for two players on a split screen, which needs a pair of paddles and so isn't here. The <a href=\"https://github.com/jasonfrowe/7800Driver/blob/main/docs/MANUAL.md\">manual</a> has the rest."
+  ],
+  "repo": "https://github.com/jasonfrowe/7800Driver",
+  "image": "docs/driver.gif"
+}

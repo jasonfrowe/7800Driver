@@ -4,7 +4,10 @@ A driving game for the **Atari 7800 and a paddle**: six roads, a clock, and a lo
 Driver*, with hills. Built for the **[AstroCart](https://github.com/jasonfrowe/Atari_AstroCart_v4)**: its math unit draws the road, and
 two POKEYs play the rock.
 
-![7800 Driver: the six stages](docs/driver.gif)
+[![7800 Driver: the six stages. Click to play it in your browser](docs/driver.gif)](https://jasonfrowe.github.io/7800Driver/)
+
+**[▶ Play it in your browser](https://jasonfrowe.github.io/7800Driver/)** (keyboard or gamepad), or on [jasonrowe.org](https://jasonrowe.org/Atari7800/7800driver/). It runs in
+[js7800_astrocart](https://github.com/jasonfrowe/js7800_astrocart), which has the AstroCart's math unit and both POKEYs. That's the one-player game: the two-player one needs a pair of paddles.
 
 | | | |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Handoff
 
-2026-12-25. The game is complete, from the title to the high scores: six stages, music, a SaveKey. Now it's being tuned, by what Jason says after
+2026-12-28. The game is complete, from the title to the high scores: six stages, music, a SaveKey. Now it's being tuned, by what Jason says after
 playing it:
 
 1. One paddle steered and the other's button was the gas. Now the wheel that's turned steers, and either button is the gas.
@@ -66,6 +66,9 @@ Then the traffic both share (`docs/TWO_PLAYER.md`, `tests/two_cars.py`), so that
 Then polish he asked for: a press after a race goes to the title and no further, and PAUSE there goes round player vs player, vs CPU (NORMAL) and vs CPU (HARD). Jason, on the console: "polish is good".
 Then the best of seven, a screen for who won it, and 7800 DRIVER in big letters on the title. The screen's text comes from bank 6 at each new screen. Jason, on the console: "this is great. I don't see any problems".
 
+The one-player game is in the browser: https://jasonfrowe.github.io/7800Driver/ (GitHub Pages, from every push to `main`) and https://jasonrowe.org/Atari7800/7800driver/ (kona, by hand: `CLAUDE.md`). It's
+played with the arrow keys or a gamepad, by the joystick's code. Tried in headless Chrome: the title, HARD, a race, a gate with its new scenery, and RESET. High scores in the browser haven't been tried.
+
 ## What has been checked, in the emulator
 
 - `tests/drive.py --hands human` (sees 9 frames late, turns 2 lines a frame, half expects the bends, lifts off for them): from a standing start, home on four stages, out of time on Red Mesa
@@ -92,6 +95,6 @@ Then the best of seven, a screen for who won it, and 7800 DRIVER in big letters 
 ## Next
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
-- A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
+- Paddles in js7800 (`src/js/prosystem/Riot.js` has only joysticks), with the mouse or a gamepad's stick as the wheel. Then the two-player game could go in the browser too.
 - 359 bytes are left in the fixed bank, and 39 in the two-player cartridge's (it was 2 and 58 before December 27): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
   Jason has tried both cartridges on the console, loaded over USB and from the SD card: no issues. The songs and their tables are the biggest thing in the fixed bank, nearly 5K.

@@ -53,6 +53,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 | `src/gen/` | made by the tools, and committed so that a build needs no numpy |
 | `tools/stages.py` | the stages: colours, scenery, bends, hills, times |
 | `tools/gfx.py` | draws everything, and packs it |
+| `web/game.json`, `.github/workflows/web.yml` | the browser version's page (js7800_astrocart's `player/README.md`): the one-player cart, by joystick, as js7800 has no paddles. A push to `main` puts it on GitHub Pages |
 | `docs/MANUAL.md` | the player's manual: keep it true when the rules, the clock or the stages change |
 
 ## Rules
@@ -69,4 +70,5 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 - `t0`-`t7` are anybody's: check what a routine uses before you call it with something in them.
 - `fixbranches.py` rewrites the source. Look at what it did before replacing text near it.
 - If what's saved changes shape, change the "D1" in `src/save.asm` too.
+- The browser version on kona (jasonrowe.org/Atari7800/7800driver/) doesn't follow `main`: `~/Software/js7800_astrocart/player/publish.sh <this repo>` builds the last commit and copies it there. Keep `web/game.json` true when the controls change.
 - In public files, link the cartridge as https://github.com/jasonfrowe/Atari_AstroCart_v4.
