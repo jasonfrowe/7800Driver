@@ -16,10 +16,12 @@ T_HUD    = 0                ; the rows of text: the top player's two, and the bo
 T_MSG    = 40
 T_HUD2   = 80
 T_MSG2   = 120
+T_CLOCK  = 33               ; the clock's place in the messages' rows, which only go that far
 SET      = NCAR/2
 DIVWAIT  = 23               ; x 5 cycles
 DIVIDER  = $40              ; in ev_w
 MATCH    = 2                ; races won, and it's over: the best of three
+PATIENCE = 225              ; how long the other has to get home too, in fours of steps: 30 seconds
 LEAD     = 200              ; segments, and the race is won: 17 seconds at full speed
 
 ; ---------------------------------------------------------------------------
@@ -356,11 +358,7 @@ game_step
     lsr
     bcc .nosel
     lda state
-    beq next_road
-    lda rev                 ; racing, it turns the wheels' direction round
-    eor #1
-    sta rev
-    jmp .nosel
+    bne .nosel              ; (only while choosing a road)
 next_road
     ldx stage
     inx
@@ -439,8 +437,16 @@ ai
     lda autop
     beq .r
     lda state
+    beq .r
     cmp #ST_RACE
+    bne .home
+    ldx me
+    lda done,x
     beq .go
+.home                       ; it rolls to a stop as straight as it can
+    lda #0
+    sta steer
+    sta skid
 .r
     rts
 .go
@@ -620,6 +626,7 @@ meet
     bne .apart
     lda crash               ; (a wreck can be driven through)
     ora own_sv+[crash-steer]
+    ora won                 ; (nor does it matter once somebody's home)
     bne .apart
     ldx #0                  ; pushed: it goes on for some steps, less and less
     lda shove,y
@@ -758,12 +765,7 @@ wheel_in
     lda wcentre,x
     sec
     sbc pval,x
-    ldx rev
-    beq .r1
-    jsr neg
-.r1
-    sta wpos
-    cmp #0
+    sta wpos                ; (the flags are still the SBC's)
     bmi .neg
     cmp #LOCK+1
     bcc .x3
@@ -826,6 +828,8 @@ wait_stage
     lda #T_MSG2
     ldx #ROW_SEL
     jsr msg
+    lda i_song              ; and the road's tune
+    jsr mus_play
     jmp light
 
 ; race_load: the stage, and both at its start
@@ -836,6 +840,10 @@ race_load
     lda #0
     sta round
     sta won
+    sta done
+    sta done+1
+    sta race_t
+    sta race_t+1
     sta beside
     sta beside+1
     sta shove
@@ -894,6 +902,7 @@ s_wait
     SUBROUTINE
 race_enter
     jsr black
+    jsr mus_stop            ; (until GO)
     jsr race_load
     lda #0
     sta autop
@@ -971,16 +980,43 @@ s_ready
     sta own2_sv+[eng_f-own2]
     jmp both
 
-s_race
-    jmp both
+; s_race: until both are home, or the second one's time is up
     SUBROUTINE
-home                        ; is this one through the gate? (The first to be asked has half a chance more: they'd have to come at the same step)
+s_race
+    inc race_t
+    bne .t
+    inc race_t+1
+.t
+    lda won
+    beq .on
+    lda race_t
+    and #3
+    bne .on
+    inc after
+    lda after
+    cmp #PATIENCE
+    bcc .on
+    jsr no_time
+    lda #ST_OVER
+    jsr set_state
+.on
+    jmp both
+
+; home: is this one through the gate? The first wins, and the other drives on, for a time of their own.
+; (The first to be asked has half a chance more: they'd have to come at the same step)
+    SUBROUTINE
+home
     lda state
     cmp #ST_RACE
     beq .on
 .no
     rts
 .on
+    ldx me
+    lda done,x
+    bne .no
+    lda won
+    bne .gate
     sec                     ; or so far ahead that the road behind is gone? There are 256 segments of it, 19 of them ahead of us
     lda pos+2
     sbc own_sv+POS+2
@@ -989,6 +1025,7 @@ home                        ; is this one through the gate? (The first to be ask
     sbc own_sv+POS+3
     bne .gate               ; (behind: $FF. It can't be more than 255 ahead)
     cpy #LEAD
+    lda #ST_OVER            ; (no times, then)
     bcs .won
 .gate
     lda pos+2
@@ -996,7 +1033,19 @@ home                        ; is this one through the gate? (The first to be ask
     lda pos+3
     sbc gate_at+1
     bcc .no
+    ldx me
+    inc done,x
+    lda won
+    beq .first
+    lda #SFX_GOAL
+    jsr sfx
+    lda #ST_OVER
+    jsr set_state
+    jmp clock
+.first
+    lda #ST_RACE
 .won
+    pha                     ; the state from here on
     ldx me
     inc wins,x
     inx
@@ -1022,10 +1071,30 @@ home                        ; is this one through the gate? (The first to be ask
     lda me
     eor #1
     jsr .tell
-    lda #200
+    lda #0                  ; that stays
     sta msg_t
-    lda #ST_OVER
-    jmp set_state
+    sta after
+    pla
+    cmp #ST_RACE
+    bne .over
+    jmp clock
+.over
+    jsr set_state
+; no_time: the clock goes, for whoever isn't home
+no_time
+    ldx #5
+.z
+    lda done
+    bne .z1
+    sta txt+T_MSG+T_CLOCK,x
+.z1
+    lda done+1
+    bne .z2
+    sta txt+T_MSG2+T_CLOCK,x
+.z2
+    dex
+    bpl .z
+    rts
 .tell                       ; message X to player A, and the races each has won in place of its 0-0
     pha
     tay
@@ -1052,6 +1121,55 @@ home                        ; is this one through the gate? (The first to be ask
     jmp digit
 .at .byte T_MSG,T_MSG2
 
+; clock: the race's time so far, beside the messages of the one whose turn it is: 1:08.3
+    SUBROUTINE
+clock
+    lda #>txt
+    sta dst+1
+    ldx me
+    lda .at,x
+    sta dst
+    INK INK1
+    lda race_t
+    sta t0
+    lda race_t+1
+    sta t1
+    ldx #30
+    jsr div16
+    ldx #0
+    lda t0
+.m
+    cmp #60
+    bcc .s
+    sbc #60
+    inx
+    bne .m
+.s
+    pha
+    txa
+    jsr digit
+    lda #":"
+    jsr putc
+    pla
+    jsr num2
+    lda #"."
+    jsr putc
+    lda t2                  ; / 3: tenths
+    ldx #0
+.d
+    cmp #3
+    bcc .r
+    sbc #3
+    inx
+    bne .d
+.r
+    txa
+    jmp digit
+.at .byte <[txt+T_MSG+T_CLOCK],<[txt+T_MSG2+T_CLOCK]
+    if >txt != >[txt+T_MSG2+T_CLOCK]
+    err
+    endif
+
     SUBROUTINE
 s_home
     lda st_t+1
@@ -1059,6 +1177,7 @@ s_home
     lda btn                 ; again
     ora btn+1
     beq .on
+next_race
     ldx #1                  ; the next race: a new match, if this one's won
 .m
     lda wins,x
@@ -1102,7 +1221,7 @@ msg                         ; message X in the middle of the row at txt + A
     sta sp+1
     lda #INK2
     sta ink
-    ldy #39
+    ldy #T_CLOCK-1
     lda #0
 .c
     sta (dst),y
@@ -1189,7 +1308,7 @@ hud_step
     beq .nomsg
     dec msg_t
     bne .nomsg
-    ldx #39
+    ldx #T_CLOCK-1
     lda #0
 .c
     sta txt+T_MSG,x
@@ -1206,6 +1325,14 @@ hud_show                    ; for the one whose half is being drawn: they take t
     lsr
     bcc *+3
     rts
+    lda state               ; the clock runs until this one's home
+    cmp #ST_RACE
+    bne .still
+    ldx me
+    lda done,x
+    bne .still
+    jsr clock
+.still
     ldx me
     lda .row,x
     sta t4                  ; where its row is
@@ -1243,6 +1370,13 @@ hud_show                    ; for the one whose half is being drawn: they take t
     lda #>[txt+11]
     adc #0
     sta dst+1
+    ldy won                 ; when it's over the second may roll further than the first
+    beq .racing
+    dey
+    cpy me
+    beq .first
+    bne .behind
+.racing
     lda pos+1
     cmp own_sv+POS+1
     lda pos+2
@@ -1250,6 +1384,7 @@ hud_show                    ; for the one whose half is being drawn: they take t
     lda pos+3
     sbc own_sv+POS+3
     bcs .first
+.behind
     INK INK1
     TXT s_second
     rts

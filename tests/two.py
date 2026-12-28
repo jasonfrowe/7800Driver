@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
 EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
-NAMES = "state stage first won late pics me steer own_sv own2 own2_sv pos px speed crash hurt pval wcentre car_h car_x t_cl t_ch".split()
+NAMES = "state stage first won late pics me steer own_sv own2 own2_sv pos px speed crash hurt pval wcentre car_h car_x t_cl t_ch done race_t t_it gate_at".split()
 
 
 def race(out, stage, frames, snaps=(), solo=False, slow2=99, lua=ROOT / "tests/two.lua"):
@@ -48,7 +48,7 @@ def main():
     bad = 0
     for n, log in zip(stages, logs):
         go = next((x for x in log if x["state"] == 2), None)
-        end = next((x for x in log if x["state"] == 3), None)
+        end = next((x for x in log if go and x["f"] > go["f"] and (x["home1"] or x["home2"] or x["state"] == 3)), None)          # the first one home
         if not go or not end or go["stage"] != n:
             print(f"stage {n + 1}: no result: {log[-1] if log else 'nothing'}")
             bad += 1
@@ -58,9 +58,12 @@ def main():
         # is checked at the end, when both have stopped, unless it was close: the other may have rolled further)
         a1, a2 = log[-1]["seg1"], log[-1]["seg2"]
         right = log[-1]["f"] - end["f"] < 300 or abs(a1 - a2) < 15 or (a1 > a2) == (end["won"] == 1)
-        bad += end["over"] > 0 or not right
+        both = next((x for x in log if x["f"] > go["f"] and x["home1"] and x["home2"]), None)
+        # the game's clock, and the frames that went by
+        true = all(abs((x["f"] - go["f"]) / 60 - x["time"] / 30) < .15 for x in (end, both) if x)
+        bad += end["over"] > 0 or not right or not true or not both or end["gate"] != 6                  # (what stands where the race ends)
         front, back = max(end["seg1"], end["seg2"]), min(end["seg1"], end["seg2"])
-        print(f"stage {n + 1}: player {end['won']} home in {t / 60:.1f} s, {front - back} segments ahead{'' if right else ', BUT THE OTHER WAS IN FRONT'}; bumps {end['bumps1']} {end['bumps2']}, crashes {end['crashes1']} {end['crashes2']}; "
+        print(f"stage {n + 1}: player {end['won']} home in {t / 60:.1f} s, the other in {'%.1f' % (both['time'] / 30) if both else 'NO TIME'}{'' if true else ', AND THE CLOCK IS WRONG'}{'' if end['gate'] == 6 else ', AND THERE IS NO GATE'}, {front - back} segments ahead{'' if right else ', BUT THE OTHER WAS IN FRONT'}; bumps {end['bumps1']} {end['bumps2']}, crashes {end['crashes1']} {end['crashes2']}; "
               f"{t / k:.2f} frames a picture, {60 * k / t:.1f} a second, {end['late'] - go['late']} of {k} late; busiest line {end['dma']}, {end['over']} too long")
     sys.exit(bad > 0)
 

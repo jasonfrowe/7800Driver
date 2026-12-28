@@ -28,11 +28,9 @@ The title shows the high scores, too, in turn with how to start.
 | Slow down | let go of the button | let go of the button |
 | Brake | | down |
 | NORMAL or HARD, on the title | SELECT | SELECT |
-| Swap the wheel's direction, in a race | SELECT | |
 | Back to the title | RESET | RESET |
 
-Either paddle of the pair will do, and either button is the gas. The wheel that was turned last is the one that steers. If the car goes left when you turn right,
-press SELECT during the race.
+Either paddle of the pair will do, and either button is the gas. The wheel that was turned last is the one that steers.
 
 ## The screen
 
@@ -95,7 +93,7 @@ The title says which of the two it is, and it stays that way until you press SEL
 The best five get their initials on the title. Hold the wheel to one side and the letters go by, faster at full lock; bring it back to the middle to stop, and press the button to
 take the letter. With a joystick, push it to one side for each letter.
 
-A SaveKey or an AtariVox keeps the scores, and the wheel's direction. Without one, they last until you switch off.
+A SaveKey or an AtariVox keeps the scores. Without one, they last until you switch off.
 
 ## Driving tips
 
@@ -117,15 +115,17 @@ There's a second cartridge, `7800_Driver_2P.a78`, for a race between two on a sp
 
 ![Two players](two_player.png)
 
-1. **SELECT** picks the road.
+1. **SELECT** picks the road, and you hear its tune.
 2. Turn your wheel to the middle and **press your button**. 3, 2, 1, GO! The other player has until GO to press theirs. If nobody does, the computer drives that car, for practice.
 3. **Player 1** has the red car, in the top half. **Player 2** has the blue one, in the bottom half. (The wrong way round? Swap paddles.) Each has traffic of their own, in yellow.
 
-**To win a race**, be first through the gate, or get so far ahead that the other's out of the race: about 17 seconds at full speed. There's no clock, and no score.
+**To win a race**, be first through the gate, or get so far ahead that the other's out of the race: about 17 seconds at full speed. There's no score, and no clock to beat.
 
-**Two races win the match.** The stars by your place are the races you've won. After the finish, wait a moment and press a button for the next road.
+**Your clock** runs below your speed, and stops when you're through the gate, to a tenth of a second. Second place gets a time too: keep driving, you have 30 seconds. (A race that's won by a big lead has no times.)
+
+**Two races win the match.** The stars by your place are the races you've won. When both cars are home, wait a moment and press a button for the next road.
 
 **Side by side, you can shove**: steer into the other car and it goes sideways, onto the grass or into the traffic. If you both lean in, you bounce off each other. Running into the *back* of the
 other car is a bump, and it's you who pays for it. Bends, bumps and crashes are as they are for one.
 
-In a race, SELECT turns both wheels' directions round. RESET starts a new match.
+RESET starts a new match.

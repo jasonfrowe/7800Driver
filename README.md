@@ -23,7 +23,6 @@ on. The wheel you turn is the one that steers.
 | Gas | either paddle's button | button |
 | Brake | lift off the gas | down |
 | NORMAL or HARD, on the title | SELECT | SELECT |
-| Turn the wheel's direction round, in a race | SELECT | |
 | Back to the title | RESET | RESET |
 
 - **Reach the next gate** before the clock runs out. It adds time, what you had left stays on the clock, and the scenery changes as you drive through: there's no
@@ -34,7 +33,7 @@ on. The wheel you turn is the one that steers.
 
 **[The manual](docs/MANUAL.md)** has the rest: scoring, the stages, high scores, and how to get further.
 
-The high scores and the wheel's direction are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
+The high scores are kept on a **SaveKey** or AtariVox in the second port. Without one, they last until
 the console is switched off.
 
 ## Two players
@@ -48,7 +47,7 @@ drives against you. [The manual](docs/MANUAL.md#two-players) has the rules, and 
 
 An AstroCart, or an emulator that has its math unit and both POKEYs (`$0440` and `$0450`). It's a 128K SuperGame image, NTSC.
 
-It has been played on a console with an AstroCart, loaded over USB. If the wheel turns the wrong way, press SELECT in a race, and please open an
+It has been played on a console with an AstroCart, loaded over USB. If the wheel turns the wrong way, please open an
 issue.
 
 ## Building

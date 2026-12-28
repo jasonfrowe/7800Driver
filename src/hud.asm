@@ -328,10 +328,9 @@ ROW_3     = 0
 ROW_GO    = 3
 ROW_OVER  = 4
 ROW_EXTRA = 5
-ROW_REV   = 6
-ROW_NAME  = 7
-msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7
-msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7
+ROW_NAME  = 6
+msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6
+msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6
 
 ; ---------------------------------------------------------------------------
     SUBROUTINE

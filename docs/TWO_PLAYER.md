@@ -11,7 +11,7 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 
 ## Playing it
 
-- The title is the road itself. **SELECT** changes the road (six of them).
+- The title is the road itself. **SELECT** changes the road (six of them), and its tune plays.
 - **Press your button** with the wheel in the middle: that starts 3, 2, 1. The other player has until GO to press theirs. If nobody does, the computer drives that car: see below.
 - Player 1's car is red, in the top half; player 2's is blue, in the bottom half. Traffic is yellow. A car the computer drives says COMPUTER.
 - Player 1 has the paddle at INPT1 with the button at SWCHA's bit 6, as on Jason's console: the other way round, the players were swapped. `PAD0` and `PAD1` in `src/ram.asm` say so.
@@ -21,7 +21,11 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 - A wreck, or a car that's slower than 50 km/h, can be driven through from behind, or nobody could get away from it.
 - **The computer's car** goes by the same rules: it slows down for bends, sees some cars too late and bumps into them, or into you, and can be shoved. It's slower when it's ahead and a little faster when it's behind,
   so that the race is close, but never as fast as you can go (`ai`, and its numbers `AI_`..., in `src/two.asm`).
-- **The best of three**: a star for each race won. After the finish a button goes on to the next road, or SELECT to another. RESET starts a new match. In a race SELECT turns both wheels' directions round.
+- **Times**: the first through the gate wins and rolls to a stop, and the other drives on for a time of their own, for 30 seconds at most (`PATIENCE`). Each one's clock runs in their row of messages
+  (`T_CLOCK`) until they're home. A lead of 200 segments ends the race at once, and whoever isn't through the gate has no time. Once somebody's home there are no more bumps or shoves between the two.
+- **The gate** stands where the race ends: when a stage's list runs out it's read again from its start, which is the gate, so there's a road with scenery behind it too (`seg_make`).
+- A computer's car that's home keeps its line. Drawn to the middle of the road at a standstill, near rows and far ones moved at different times, and its picture trembled.
+- **The best of three**: a star for each race won. After the finish a button goes on to the next road. RESET starts a new match.
 
 `TWO=1 tools/play.sh` plays it in the emulator: the mouse is player 1's paddle, and the computer has the other car.
 
@@ -54,7 +58,10 @@ With `--solo` the computer won 7 of 18 races against bots of three speeds, with 
 `tests/two_shove.py`: who shoves whom, a bump from behind, and a match.
 `tests/lost.py --two`: the count of interrupts, made wrong 57 times, comes right, with the paddles, in 8 frames at most.
 
+`race_t` counts steps from GO, 30 a second; `tests/two.py` compares both times with the frames that went by. `tests/two_shove.py` has the 30 seconds (`patience`).
+
 ## Not done
 
+- In the fog, the left quarter of the ground's top line flickers in the emulator: the colour is changed in the middle of the line in one of the two buffers (`.now` in `n_row`). Mountains hide it elsewhere.
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 593 bytes left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 354 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.

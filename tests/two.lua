@@ -32,9 +32,11 @@ emu.register_frame_done(function()
   if snaps[f] then manager:machine().screens[":screen"]:snapshot() end
   local st = r("state")
   if f == 145 then mem:write_u8(A.stage, first) end                     -- (a race loads its stage when it's started)
-  if st ~= was or f == last then
-    out:write(string.format("%d state %d stage %d won %d late %d pics %d dma %d over %d seg1 %d seg2 %d bumps1 %d bumps2 %d crashes1 %d crashes2 %d pval1 %d pval2 %d\n", f, st, r("stage"), r("won"), r("late") + 256 * r("late", 1), r("pics") + 256 * r("pics", 1), dma, over,
-      own(0, "pos", 2) + 256 * own(0, "pos", 3), own(1, "pos", 2) + 256 * own(1, "pos", 3), bumps[0], bumps[1], crashes[0], crashes[1], r("pval"), r("pval", 1)))
+  local home = r("done") + 2 * r("done", 1)                             -- (they stay as they are until the next race)
+  if st ~= was or home ~= homes or f == last then
+    homes = home
+    out:write(string.format("%d state %d stage %d won %d late %d pics %d dma %d over %d seg1 %d seg2 %d bumps1 %d bumps2 %d crashes1 %d crashes2 %d pval1 %d pval2 %d home1 %d home2 %d time %d gate %d\n", f, st, r("stage"), r("won"), r("late") + 256 * r("late", 1), r("pics") + 256 * r("pics", 1), dma, over,
+      own(0, "pos", 2) + 256 * own(0, "pos", 3), own(1, "pos", 2) + 256 * own(1, "pos", 3), bumps[0], bumps[1], crashes[0], crashes[1], r("pval"), r("pval", 1), r("done"), r("done", 1), r("race_t") + 256 * r("race_t", 1), mem:read_u8(A.t_it + (r("gate_at") + 1) // 2 * 2 % 256) & 7))
     out:flush(); was, dma, over = st, 0, 0
   end
   if st == 0 then
@@ -61,7 +63,7 @@ emu.register_frame_done(function()
       local lift = v > math.sqrt(1.1 * 65536 / math.max(bend, 1) * 32 / .375) or (p == 1 and v >= lift2) or (p == 0 and v >= lift1)
       local steer = math.max(-64, math.min(64, hold + (best - px) * 1.4))
       mem:write_u8(A.wcentre + p, math.floor(r("pval", p) + steer / 3 + .5) % 256)
-      gas[p]:set_value((st == 1 and f % 40 < 6 or st == 2 and not lift) and 1 or 0)
+      gas[p]:set_value((st == 1 and f % 40 < 6 or st == 2 and not lift and r("done", p) == 0) and 1 or 0)
     end
     for p = 0, 1 do
       local h, c = own(p, "hurt"), own(p, "crash")

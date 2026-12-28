@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The two-player cart: the cars side by side, and who shoves whom; into the back of the other; and a match. tests/two_shove.py OUTDIR
+"""The two-player cart: the cars side by side, and who shoves whom; into the back of the other; a match; and how long the second one
+has to get home. tests/two_shove.py OUTDIR
 
 Both have the gas on all the way, on Palm Coast's first straight, without traffic, and turn their wheels as told."""
 import sys
@@ -9,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import two  # noqa: E402
 
-two.NAMES += ["shove", "beside", "wins", "gate_at", "autop"]
+two.NAMES += ["shove", "beside", "wins", "autop"]
 
 # Player 1 starts on the left. Each wheel's turn (right is +), from when they're at speed
 SHOVE = """
@@ -97,8 +98,36 @@ def both(name, **kw):
 
 def back(name, **kw):
     a = shoves(name, "0, 0", behind=1, **kw)
-    ok = any(x[3] for x in a[60:]) and not any(x[4] for x in a[60:]) and not any(x[7] or x[8] for x in a)
-    return ok, f"into the back: player 1 bumped {any(x[3] for x in a[60:])}, player 2 {any(x[4] for x in a[60:])}, no shoves {not any(x[7] or x[8] for x in a)}"
+    hit = [sum(x[i] > 0 for x in a[60:]) > 3 for i in (3, 4)]             # (a bump lasts 48 frames. A line or two may be crossed)
+    shoved = any(x[7] or x[8] for x in a)
+    return hit == [True, False] and not shoved, f"into the back: player 1 bumped {hit[0]}, player 2 {hit[1]}, no shoves {not shoved}"
+
+
+def after(name, add, frames, ok, **kw):
+    """After the first is home: each change of the state, the races won, the road and who's home"""
+    d = run(name, MATCH.replace('if r("state") == 3 then gas[0]:set_value(f % 40 < 6 and 1 or 0) end', add).replace('r("stage")\n', 'r("stage") .. " " .. r("done") .. " " .. r("done", 1)\n'), frames, **kw)
+    a = [tuple(map(int, x.split())) for x in (d / "log.txt.wins").read_text().splitlines()]
+    a = a[next(i for i, x in enumerate(a) if x[1] == 2):]
+    return ok(a), f"frame, state, races, road, home: {a[1:4]}"
+
+
+def patience(name):
+    return after(name, "", 3300, lambda a: a[1][1:] == (2, 1, 0, 0, 1, 0) and a[2][1:] == (3, 1, 0, 0, 1, 0) and 1780 < a[2][0] - a[1][0] < 1810, slow2=1)
+
+
+PARK = """if r("done", 1) == 1 and own(1, "speed", 1) == 0 and own(1, "speed") == 0 then
+    at = at or io.open(os.getenv("BOT_OUT") .. ".at", "w")
+    n = (n or 0) + 1
+    if n <= 200 then at:write(own(1, "px") + 256 * own(1, "px", 1), "\\n") at:flush() end
+  end"""
+
+
+def parked(name):
+    """The computer comes second, and then its car must stand still. (It was drawn to the middle of the road, and the picture trembled)"""
+    d = run(name, MATCH.replace('if r("state") == 3 then gas[0]:set_value(f % 40 < 6 and 1 or 0) end', PARK).replace('A.gate_at, 30', 'A.gate_at, 90'), 1600, solo=True)
+    a = (d / "log.txt.at").read_text().split()
+    same = max(map(a.count, set(a)))
+    return len(a) == 200 and same > 160, f"the computer's car, home second, is in one place in {same} of {len(a)} frames"      # (the rest are crossed)
 
 
 def match(name, **kw):
@@ -112,7 +141,7 @@ def match(name, **kw):
 
 if __name__ == "__main__":
     jobs = [("nobody", straight, {}), ("right", lambda n: one(n, "20, 0"), {}), ("left", lambda n: one(n, "0, -20"), {}), ("both", both, {}), ("back", back, {}),
-            ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {})]
+            ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {}), ("patience", patience, {}), ("parked", parked, {})]
     with ThreadPoolExecutor(7) as ex:
         res = list(ex.map(lambda j: j[1](j[0], **j[2]), jobs))
     for j, (ok, t) in zip(jobs, res):

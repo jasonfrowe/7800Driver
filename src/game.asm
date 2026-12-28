@@ -121,25 +121,16 @@ inputs
     eor #$FF
     and joy
     sta joyhit
-    and #$40                ; SELECT: on the title, NORMAL or HARD. Then it turns the wheel's direction round
+    and #$40                ; SELECT, on the title: NORMAL or HARD
     beq .nosel
     lda state
-    bne .rev
+    bne .nosel
     lda hard
     eor #1
     sta hard
     lda #SFX_BEEP
     jsr sfx
     jsr title_text
-    jmp .nosel
-.rev
-    lda rev
-    eor #1
-    sta rev
-    lda #SFX_BEEP
-    jsr sfx
-    lda #ROW_REV
-    jsr say
 .nosel
     lda haspad
     beq .joy
@@ -148,12 +139,7 @@ inputs
     lda wcentre,x
     sec
     sbc pval,x
-    ldx rev
-    beq .r1
-    jsr neg
-.r1
-    sta wpos
-    cmp #0                  ; (the flags were rev's)
+    sta wpos                ; (the flags are still the SBC's)
     bmi .neg
     cmp #LOCK+1
     bcc .x3
@@ -247,6 +233,9 @@ drive
     lda state
     cmp #ST_OVER
     bcs .coast
+    ldx me
+    lda done,x
+    bne .coast
     endif
     lda autop
     if TWO                  ; the computer takes it easy
@@ -316,9 +305,8 @@ drive
     beq .steer
     if TWO
     lda state
-    cmp #ST_RACE
-    bne .pull
-    jmp .move               ; (ai has steered)
+    beq .pull               ; (the title)
+    jmp .move               ; (ai has steered. And once it's home it keeps its line: pulled to the middle at a standstill, the picture trembled)
 .pull
     endif
     ; it finds the middle by itself, and shows its wheel turned

@@ -1,14 +1,14 @@
 ; ===========================================================================
-; What's kept on a SaveKey, or an AtariVox, in the second port: the high scores and
-; the wheel's direction. Without one they last until the power goes off.
+; What's kept on a SaveKey, or an AtariVox, in the second port: the high scores.
+; Without one they last until the power goes off.
 ;
-; 29 bytes at SV_ADDR: "D1", the scores, the direction, and a checksum. (Mega Racer
+; 29 bytes at SV_ADDR: "D1", the scores, a byte that's not used now, and a checksum. (Mega Racer
 ; 7800 has $7A40-$7A7F, Sheepdog $7A00-$7A3F, Cosmic Arc II $7400-$79FF.)
 ; ===========================================================================
 
 SV_ADDR = $7A80
 SV_LEN  = 29
-SV_HS   = 26                ; hs_l, hs_h, hs_n, rev, as they are in RAM
+SV_HS   = 26                ; hs_l, hs_h, hs_n and that byte, as they are in RAM
 
     include "i2c7800.inc"   ; Alex Herbert's AtariVox driver, for the 7800 by Mike Saarna
 

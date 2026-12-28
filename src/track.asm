@@ -368,9 +368,14 @@ seg_make
     ldy g_i
     lda sections,y
     bne .sec
+    if TWO                  ; past the end: the list again, which begins with the gate
+    tay
+    lda sections
+    else
     lda #255                ; past the end: straight on
     sta g_left
     bne .in
+    endif
 .sec
     sta g_left
     lda sections+1,y

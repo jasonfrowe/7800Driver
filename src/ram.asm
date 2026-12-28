@@ -183,7 +183,7 @@ VARS2_END = .
 hs_l        ds 5    ; high scores
 hs_h        ds 5
 hs_n        ds 15
-rev         ds 1    ; the wheel's direction
+            ds 1    ; (what's on the SaveKey has a byte here that was the wheel's direction: kept so that old scores can be read)
 ; $2140-$2198: the sound's, below the stack
 VARS3_END = .
     if . > $2140
@@ -260,7 +260,10 @@ eng2_v      ds 2
 skid2       ds 2
 btn         ds 2    ; $10: the button's down
 human       ds 2    ; there's somebody at this wheel
-won         ds 1
+won         ds 1    ; the first one home, 1 or 2
+done        ds 2    ; this one's home, and rolls to a stop
+race_t      ds 2    ; steps since GO: 30 a second
+after       ds 1    ; since the first was home, in fours
 ai_cap      ds 1    ; the computer's car: how fast it cares to go
 ai_lane     ds 1    ; where it wants to be, 0 to 2
 ai_t        ds 1    ; steps until it looks at the road again

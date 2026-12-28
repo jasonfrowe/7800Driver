@@ -88,9 +88,9 @@ def lost(out, joy, pad):
 
 
 def through(out):
-    q = Script().tap("Select").do(5).expect("hard", 1).tap("Select").do(5).expect("hard", 0).expect("rev", 0).tap()
+    q = Script().tap("Select").do(5).expect("hard", 1).tap("Select").do(5).expect("hard", 0).tap()
     q.do(230).expect("state", RACE).expect("stage", 0).expect("round", 0)
-    q.tap("Select").do(5, "snap").expect("rev", 1).tap("Select").do(5).expect("rev", 0).expect("hard", 0).do(1, f"press {BTN}").do(200)
+    q.tap("Select").do(5, "snap").expect("hard", 0).do(1, f"press {BTN}").do(200)
     for n in range(1, 8):                       # from 60 segments before each gate, on into the next stage
         q.poke(1, "px", 0, 0, 0).poke(1, "gate_at", 90, 1).poke(0, "pos", 0, 0, 30, 1).poke(0, "timer", 20).poke(0, "speed", 0, 40)
         for _ in range(32):                     # held in the middle, so that no bend throws it off
