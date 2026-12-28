@@ -46,6 +46,8 @@ playing it:
    that's gone from both cartridges. Its byte on the SaveKey stays, unused, so that old scores can still be read.) A difficulty switch was the port's idea, but the a7800 has it at A unless told otherwise. Palm Coast has seven cars from the second round on, not nine, on NORMAL too: 14 to 18% of its pictures
    are late now, and 25 to 44% were. One table of scores for both. Jason, on the console: "hard mode is good", and it's
    smooth enough. The title's words are plainer since: LEVEL: HARD, SELECT TO CHANGE.
+16. In the fog the ground's top line flickered, as Jason had seen on the console: its colour was changed in the middle of the line. Now it waits for the next one's start (`n_row` in `src/main.asm`), with 32 cycles to spare
+   on one side and 60 on the other. Jason: "the flicker is gone".
 
 **So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Then came a two-player mode, a second
 cartridge from the same source: see `docs/TWO_PLAYER.md`. `tools/build.py` makes both. Jason: head to head, traffic for each, a cartridge of its own. It can be
@@ -84,5 +86,5 @@ computer's car, by the players' rules (`docs/TWO_PLAYER.md` has how it drives no
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- 368 bytes are left in the fixed bank, and 345 in the two-player cartridge's (it was 2 and 58 before December 27): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
+- 359 bytes are left in the fixed bank, and 345 in the two-player cartridge's (it was 2 and 58 before December 27): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
   Jason has tried both cartridges on the console, loaded over USB and from the SD card: no issues. The songs and their tables are the biggest thing in the fixed bank, nearly 5K.

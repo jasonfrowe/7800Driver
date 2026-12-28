@@ -311,9 +311,14 @@ n_row
     lda ev_i
     beq *+5
     jmp n_end
-    inc ev_i
+    lda i_far               ; under the mountains, it needn't be exact. In fog there are none, and it has to be a line's start. We're in the middle
+    cmp #CLEAR              ; of the line before, 60 to 70 cycles of its 113 (measured), so there's room for the console to differ
     lda i_road
+    bcs .hidden
+    sta WSYNC
+.hidden
     sta BACKGRND
+    inc ev_i
     txa
     pha
     ldx shown

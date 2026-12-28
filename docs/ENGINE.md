@@ -66,7 +66,7 @@ so a slow picture can use what a quick one left over. That halved the late ones.
 
 `sight` in `tools/stages.py`, `far_k` in the program: the first corner that isn't there, 7 on Foggy Moor and `CLEAR` (25) elsewhere. It goes there by one a picture, so the fog comes in and
 lifts. The perspective puts segment 9 only ten rows under the horizon, so that alone hides little: the road also stops at row `fog_row`, always the same one, or its edge would shake as the
-segments pass. Above it is the last colour of the sky. The mountains stay sunk. From `GHOST` segments on, the road has the mountains'
+segments pass. Above it is the last colour of the sky, and as no mountains hide the change to the ground's, it waits for the start of a line (`n_row`; `tests/fog.py`). The mountains stay sunk. From `GHOST` segments on, the road has the mountains'
 palette. Cars come out of the fog `HIDE` (3) segments nearer than the road's end, so a bend can be seen before they can: from 4 segments, about 0.8 s at full speed, and only a shape
 (the same palette: dark, with red lights) for the first of them.
 

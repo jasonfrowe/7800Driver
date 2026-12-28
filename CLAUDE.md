@@ -21,6 +21,7 @@ python3 tests/drive.py --how flat --hands human  never off the gas: it must go o
 python3 tests/balance.py OUT                    left and right are worth the same, wherever the paddle starts (10 s)
 python3 tests/lost.py OUT                       interrupts lost, as on the real cart: the count must come right (20 s)
 python3 tests/paddles.py OUT                    either wheel with either button (5 s)
+.venv/bin/python tests/fog.py OUT                the ground's top line is steady in the fog (15 s)
 python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
                                                 The two-player cart (docs/TWO_PLAYER.md) is from the same source: after a change to src/, test both
 python3 tests/two.py                            two bots race on all six roads (1 minute). --solo, --slow2 20
@@ -31,7 +32,7 @@ python3 tests/two_paddles.py OUT                each paddle from end to end, thr
 .venv/bin/python tools/make_gif.py              the README's pictures and GIF
 ```
 
-Run `drive.py`, with `--hands human` too, the `--how`s, `balance.py`, `lost.py`, `paddles.py` and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
+Run `drive.py`, with `--hands human` too, the `--how`s, `balance.py`, `lost.py`, `paddles.py`, `fog.py` and `flow.py` after a change to the code (they can run at once), and look at the pictures. They need the
 a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /dev/null`, or it hangs.
 
 ## Where things are
