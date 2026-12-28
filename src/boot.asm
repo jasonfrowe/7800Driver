@@ -66,6 +66,8 @@ display_init
     bpl .b
     else
     jsr dll_two
+    lda #VERSUS             ; player against player, until PAUSE says something else
+    sta hard
     endif
     ldx #ROWLOOP_LEN-1
 .rl

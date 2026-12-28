@@ -266,6 +266,7 @@ eng2_f      ds 2    ; what the engines and tyres sound like, for the NMI
 eng2_v      ds 2
 skid2       ds 2
 btn         ds 2    ; $10: the button's down
+btnhit      ds 2    ; and wasn't at the last step
 human       ds 2    ; there's somebody at this wheel
 won         ds 1    ; the first one home, 1 or 2
 done        ds 2    ; this one's home, and rolls to a stop
@@ -274,7 +275,7 @@ after       ds 1    ; since the first was home, in fours
 ai_cap      ds 1    ; the computer's car: how fast it cares to go
 ai_lane     ds 1    ; where it wants to be, 0 to 2
 ai_t        ds 1    ; steps until it looks at the road again
-hard        ds 1    ; its level: 1 is HARD. PAUSE on the title
+hard        ds 1    ; its level: 0 is NORMAL and 1 HARD, and 2 (VERSUS) is player against player. PAUSE on the title
 wins        ds 2    ; races, of the match
 beside      ds 2    ; this one was alongside the other at its last step
 shove       ds 2    ; and is being pushed, pixels a step

@@ -31,7 +31,7 @@ emu.register_frame_done(function()
   dma = math.max(dma, o:get_value("maria_peak")); over = over + o:get_value("maria_over")
   if snaps[f] then manager:machine().screens[":screen"]:snapshot() end
   local st = r("state")
-  if f == 145 then mem:write_u8(A.stage, first); mem:write_u8(A.hard, tonumber(os.getenv("BOT_HARD") or "0")) end                     -- (a race loads its stage when it's started)
+  if f == 145 then mem:write_u8(A.stage, first); mem:write_u8(A.hard, tonumber(os.getenv("BOT_HARD") or (solo and "0" or "2"))) end                     -- (a race loads its stage when it's started)
   local home = r("done") + 2 * r("done", 1)                             -- (they stay as they are until the next race)
   if st ~= was or home ~= homes or f == last then
     homes = home

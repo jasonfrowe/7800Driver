@@ -10,8 +10,9 @@ ROW_WIN  = 4
 ROW_LOSE = 5
 ROW_JOIN = 6
 ROW_MWIN = 7
-ROW_MLOSE = 9
-ROW_SEL  = 8                ; the computer's level: NORMAL, and 10 is HARD
+ROW_MLOSE = 11
+ROW_SEL  = 8                ; who plays: this and `hard`, 0 to 2. (It's ORed)
+VERSUS   = 2                ; `hard`, when it's player against player
 T_HUD    = 0                ; the rows of text: the top player's two, and the bottom one's
 T_MSG    = 40
 T_HUD2   = 80
@@ -505,24 +506,36 @@ next_road
     beq .nolev
     lda state
     bne .nolev
-    lda hard                ; the computer's level
-    eor #1
-    sta hard
+    ldx hard                ; who plays: two players, or one and the computer on NORMAL, or on HARD
+    inx
+    cpx #VERSUS+1
+    bne .lev
+    ldx #0
+.lev
+    stx hard
     jsr say_level
 .nolev
     lda SWCHA               ; the paddles' buttons: a joystick's right is INPT0's, left INPT1's. 0 is down
-    ldx #0
-    asl
-    bcs .u0
-    ldx #$10
-.u0
-    stx btn+PAD0
-    ldx #0
-    asl
-    bcs .u1
-    ldx #$10
-.u1
-    stx btn+PAD1
+    sta t0
+    ldx #1
+    if PAD0 != 1
+    err
+    endif
+.u
+    lda #0
+    asl t0
+    bcs .up
+    lda #$10
+.up
+    pha
+    eor btn,x
+    sta btnhit,x
+    pla
+    sta btn,x
+    and btnhit,x
+    sta btnhit,x            ; (it's down, and wasn't a step ago)
+    dex
+    bpl .u
     ldx state
     lda st_hi,x
     pha
@@ -1178,7 +1191,7 @@ race_load
 s_wait
     ldx #1
 .w
-    lda btn,x
+    lda btnhit,x            ; (a new press: the one that ended the last race doesn't start this one)
     beq .n
     jsr centre
     jmp race_enter
@@ -1200,19 +1213,28 @@ race_enter
     jsr huds
     jmp light
 
-; s_ready: 3, 2, 1. Whoever hasn't pressed a button by GO is driven by the computer
+; s_ready: 3, 2, 1. Player against player, the second has until GO to press a button, and to have the wheel in the middle.
+; Against the computer, the second button does nothing
     SUBROUTINE
 s_ready
+    lda hard
+    cmp #VERSUS
+    bne .cpu
     ldx #1
 .w
     lda human,x
     bne .n
+    lda st_t
+    cmp #182                ; GO: ready or not
+    beq .in
     lda btn,x
     beq .n
+.in
     jsr centre
 .n
     dex
     bpl .w
+.cpu
     lda st_t
     ldx #0
     cmp #2
@@ -1238,16 +1260,15 @@ s_ready
     sta ai_lane
     lda #30
     sta ai_t
-    INK INK1                ; and it says who that is
-    lda human
+    lda human               ; and it says who that is
     bne .p2
-    AT txt+T_HUD+1
-    TXT s_cpu
+    lda #<[txt+T_HUD+1]
+    jsr say_cpu
 .p2
     lda human+1
     bne .p1
-    AT txt+T_HUD2+1
-    TXT s_cpu
+    lda #<[txt+T_HUD2+1]
+    jsr say_cpu
 .p1
     lda i_song
     jsr mus_play
@@ -1462,8 +1483,8 @@ clock
 s_home
     lda st_t+1
     beq .on
-    lda btn                 ; again
-    ora btn+1
+    lda btnhit              ; again. (A new press: the second one home has the gas on)
+    ora btnhit+1
     beq .on
 next_race
     ldx #1                  ; the next race: a new match, if this one's won
@@ -1486,11 +1507,9 @@ next_race
 ; The text
     SUBROUTINE
 say_level
-    ldx #ROW_SEL
     lda hard
-    beq .lv
-    ldx #ROW_SEL+2
-.lv
+    ora #ROW_SEL
+    tax
     lda #T_MSG2
     bne msg
 say2                        ; message X to both
@@ -1544,8 +1563,8 @@ msg                         ; message X in the middle of the row at txt + A
     lda sp
     ldy sp+1
     jmp print
-msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9,<m10
-msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9,>m10
+msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9,<m10,<m11
+msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9,>m10,>m11
 
 huds                        ; what stays in the two rows
     ldx #0
@@ -1558,19 +1577,21 @@ huds                        ; what stays in the two rows
     lda #0
     sta msg_t
     INK INK1
-    AT txt+T_HUD+1
-    TXT s_p
-    AT txt+T_HUD2+1
-    TXT s_p
-    AT txt+T_HUD+35
-    TXT s_kmh
-    AT txt+T_HUD2+35
-    TXT s_kmh
+    lda #<[txt+T_HUD+1]
+    jsr say_p
+    lda #<[txt+T_HUD2+1]
+    jsr say_p
+    lda #<[txt+T_HUD+35]
+    jsr say_kmh
+    lda #<[txt+T_HUD2+35]
+    jsr say_kmh
     INK INK2
-    AT txt+T_HUD+8
+    lda #<[txt+T_HUD+8]
+    jsr text_at
     lda #1
     jsr digit
-    AT txt+T_HUD2+8
+    lda #<[txt+T_HUD2+8]
+    jsr text_at
     lda #2
     jsr digit
 stars                       ; one for each race won
@@ -1596,6 +1617,31 @@ stars                       ; one for each race won
     bne .st
     rts
 STAR = INK2+10              ; *
+
+say_p
+    jsr text_at
+    lda #<s_p
+    ldy #>s_p
+    jmp print
+say_kmh
+    jsr text_at
+    lda #<s_kmh
+    ldy #>s_kmh
+    jmp print
+say_cpu
+    jsr text_at
+    INK INK1
+    lda #<s_cpu
+    ldy #>s_cpu
+    jmp print
+text_at                     ; the next text goes to A, in txt's page
+    sta dst
+    lda #>txt
+    sta dst+1
+    rts
+    if >txt != >[txt+T_MSG2+39]
+    err
+    endif
 
 ; hud_step: once a picture; a part each time
     SUBROUTINE
@@ -1641,10 +1687,7 @@ hud_show                    ; for the one whose half is being drawn: they take t
     lda t4
     clc
     adc #<[txt+31]
-    sta dst
-    lda #>[txt+31]
-    adc #0
-    sta dst+1
+    jsr text_at
     lda speed
     sta M_A
     lda speed+1
@@ -1662,10 +1705,7 @@ hud_show                    ; for the one whose half is being drawn: they take t
     lda t4
     clc
     adc #<[txt+11]
-    sta dst
-    lda #>[txt+11]
-    adc #0
-    sta dst+1
+    jsr text_at
     ldy won                 ; when it's over the second may roll further than the first
     beq .racing
     dey

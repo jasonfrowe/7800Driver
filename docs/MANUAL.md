@@ -115,16 +115,16 @@ There's a second cartridge, `7800_Driver_2P.a78`, for a race between two on a sp
 
 ![Two players](two_player.png)
 
-1. **SELECT** picks the road, and you hear its tune.
-2. Turn your wheel to the middle and **press your button**. 3, 2, 1, GO! The other player has until GO to press theirs. If nobody does, the computer drives that car.
-   **PAUSE** on the title sets how well: NORMAL waits for you and is for practice, and HARD doesn't. It drives as you have to, with a wheel and the gas, and gets home in about 1:07.
+1. **SELECT** picks the road, and you hear its tune. **PAUSE** picks who plays: PLAYER VS PLAYER, PLAYER VS CPU (NORMAL) or PLAYER VS CPU (HARD).
+2. Turn your wheel to the middle and **press your button**. 3, 2, 1, GO! The other player has until GO to press theirs: at GO, wherever their wheel is counts as the middle.
+   Against the computer, whoever presses first gets their own car, and the computer has the other. NORMAL waits for you and is for practice, and HARD doesn't: it drives as you have to, with a wheel and the gas, and gets home in about 1:07.
 3. **Player 1** has the red car, in the top half. **Player 2** has the blue one, in the bottom half. (The wrong way round? Swap paddles.) The traffic is yellow, and you both meet the same cars.
 
 **To win a race**, be first through the gate, or get so far ahead that the other's out of the race: about 17 seconds at full speed. There's no score, and no clock to beat.
 
 **Your clock** runs below your speed, and stops when you're through the gate, to a tenth of a second. Second place gets a time too: keep driving, you have 30 seconds. (A race that's won by a big lead has no times.)
 
-**Two races win the match.** The stars by your place are the races you've won. When both cars are home, wait a moment and press a button for the next road.
+**Two races win the match.** The stars by your place are the races you've won. When both cars are home, wait a moment and press a button: that brings up the next road, and another press starts the race.
 
 **Side by side, you can shove**: steer into the other car and it goes sideways, onto the grass or into the traffic. If you both lean in, you bounce off each other. Running into the *back* of the
 other car is a bump, and it's you who pays for it. Bends, bumps and crashes are as they are for one.

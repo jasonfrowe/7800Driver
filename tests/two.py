@@ -42,7 +42,8 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "build/two"))
     a = ap.parse_args()
     os.environ["BOT_SLOW1"] = str(a.slow1)
-    os.environ["BOT_HARD"] = str(int(a.hard))
+    if a.solo:                                                             # (or it's player against player: 2)
+        os.environ["BOT_HARD"] = str(int(a.hard))
     stages = [a.stage - 1] if a.stage else range(6)
     snaps = [int(x) for x in a.snaps.split(",") if x]
     with ThreadPoolExecutor(6) as ex:

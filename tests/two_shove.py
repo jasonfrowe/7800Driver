@@ -54,7 +54,12 @@ assert lua.count(END) == 1
 def run(name, add, frames, **kw):
     d = out / name
     d.mkdir(parents=True, exist_ok=True)
-    bot = lua.replace('os.getenv("BOT_HARD") or "0"', f'"{int(kw.pop("hard", 0))}"')
+    bot = lua
+    if "hard" in kw:
+        kw["edit"] = [('os.getenv("BOT_HARD")', f'"{kw.pop("hard")}"')]
+    for a, b in kw.pop("edit", ()):
+        assert a in bot
+        bot = bot.replace(a, b)
     (d / "bot.lua").write_text(bot.replace(END, add.replace("\n  if snaps[f] then", "") + END))
     two.race(d, kw.pop("stage", 0), frames, lua=d / "bot.lua", **kw)
     return d
@@ -132,20 +137,57 @@ def parked(name, **kw):
     return len(a) == 200 and same > 160, f"the computer's car, home second, is in one place in {same} of {len(a)} frames"      # (the rest are crossed)
 
 
-LEVEL = """
+MODES = """
   if not pause then for _, port in pairs(manager:machine():ioport().ports) do for n, field in pairs(port.fields) do if n == "Pause" then pause = field end end end end
-  pause:set_value((f % 200 >= 100 and f % 200 < 106) and 1 or 0)
-  said = said or io.open(os.getenv("BOT_OUT") .. ".level", "w")
-  if f % 200 == 150 then said:write(r("state"), " ", r("hard"), "\\n") said:flush() end"""
+  pause:set_value((f >= 100 and f % 100 < 6) and 1 or 0)
+  said = said or io.open(os.getenv("BOT_OUT") .. ".mode", "w")
+  if f % 100 == 50 then said:write(r("state"), " ", r("hard"), "\\n") said:flush() end"""
 
 
-def level(name):
-    """PAUSE on the title changes the computer's level, and in a race it doesn't. (The bot sets it to 0 at 145, and starts at 160)"""
-    d = run(name, LEVEL, 1000, solo=True)
-    a = [tuple(map(int, x.split())) for x in (d / "log.txt.level").read_text().splitlines()]
-    d = run(name + "2", LEVEL.replace("f % 200", "(f - 53) % 200"), 1000, solo=True)       # pressed at 153
-    b = [tuple(map(int, x.split())) for x in (d / "log.txt.level").read_text().splitlines()]
-    return {x[1] for x in a if x[0] == 2} == {0} and {x[1] for x in b if x[0] == 2} == {1}, f"PAUSE on the title or not, state and level: {b}, {a}"
+def modes(name):
+    """PAUSE on the title: player against player, the computer on NORMAL, on HARD, and round again. In a race it does nothing"""
+    d = run(name, MODES, 1300, solo=True, edit=[("f >= 150", "f >= 710"), ("mem:write_u8(A.hard", "tostring(A.hard"), ], snaps=(90, 190, 290, 390))
+    a = [tuple(map(int, x.split())) for x in (d / "log.txt.mode").read_text().splitlines()]
+    a = a[1:]                                                             # (the power's just on)
+    return [x[1] for x in a[:6]] == [2, 0, 1, 2, 0, 1] and all(x[0] == 0 for x in a[:6]) and a[-1][0] == 2 and {x[1] for x in a[6:]} == {2}, f"PAUSE, state and mode: {a}"
+
+
+WHO = """
+  if r("state") == 2 then
+    t = (t or 0) + 1
+    if t <= 60 then
+      said = said or io.open(os.getenv("BOT_OUT") .. ".who", "w")
+      said:write(own(0, "autop"), " ", own(1, "autop"), "\\n") said:flush()
+    end
+  end"""
+
+
+def who(name, want, **kw):
+    """Whose cars the computer drives"""
+    d = run(name, WHO, 700, **kw)
+    a = (d / "log.txt.who").read_text().splitlines()
+    most = max(set(a), key=a.count)                                       # (some are crossed)
+    return most in want, f"driven by the computer, 1 and 2: {most}"
+
+
+AGAIN = """
+  if r("state") == 3 then t = t or 0 end
+  if t then
+    t = t + 1
+    local on = t < 400 or t > 430 and t < 700 or t > 730 and t < 760
+    gas[0]:set_value(on and 1 or 0) gas[1]:set_value(0)
+    if t == 390 or t == 420 or t == 690 or t == 720 or t == 760 then
+      said = said or io.open(os.getenv("BOT_OUT") .. ".again", "w")
+      said:write(r("state"), " ") said:flush()
+    end
+  end"""
+
+
+def again(name):
+    """After a race: a button that's still down does nothing, a press goes to the title and no further, and another starts the race"""
+    d = run(name, MATCH.split("\n  if r(\"state\") == 3")[0] + AGAIN, 1700)
+    a = (d / "log.txt.again").read_text().split()
+    return a == ["3", "3", "0", "0", "1"], f"held from the race, let go, held again, let go, pressed: states {' '.join(a)}"
 
 
 def match(name, **kw):
@@ -159,7 +201,8 @@ def match(name, **kw):
 
 if __name__ == "__main__":
     jobs = [("nobody", straight, {}), ("right", lambda n: one(n, "20, 0"), {}), ("left", lambda n: one(n, "0, -20"), {}), ("both", both, {}), ("back", back, {}),
-            ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {}), ("patience", patience, {}), ("parked", parked, {}), ("parked hard", parked, {"hard": 1}), ("level", level, {})]
+            ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {}), ("patience", patience, {}), ("parked", parked, {}), ("parked hard", parked, {"hard": 1}), ("modes", modes, {}),
+            ("alone", lambda n: who(n, ("0 0",), solo=True, hard=2), {}), ("two against the computer", lambda n: who(n, ("0 1", "1 0"), hard=0), {}), ("again", again, {})]
     with ThreadPoolExecutor(7) as ex:
         res = list(ex.map(lambda j: j[1](j[0], **j[2]), jobs))
     for j, (ok, t) in zip(jobs, res):

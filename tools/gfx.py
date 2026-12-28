@@ -491,9 +491,10 @@ if TWO:
             'm5': 'YOU LOSE  RACES 0-0',
             'm6': 'PRESS TO RACE   SELECT: ANOTHER ROAD',
             'm7': 'YOU WIN THE MATCH!  0-0',
-            'm9': 'YOU LOSE THE MATCH  0-0',
-            'm8': 'COMPUTER: NORMAL   PAUSE TO CHANGE',
-            'm10': 'COMPUTER: HARD     PAUSE TO CHANGE',        # (as long as the other, which it's written over)
+            'm11': 'YOU LOSE THE MATCH  0-0',
+            'm8': 'PLAYER VS CPU (NORMAL)   PAUSE: CHANGE',     # (these three are as long as each other: they're written over each other)
+            'm9': 'PLAYER VS CPU (HARD)     PAUSE: CHANGE',
+            'm10': 'PLAYER VS PLAYER         PAUSE: CHANGE',
             's_first': '1ST', 's_second': '2ND',
             's_p': 'PLAYER', 's_cpu': 'COMPUTER',
             's_kmh': 'KM/H'}

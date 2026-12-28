@@ -12,14 +12,16 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 ## Playing it
 
 - The title is the road itself. **SELECT** changes the road (six of them), and its tune plays.
-- **Press your button** with the wheel in the middle: that starts 3, 2, 1. The other player has until GO to press theirs. If nobody does, the computer drives that car: see below.
+- **Press your button** with the wheel in the middle: that starts 3, 2, 1. The other player has until GO to press theirs. If they don't, where their wheel is at GO is the middle.
+  Against the computer, the first to press has their own car and the other button does nothing.
 - Player 1's car is red, in the top half; player 2's is blue, in the bottom half. Traffic is yellow. A car the computer drives says COMPUTER.
 - Player 1 has the paddle at INPT1 with the button at SWCHA's bit 6, as on Jason's console: the other way round, the players were swapped. `PAD0` and `PAD1` in `src/ram.asm` say so.
   (The emulator calls that one the second.)
 - Into the back of the other car: a bump, as any other, and it gives them a push.
 - **Side by side you shove each other** across the road, each 3 to 10 pixels in the first step and less in each after it: the harder for how far the other's wheel is turned towards you. It costs no speed.
 - A wreck, or a car that's slower than 50 km/h, can be driven through from behind, or nobody could get away from it.
-- **PAUSE** on the title changes the computer's level: NORMAL or HARD.
+- **PAUSE** on the title goes round PLAYER VS PLAYER (as it is when the power comes on), PLAYER VS CPU (NORMAL) and PLAYER VS CPU (HARD): `hard` is 2, 0 and 1. It used to change only the computer's level, and the computer
+  drove for whoever hadn't pressed by GO; Jason wanted it more obvious.
 - **The computer's car**, on NORMAL, goes by the same rules: it slows down for bends, sees some cars too late and bumps into them, or into you, and can be shoved. It's slower when it's ahead and a little faster when it's behind,
   so that the race is close, but never as fast as you can go (`ai`, and its numbers `AI_`..., in `src/two.asm`).
 - **On HARD** it has a wheel and the gas, and nothing else: `ai` sets `steer` and `joy`, and then `drive` does with them what it does with a player's, tyres, slides, scenery and all. It isn't slowed when it's ahead
@@ -32,9 +34,9 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 - **The ground's top** is under the mountains, so its colour may change in the middle of a line (`.now` in `n_row`). In the fog there are none, and that flickered, on the console too: there it waits for the line's start.
 - **The gate** stands where the race ends: when a stage's list runs out it's read again from its start, which is the gate, so there's a road with scenery behind it too (`seg_make`).
 - A computer's car that's home keeps its line. Drawn to the middle of the road at a standstill, near rows and far ones moved at different times, and its picture trembled.
-- **The best of three**: a star for each race won. After the finish a button goes on to the next road. RESET starts a new match.
+- **The best of three**: a star for each race won. After the finish a button goes on to the next road, on the title, and another press starts the race. Both have to be new presses (`btnhit`): one press used to do it all. RESET starts a new match.
 
-`TWO=1 tools/play.sh` plays it in the emulator: the mouse is player 1's paddle, and the computer has the other car.
+`TWO=1 tools/play.sh` plays it in the emulator: the mouse is player 1's paddle. PAUSE gives the computer the other car.
 
 ## How it's made
 
@@ -73,4 +75,4 @@ With `--solo` (and `--hard`) the computer drives. On NORMAL it won 7 of 18 races
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 8 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 18 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.
