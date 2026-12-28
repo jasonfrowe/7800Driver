@@ -721,9 +721,9 @@ add
 
     endif
 ; ---------------------------------------------------------------------------
+    if TWO == 0             ; (two.asm has its own)
     SUBROUTINE
 traffic
-    if TWO == 0
     lda chain_t
     beq .nc
     dec chain_t
@@ -732,7 +732,6 @@ traffic
     lda #0
     sta chain
 .nc
-    endif
     lda round               ; lane changes: the further we get, the more. 24 in 256 steps, and 12 more a stage
     beq .r0
     lda #NSTAGE
@@ -759,10 +758,6 @@ traffic
     sta cstep
     jsr neg
     sta cstepl
-    if TWO
-    ldx carhi               ; (that one's the other player)
-    dex
-    else
     lda round               ; Palm Coast is the slowest to draw, and with nine a third of its pictures were late: so seven there
     beq .many
     lda stage
@@ -780,7 +775,6 @@ traffic
     dex
 .cars
     stx cars
-    endif
 .car
     ; its speed, less ours
     sec
@@ -866,17 +860,12 @@ traffic
 .gone
     jsr car_new
 .next
-    if TWO
-    cpx carlo
-    beq .r
-    dex
-    else
     dex
     bmi .r
-    endif
     jmp .car
 .r
     rts
+    endif
 
 ; change: car X goes to the next lane, if there's room. From the middle one, it's likely to be ours
     SUBROUTINE
@@ -921,7 +910,7 @@ change
 .fair
     stx t5
     if TWO
-    ldy carhi
+    ldy #RIVAL
     else
     ldy cars
     endif
@@ -940,14 +929,7 @@ change
     bcc .r                  ; there's one there
 .n
     dey
-    if TWO
-    bmi .free
-    cpy carlo
-    bcs .o
-.free
-    else
     bpl .o
-    endif
     lda t4
     sta car_to,x
     ldy t3
@@ -1007,7 +989,16 @@ touch                       ; car X is right in front of us
     lsr                     ; into the back of it: we drop to half its speed, and it's pushed on
     tay
     lda #$58
+    if TWO
+    clc
+    adc pos+1
+    sta ab_l,x
+    lda pos+2
+    adc #0
+    sta ab_h,x
+    else
     sta car_l,x
+    endif
     tya
 bumped                      ; (into something low, too. A: the speed that's left)
     sta speed+1
@@ -1030,10 +1021,7 @@ bumped                      ; (into something low, too. A: the speed that's left
 .r
     rts
 
-    if TWO
-passed
-    rts
-    else
+    if TWO == 0
     SUBROUTINE
 passed                      ; car X: 100 points, times the passes in a row; twice that if it was close
     lda crash

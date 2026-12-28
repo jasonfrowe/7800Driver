@@ -297,7 +297,7 @@ bucket
     dex
     bpl .c
     if TWO
-    ldx carhi
+    ldx #RIVAL
     else
     ldx cars
     endif
@@ -333,14 +333,7 @@ bucket
     sta pt_car,y
 .no
     dex
-    if TWO
-    bmi .r
-    cpx carlo
-    bcs .car
-.r
-    else
     bpl .car
-    endif
     rts
 
 ; car_draw: car X, past corner kk
@@ -544,7 +537,7 @@ car_draw
     cpy #I_TRUCK
     bcs .draw
     ldx t7
-    cpx carhi
+    cpx #RIVAL
     bne .draw
     and #$1F
     ldx me

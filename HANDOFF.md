@@ -62,6 +62,7 @@ screen tremble after it: both done. Jason, on the console: the gates look good, 
 the ground's top line flickered; it now waits for a line's start (`.now` in `n_row`). Jason: "fixed". Then the last from the port's list: HARD for the
 computer's car, with PAUSE on the title. It drives by the players' rules (`docs/TWO_PLAYER.md`). Jason, on the console: 60 to 64 s
 a race, too fast; make it 66 to 68. It paces itself by the clock now. Jason: "this is good". More times of Jason's, road by road, are to come.
+Then the traffic both share (`docs/TWO_PLAYER.md`, `tests/two_cars.py`), so that shoving somebody into a car is fair. Jason, on the console: "this is very good and I'm happy with the results".
 
 ## What has been checked, in the emulator
 
@@ -90,5 +91,5 @@ a race, too fast; make it 66 to 68. It paces itself by the clock now. Jason: "th
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- 359 bytes are left in the fixed bank, and 31 in the two-player cartridge's (it was 2 and 58 before December 27): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
+- 359 bytes are left in the fixed bank, and 8 in the two-player cartridge's (it was 2 and 58 before December 27): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
   Jason has tried both cartridges on the console, loaded over USB and from the SD card: no issues. The songs and their tables are the biggest thing in the fixed bank, nearly 5K.

@@ -48,9 +48,10 @@ emu.register_frame_done(function()
       local best, bestc = 0, 1e9
       for _, lane in ipairs({-58, 0, 58}) do
         local c = math.abs(lane - px) * .6 + math.abs(lane) * .1
-        for i = p * 6, p * 6 + 5 do
-          local h = s8(r("car_h", i))
-          if h >= 0 and h < 9 and math.abs(s8(r("car_x", i)) - lane) < 50 then c = c + 900 / (h + 1) end
+        for i = 0, 8 do                                                -- (the last is the other player)
+          local h = s8(((i < 8 and r("ab_h", i) or own(1 - p, "pos", 2)) - seg) % 256)
+          local x = i < 8 and s8(r("car_x", i)) or s16(own(1 - p, "px", 1), own(1 - p, "px", 2))
+          if h >= 0 and h < 9 and math.abs(x - lane) < 50 then c = c + 900 / (h + 1) end
         end
         if c < bestc then best, bestc = lane, c end
       end

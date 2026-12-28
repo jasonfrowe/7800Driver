@@ -1,7 +1,7 @@
 # Two players
 
 A race, head to head, on a split screen: `python3 tools/build.py` makes `build/7800_Driver_2P.a78`, a cartridge of its own, beside the one-player one (`--two`: only this). The first through the gate wins,
-or the first to be 200 segments ahead. Each has a paddle of the one pair in the left port, traffic of their own, and sees the other's car.
+or the first to be 200 segments ahead. Each has a paddle of the one pair in the left port, and sees the other's car and the same traffic.
 
 ![Two players](two_player.png)
 
@@ -41,8 +41,11 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 One source makes both cartridges: `TWO` is 1 or 0 (`tools/build.py`), and the one-player cartridge is the same, byte for byte, as without any of this. What's only for two is in `src/two.asm`. Pictures of
 half the height are in `src/gen2` (`tools/build.py --two --assets`).
 
-- **State**: `drive`, `traffic`, `road` and the rest know of one player. `steer` to `autop` in the zero page, and `own2` on, are whoever's turn it is, and `swap_me` changes them for the other's. The cars are two
-  sets of six in the same tables (`carlo` to `carhi`), and the last of each is the other player's car, put there by `rival`.
+- **State**: `drive`, `traffic`, `road` and the rest know of one player. `steer` to `autop` in the zero page, and `own2` on, are whoever's turn it is, and `swap_me` changes them for the other's. The cars'
+  distances (`car_l`, `car_h`) are from whoever's turn it is: `rel` works them out, and `rival` puts the other player's car last in the tables.
+- **The traffic is shared**: eight cars, with their places on the road in `ab_h`, `ab_l` and `ab_f`, moved once a step (`traffic`). Whoever has fewer than four (`AHEAD`) in the 24 segments ahead gets one that neither needs, put
+  where neither can see it come (`car_new`). So near each other they have the same cars, and far apart each has some. A car that comes up behind somebody slow waits out of sight until its way is clear. None changes
+  lanes within 4 segments of either. Ten cars, five ahead, was more than there had been and cost a picture a second. Jason's rule: with different traffic the two shouldn't bump, with the same they should.
 - **The screen**, 243 lines: 10 blank; the top player's two rows of text; 30 of sky; 32 rows of road; 2 black; 30 of sky; 32 rows; the bottom player's text; 11 blank. That's the 64 rows of road there always were. The bottom
   one's text is below the road, not above it, for the paddles' sake:
 - **The paddles** are timed by an interrupt every four lines. With nothing but sky in the middle of the screen, they go on evenly through it. `tests/two_paddles.py` turns each from end to end.
@@ -70,4 +73,4 @@ With `--solo` (and `--hard`) the computer drives. On NORMAL it won 7 of 18 races
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 31 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 8 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.

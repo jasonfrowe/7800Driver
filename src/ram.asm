@@ -103,8 +103,6 @@ autop       ds 1
 OWN_N = . - steer
 me          ds 1    ; whose they are now, 0 or 1
 vbase       ds 1    ; the bottom row of that one's half of the screen: 32 or 0
-carlo       ds 1    ; the cars: the first and the last
-carhi       ds 1
     endif
 state       ds 1
 st_t        ds 2
@@ -226,7 +224,8 @@ pt_car      ds KMAX+2 ; the first car past it, + 1
 VARS4A_END = .
 
     if TWO
-NCAR = 12           ; five each, and the other player's
+NCAR = 9            ; eight for both, and the other player's
+RIVAL = NCAR-1
     else
 NCAR = 9
     endif
@@ -235,7 +234,13 @@ HURT = 24           ; steps without the gas after a bump: 0.8 s
 cars        ds 1    ; the last one that's in use: 5 to 8
 early       ds 1    ; the next picture's step has been taken already
 swap        ds 1    ; how likely a lane change is
+    if TWO                  ; where they are on the road: 1/65536 segment, 1/256, segments (the low byte)
+ab_f        ds RIVAL
+ab_l        ds RIVAL
+ab_h        ds RIVAL
+    else
 car_f       ds NCAR ; how far ahead: 1/65536 segment, 1/256, segments (signed)
+    endif               ; (for two, how far ahead of the one whose turn it is: rel)
 car_l       ds NCAR
 car_h       ds NCAR
 car_vl      ds NCAR
@@ -244,7 +249,9 @@ car_x       ds NCAR ; pixels from the middle at the screen's edge, signed
 car_to      ds NCAR ; where it's going
 car_kind    ds NCAR ; 0 a car 1 a lorry; 128: the other palette
 car_next    ds NCAR
+    if TWO == 0
 car_past    ds NCAR ; we've passed it
+    endif
 
     if TWO
 ev_c        ds 16   ; what the interrupts do down the screen, 8 for each buffer: how many to this one (0: at once, after the last),

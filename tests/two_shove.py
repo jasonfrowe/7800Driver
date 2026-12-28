@@ -16,7 +16,7 @@ two.NAMES += ["shove", "beside", "wins", "autop"]
 SHOVE = """
   if r("state") == 2 then
     t = (t or 0) + 1
-    for i = 0, 11 do if i % 6 ~= 5 then mem:write_u8(A.car_h + i, 60) end end
+    for i = 0, 7 do mem:write_u8(A.ab_h + i, (own(0, "pos", 2) + 60) % 256) end
     for p = 0, 1 do
       gas[p]:set_value(1)
       mem:write_u8(A.wcentre + p, (r("pval", p) + ((t > 100 and t < 160) and ({TURN})[p + 1] or 0)) % 256)

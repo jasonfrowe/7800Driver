@@ -17,7 +17,7 @@ T_MSG    = 40
 T_HUD2   = 80
 T_MSG2   = 120
 T_CLOCK  = 33               ; the clock's place in the messages' rows, which only go that far
-SET      = NCAR/2
+AHEAD    = 4                ; how many cars each has ahead: the same ones, when they're near each other
 DIVWAIT  = 23               ; x 5 cycles
 DIVIDER  = $40              ; in ev_w
 MATCH    = 2                ; races won, and it's over: the best of three
@@ -50,19 +50,26 @@ who                         ; A's the one whose turn it is
     tax
     lda who_row,x
     sta vbase
-    lda who_lo,x
-    sta carlo
-    clc
-    adc #SET-1
-    sta carhi
     rts
 who_row .byte 32,0
-who_lo  .byte 0,SET
 
-; rival: the other player's car, as the last of our cars
+; rel: how far each car is from the one whose turn it is
     SUBROUTINE
+rel
+    ldx #RIVAL-1
+.c
+    sec
+    lda ab_l,x
+    sbc pos+1
+    sta car_l,x
+    lda ab_h,x
+    sbc pos+2
+    sta car_h,x
+    dex
+    bpl .c
+; rival: and the other player's car, as the last of them
 rival
-    ldx carhi
+    ldx #RIVAL
 POS = pos - steer
 PXX = px - steer
     sec
@@ -107,7 +114,132 @@ PXX = px - steer
     sta car_vh,x
     lda #0
     sta car_kind,x
-    sta car_past,x
+    rts
+
+; traffic: eight cars for both. They move once a step, and then each player sees how far they are, and meets them. One that neither can use, being
+; behind them or far off, goes where neither sees it come, ahead of whoever has too few
+    SUBROUTINE
+traffic
+    lda stage               ; lane changes: 24 in 256 steps, and 12 more a stage
+    asl
+    asl
+    sta swap
+    asl
+    adc swap
+    adc #24
+    sta swap
+    lda me
+    bne .moved
+    ldx #RIVAL-1
+.car
+    lda car_vl,x
+    asl
+    sta t0
+    lda car_vh,x
+    rol
+    sta t1
+    clc
+    lda ab_f,x
+    adc t0
+    sta ab_f,x
+    lda ab_l,x
+    adc t1
+    sta ab_l,x
+    bcc .same
+    inc ab_h,x
+.same
+    lda car_to,x            ; on its way to another lane? (They're 62 apart: there's no overflow)
+    sec
+    sbc car_x,x
+    beq .steady
+    bmi .lt
+    cmp #3                  ; 3 pixels a step
+    bcc .mv
+    lda #3
+    bcs .mv
+.lt
+    cmp #256-3
+    bcs .mv
+    lda #256-3
+.mv
+    clc
+    adc car_x,x
+    sta car_x,x
+.steady
+    dex
+    bpl .car
+.moved
+    jsr rel
+    lda #0
+    sta t6                  ; how many are ahead of us,
+    lda #$FF
+    sta t7                  ; and one that's to spare
+    ldx #RIVAL-1
+.c
+    lda car_h,x
+    clc
+    adc #1
+    cmp #25
+    bcs .far
+    inc t6
+    cmp #15                 ; it changes lanes now and then, in sight and not just in front of either
+    bcs .next
+    cmp #3
+    bcc .near
+    lda car_to,x
+    cmp car_x,x
+    bne .next
+    lda ab_h,x
+    sec
+    sbc own_sv+POS+2
+    cmp #4
+    bcc .next
+    lda M_RND
+    cmp swap
+    bcs .next
+    jsr change
+    jmp .next
+.near
+    lda car_l,x
+    ldy car_h,x
+    beq .front
+    bpl .next
+    cmp #$50                ; coming up behind us, and we're slow: it stays there, out of sight, until its way is clear
+    bcc .next
+    jsr gap
+    cmp #34
+    bcs .next
+    lda pos+1
+    sbc #$AF                ; (carry clear)
+    sta ab_l,x
+    lda pos+2
+    sbc #0
+    sta ab_h,x
+    jmp .next
+.front
+    cmp #$50
+    bcs .next
+    jsr touch
+    jmp .next
+.far
+    lda ab_h,x              ; does the other need it?
+    sec
+    sbc own_sv+POS+2
+    clc
+    adc #1
+    cmp #25
+    bcc .next
+    stx t7
+.next
+    dex
+    bpl .c
+    ldx t7
+    bmi .r
+    lda t6
+    cmp #AHEAD
+    bcs .r
+    jmp car_new
+.r
     rts
 
 ; ---------------------------------------------------------------------------
@@ -135,7 +267,7 @@ picture
     sta bufr
     rts
 .half
-    jsr rival               ; (as far from us as at the step)
+    jsr rel                 ; (as far from us as at the step)
     ldx #3
 .keep
     lda pos,x
@@ -460,6 +592,7 @@ ai
 .r
     jmp drive
 .go
+    jsr rel                 ; what's near it
     lda hard
     beq .easy
     ldx #AI_AHEAD           ; HARD: only the bends slow it, and it lifts off for the sharpest one near
@@ -734,7 +867,7 @@ ai
     sta t2
     lda t1
     sta t7
-    ldx carhi
+    ldx #RIVAL
 .o
     lda car_h,x
     cmp t7
@@ -751,8 +884,6 @@ ai
     lda car_h,x
     sta t7
 .n
-    cpx carlo
-    beq .yes
     dex
     bpl .o
 .yes
@@ -779,7 +910,6 @@ ai_most .byte 2,16          ; pixels to the side
 ; into the other shoves harder. What tells them apart is whether we were beside it already when we touched
     SUBROUTINE
 meet
-    jsr rival
     ldy me
     lda state
     cmp #ST_RACE
@@ -810,7 +940,7 @@ meet
     txa
     sta shove,y
 .still
-    ldx carhi
+    ldx #RIVAL
     lda car_h,x
     beq .ahead
     cmp #$FF
@@ -1028,19 +1158,19 @@ race_load
     sta px+2
     lda #36
     sta own_sv+PXX+1
-    ldx #NCAR-1
+    ldx #RIVAL-1
 .car
     jsr car_new
     txa
-    cmp #SET
-    bcc .c
-    sbc #SET
-.c
-    sta t0                  ; spread out, 3 apart
+    sta t0                  ; the first five are spread out, 3 apart. The others are to spare
     asl
     adc t0
     adc #7
-    sta car_h,x
+    cpx #AHEAD
+    bcc .c
+    lda #100
+.c
+    sta ab_h,x
     dex
     bpl .car
     rts

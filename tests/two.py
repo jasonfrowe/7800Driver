@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
 EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
-NAMES = "state stage first won late pics me steer own_sv own2 own2_sv pos px speed crash hurt pval wcentre car_h car_x t_cl t_ch done race_t t_it gate_at hard".split()
+NAMES = "state stage first won late pics me steer own_sv own2 own2_sv pos px speed crash hurt pval wcentre ab_h ab_l car_x car_vh t_cl t_ch done race_t t_it gate_at hard".split()
 
 
 def race(out, stage, frames, snaps=(), solo=False, slow2=99, lua=ROOT / "tests/two.lua"):

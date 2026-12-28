@@ -496,6 +496,23 @@ ease
 ; car_new: car X, somewhere ahead
     SUBROUTINE
 car_new
+    if TWO
+    lda M_RND
+    and #7                  ; just out of sight: 15 to 23
+    adc #15
+    adc pos+2
+    sta t0
+    sec
+    sbc own_sv+[pos-steer]+2 ; and out of the other's, or not now
+    cmp #CARSEE+2
+    bcs .new
+    rts
+.new
+    lda t0
+    sta ab_h,x
+    lda M_RND
+    sta ab_l,x
+    else
     lda M_RND
     sta car_l,x
     and #7                  ; just out of sight: 15 to 23
@@ -504,6 +521,7 @@ car_new
     lda #0
     sta car_f,x
     sta car_past,x
+    endif
 .r
     lda M_RND
     and #3
