@@ -116,12 +116,16 @@ takes the speed from top to 130 in just over a second, and a bend is in sight fo
 
 ## Traffic
 
-Six cars, eight by the last stage and nine from the second round on (`cars`, the last one's number), that keep to a lane's speed. One that's from 2 to 13 segments ahead may move to the
+Six cars, eight by the last stage and nine from the second round on (`cars`, the last one's number; seven on Palm Coast, which is the slowest to draw), that keep to a lane's speed. One that's from 2 to 13 segments ahead may move to the
 next lane if there's room (`change`, `src/game.asm`). The chance, each step, is 24 in 256 on the first stage, 12 more on each after it, and 72 more from the second round on (`swap`).
 They cross at 2 pixels a step on the first two stages, 3 on the rest and 4 from the second round on (`cstep`): at 2, a car is passed before it's across.
 One that's in our way only takes half of its chances, and one nearer than 4 segments doesn't come into our way. At 9 segments a car is a tenth of its size, so `drive.py` only counts
 changes nearer than that. One we've passed is
 used again, 15 to 22 segments ahead: just out of sight, which is at 14, so that few of them cost time without being seen. It's used as soon as it's out of sight: if it stayed, it would come past when we'd hit something, and look like a second copy of the car we hit.
+
+HARD (`hard`, SELECT on the title) is a game whose `round` starts at 1. Traffic, the gates' times and the stage's number all go by `round`, so nothing else knows of it.
+
+When a stage has fewer cars than the one before, the ones too many go when they're out of sight, not at the gate.
 
 ## The sky
 

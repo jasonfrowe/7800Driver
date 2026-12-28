@@ -42,6 +42,10 @@ playing it:
 14. From Jason's notes on the port: 8 s less a round came all at once on level 7, so nearly every game ended there, however well it was driven. Now a gate gives all of `extra` in the first round, and then
    `round * 3 + stage / 2 - 2` less (both as they are after the gate): 1 1 2 2 3 3 on levels 7 to 12, 4 4 5 5 6 6 on 13 to 18. By the sums of item 12, traffic that costs 4 s a stage ends it on level
    22 (it was 12), 6 s on 17 (10), 8 s on 11 (8), 10 s on 6 as before, and none at all on 30 (16). Not played on the console yet.
+15. HARD, from the port (Jason: "great" there): SELECT on the title, which always shows the level, and `round` starts at 1, so the first stage is number 7. In a race SELECT turns the wheel's direction round, as it did
+   everywhere before. A difficulty switch was the port's idea, but the a7800 has it at A unless told otherwise. Palm Coast has seven cars from the second round on, not nine, on NORMAL too: 14 to 18% of its pictures
+   are late now, and 25 to 44% were. One table of scores for both. Jason, on the console: "hard mode is good", and it's
+   smooth enough. The title's words are plainer since: LEVEL: HARD, SELECT TO CHANGE.
 
 **So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Then came a two-player mode, a second
 cartridge from the same source: see `docs/TWO_PLAYER.md`. `tools/build.py` makes both. Jason: head to head, traffic for each, a cartridge of its own. It can be
@@ -78,5 +82,5 @@ emulator, and the computer's car was unfair; both are better, and the computer i
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- 432 bytes are left in the fixed bank, and 590 in the two-player cartridge's (it was 2 and 58): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
+- 335 bytes are left in the fixed bank, and 593 in the two-player cartridge's (it was 2 and 58 before December 27): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
   Jason has tried both cartridges on the console, loaded over USB and from the SD card: no issues. The songs and their tables are the biggest thing in the fixed bank, nearly 5K.

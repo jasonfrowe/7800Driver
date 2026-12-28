@@ -15,6 +15,8 @@ Six roads, one clock, and everybody else is in your way. Reach the next gate bef
 
 3, 2, 1, GO!
 
+**SELECT**, on the title, chooses **NORMAL** or **HARD**: see below.
+
 The title shows the high scores, too, in turn with how to start.
 
 ## Controls
@@ -25,11 +27,12 @@ The title shows the high scores, too, in turn with how to start.
 | Gas | hold the button | hold the button |
 | Slow down | let go of the button | let go of the button |
 | Brake | | down |
-| Swap the wheel's direction | SELECT | |
+| NORMAL or HARD, on the title | SELECT | SELECT |
+| Swap the wheel's direction, in a race | SELECT | |
 | Back to the title | RESET | RESET |
 
 Either paddle of the pair will do, and either button is the gas. The wheel that was turned last is the one that steers. If the car goes left when you turn right,
-press SELECT.
+press SELECT during the race.
 
 ## The screen
 
@@ -82,7 +85,10 @@ The run of passes starts again when you bump, crash, or go two and a half second
 | 5 | **Night Drive** | Street lamps, and bends that come in runs. |
 | 6 | **Neon City** | The longest, and the hardest bends of all. |
 
-Then it's Palm Coast again, with nine cars on the road, and much less time.
+Then it's Palm Coast again, with more cars on every road, quicker ones, and less time.
+
+**HARD** starts there. Press SELECT on the title: the first stage is number 7, with all that traffic, and each gate gives what it would give in the second round. You still start with 80 seconds.
+The title says which of the two it is, and it stays that way until you press SELECT again or switch off. Both share the high scores.
 
 ## High scores
 

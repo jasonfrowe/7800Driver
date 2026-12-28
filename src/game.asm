@@ -121,8 +121,18 @@ inputs
     eor #$FF
     and joy
     sta joyhit
-    and #$40                ; SELECT turns the wheel's direction round
+    and #$40                ; SELECT: on the title, NORMAL or HARD. Then it turns the wheel's direction round
     beq .nosel
+    lda state
+    bne .rev
+    lda hard
+    eor #1
+    sta hard
+    lda #SFX_BEEP
+    jsr sfx
+    jsr title_text
+    jmp .nosel
+.rev
     lda rev
     eor #1
     sta rev
@@ -756,7 +766,6 @@ traffic
     adc #5
     tax
 .all
-    stx cars
     txa                     ; and the quicker they are about it: 2 to 4 pixels a step
     lsr
     sta cstep
@@ -765,6 +774,24 @@ traffic
     if TWO
     ldx carhi               ; (that one's the other player)
     dex
+    else
+    lda round               ; Palm Coast is the slowest to draw, and with nine a third of its pictures were late: so seven there
+    beq .many
+    lda stage
+    bne .many
+    ldx #NCAR-3
+.many
+    cpx cars                ; one too many goes when it's out of sight, not before our eyes at the gate
+    bcs .cars
+    ldx cars
+    lda car_h,x
+    cmp #CARSEE
+    bcc .cars
+    cmp #24
+    bcs .cars
+    dex
+.cars
+    stx cars
     endif
 .car
     ; its speed, less ours
@@ -1166,9 +1193,10 @@ s_title
     lda #0
     sta score
     sta score+1
-    sta round
     sta late
     sta late+1
+    lda hard                ; HARD starts in the second round
+    sta round
     lda first
     sta stage
     jmp stage_enter

@@ -347,6 +347,9 @@ lastseg     ds 1
     endif
 closep      ds 1
 round       ds 1
+    if TWO == 0
+hard        ds 1    ; 1: HARD, a game that starts in the second round. SELECT on the title
+    endif
 first       ds 1    ; the stage a game starts at (the tests change it)
 span        ds 1    ; the frames the last picture was up
 late        ds 2    ; pictures that took more than two frames, for the tests

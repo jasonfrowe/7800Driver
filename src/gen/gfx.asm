@@ -67,23 +67,27 @@ patterns
     .byte 130,67,0,131,66,131,0,67      ; lamps
     .byte 198,198,198,198,198,198,198,198      ; gate
 ; text, each ending with a 0
-s_turn  = $B4D0   ; CENTRE THE PADDLE AND PRESS ITS BUTTON
-s_joy   = $B5D0   ; PLUG IN A PADDLE, OR USE THE JOYSTICK
+s_joy   = $B4D0   ; PLUG IN A PADDLE, OR USE THE JOYSTICK
+s_normal= $B5D0   ; LEVEL: NORMAL    SELECT TO CHANGE
+s_hard  = $B6D0   ; LEVEL: HARD    SELECT TO CHANGE
 m7      = $B2E2   ; A HIGH SCORE! TURN AND PRESS
-m6      = $B3E2   ; WHEEL DIRECTION CHANGED
-m4      = $B6D0   ; TIME'S UP - GAME OVER
-s_press = $B6E6   ; THE BUTTON IS THE GAS
-m5      = $B7D0   ; EXTRA TIME!
-s_pass  = $B4F7   ;     PASS
-s_close = $B5F6   ;   CLOSE!
-s_score = $B3FA   ; SCORE
-s_stage = $B7DC   ; STAGE
-s_time  = $B7E2   ; TIME
-s_kmh   = $B7E7   ; KM/H
-m3      = $B6FC   ; GO!
-m0      = $B7EC   ; 3
-m1      = $B7EE   ; 2
-m2      = $B7F0   ; 1
+s_press = $B3E2   ; PRESS THE BUTTON TO START
+m6      = $B7D0   ; WHEEL DIRECTION CHANGED
+m4      = $B7E8   ; TIME'S UP - GAME OVER
+s_turn  = $B8D0   ; CENTRE THE PADDLE
+s_normal2= $B5F2   ; LEVEL: NORMAL
+m5      = $B6F0   ; EXTRA TIME!
+s_hard2 = $B8E2   ; LEVEL: HARD
+s_pass  = $B4F6   ;     PASS
+s_close = $B8EE   ;   CLOSE!
+s_score = $B8F7   ; SCORE
+s_stage = $B9D0   ; STAGE
+s_time  = $B9D6   ; TIME
+s_kmh   = $B9DB   ; KM/H
+m3      = $B3FC   ; GO!
+m0      = $B7FE   ; 3
+m1      = $B8FD   ; 2
+m2      = $B6FC   ; 1
 ; what's copied for the next stage: its pages in PICS, in pairs
 TALL_AT = 8
 TALL_N  = 6

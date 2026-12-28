@@ -214,7 +214,7 @@ msg_clear                   ; row 2
     bpl .c
     rts
 
-; say: message A, in the middle of row 2; on the title that's the logo, so row 4
+; say: message A, in the middle of row 2. (Not on the title: that's the logo)
     SUBROUTINE
 say
     tax
@@ -224,8 +224,6 @@ say
     sta sp+1
     lda #INK2
     sta ink
-    lda state
-    beq .title
     jsr msg_clear
     lda #70
     sta msg_t
@@ -234,17 +232,6 @@ say
     lda #<[txt+80]
     sta dst
     lda #>[txt+80]
-    sta dst+1
-    jmp middle
-.title
-    ldx #39
-.c
-    sta txt+160,x           ; (0)
-    dex
-    bpl .c
-    lda #<[txt+160]
-    sta dst
-    lda #>[txt+160]
     sta dst+1
 ; middle: the string at sp, in the middle of the row at dst
 middle
@@ -372,6 +359,10 @@ title_text
     lda st_t+1
     lsr
     bcs .scores
+    AT txt+120              ; the level, and how to change it
+    ldx #0
+    jsr .level
+    jsr middle
     INK INK1
     ldx haspad
     beq .stick
@@ -396,6 +387,11 @@ title_text
     sta sp+1
     jmp middle
 .scores
+    AT txt+200+22           ; the level, where a sixth score would be
+    ldx #2
+    jsr .level
+    ldy sp+1
+    jsr print
     lda #0
     sta t5
 .s
@@ -434,6 +430,19 @@ title_text
     cmp #5
     bne .s
     rts
+.level                      ; sp = A = the string for the level: X 0 the long one, 2 the short. (Yellow: the third ink, red, can't be read on this sky)
+    INK INK2
+    lda hard
+    beq .normal
+    inx
+.normal
+    lda .lv_hi,x
+    sta sp+1
+    lda .lv_lo,x
+    sta sp
+    rts
+.lv_lo  .byte <s_normal,<s_hard,<s_normal2,<s_hard2
+.lv_hi  .byte >s_normal,>s_hard,>s_normal2,>s_hard2
 sc_at   .byte 120+6,160+6,200+6,120+22,160+22
 
 entry_text

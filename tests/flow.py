@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The other screens, headless, with pictures: tests/flow.py OUTDIR
 
-Three runs at once: a game that's lost, with a crash, a high score and its name, dialled in, kept on a SaveKey and there again after
-a restart; the same with a joystick; and through all six gates, cut short, into the second round."""
+Four runs at once: a game that's lost, with a crash, a high score and its name, dialled in, kept on a SaveKey and there again after
+a restart; the same with a joystick; and through all six gates, cut short, into the second round;
+and HARD, which starts there."""
 import os
 import shutil
 import subprocess
@@ -87,9 +88,9 @@ def lost(out, joy, pad):
 
 
 def through(out):
-    q = Script().do(0, "press Select").do(6, "release Select").do(20, "snap").expect("rev", 1)
-    q.do(1, "press Select").do(6, "release Select").do(5).expect("rev", 0).tap()
-    q.do(230).expect("state", RACE).expect("stage", 0).do(1, f"press {BTN}").do(200)
+    q = Script().tap("Select").do(5).expect("hard", 1).tap("Select").do(5).expect("hard", 0).expect("rev", 0).tap()
+    q.do(230).expect("state", RACE).expect("stage", 0).expect("round", 0)
+    q.tap("Select").do(5, "snap").expect("rev", 1).tap("Select").do(5).expect("rev", 0).expect("hard", 0).do(1, f"press {BTN}").do(200)
     for n in range(1, 8):                       # from 60 segments before each gate, on into the next stage
         q.poke(1, "px", 0, 0, 0).poke(1, "gate_at", 90, 1).poke(0, "pos", 0, 0, 30, 1).poke(0, "timer", 20).poke(0, "speed", 0, 40)
         for _ in range(32):                     # held in the middle, so that no bend throws it off
@@ -98,10 +99,23 @@ def through(out):
     return q.run(out)
 
 
+def hard(out):
+    """HARD: the second round from the start, until it's turned off; and Palm Coast has seven cars, the next stage nine"""
+    q = Script().tap("Select").do(20, "snap").expect("hard", 1).do(330, "snap").tap().do(230).expect("state", RACE).expect("stage", 0).expect("round", 1)
+    q.expect("timer", lambda t: t > 77).expect("cars", 6).expect("cstep", 4).do(1, "snap", f"press {BTN}").do(200)
+    q.poke(1, "gate_at", 90, 1).poke(0, "pos", 0, 0, 30, 1).poke(0, "timer", 20).poke(0, "speed", 0, 40)
+    for _ in range(32):
+        q.do(20).poke(1, "px", 0, 0, 0).poke(0, "car_h", *[22] * 9)
+    q.expect("stage", 1).expect("round", 1).expect("cars", 8).do(1, f"release {BTN}")
+    q.tap("Reset").do(60).expect("state", TITLE).expect("hard", 1).tap("Select").do(10).expect("hard", 0).do(60).tap().do(230).expect("state", RACE).expect("round", 0).expect("cars", 5)
+    return q.run(out)
+
+
 def main():
     out = Path(sys.argv[1]).resolve()
-    jobs = [("paddle", lambda: lost(out / "paddle", "paddle", 1)), ("joystick", lambda: lost(out / "joystick", "proline_joystick", 0)), ("stages", lambda: through(out / "stages"))]
-    with ThreadPoolExecutor(3) as ex:
+    jobs = [("paddle", lambda: lost(out / "paddle", "paddle", 1)), ("joystick", lambda: lost(out / "joystick", "proline_joystick", 0)), ("stages", lambda: through(out / "stages")),
+            ("hard", lambda: hard(out / "hard"))]
+    with ThreadPoolExecutor(4) as ex:
         res = list(ex.map(lambda j: j[1](), jobs))
     for (n, _), bad in zip(jobs, res):
         print(f"{n}: " + ("good" if not bad else "; ".join(bad)))

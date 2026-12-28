@@ -22,7 +22,8 @@ on. The wheel you turn is the one that steers.
 | Steer | the wheel | left / right |
 | Gas | either paddle's button | button |
 | Brake | lift off the gas | down |
-| Turn the wheel's direction round | SELECT | |
+| NORMAL or HARD, on the title | SELECT | SELECT |
+| Turn the wheel's direction round, in a race | SELECT | |
 | Back to the title | RESET | RESET |
 
 - **Reach the next gate** before the clock runs out. It adds time, what you had left stays on the clock, and the scenery changes as you drive through: there's no
@@ -47,7 +48,7 @@ drives against you. [The manual](docs/MANUAL.md#two-players) has the rules, and 
 
 An AstroCart, or an emulator that has its math unit and both POKEYs (`$0440` and `$0450`). It's a 128K SuperGame image, NTSC.
 
-It has been played on a console with an AstroCart, loaded over USB. If the wheel turns the wrong way, press SELECT, and please open an
+It has been played on a console with an AstroCart, loaded over USB. If the wheel turns the wrong way, press SELECT in a race, and please open an
 issue.
 
 ## Building
