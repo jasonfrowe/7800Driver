@@ -11,7 +11,7 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 
 ## Playing it
 
-- The title is the road itself. **SELECT** changes the road (six of them), and its tune plays.
+- The title is the road itself, under the name in big letters. **SELECT** changes the road (six of them), and its tune plays.
 - **Press your button** with the wheel in the middle: that starts 3, 2, 1. The other player has until GO to press theirs. If they don't, where their wheel is at GO is the middle.
   Against the computer, the first to press has their own car and the other button does nothing.
 - Player 1's car is red, in the top half; player 2's is blue, in the bottom half. Traffic is yellow. A car the computer drives says COMPUTER.
@@ -34,7 +34,8 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 - **The ground's top** is under the mountains, so its colour may change in the middle of a line (`.now` in `n_row`). In the fog there are none, and that flickered, on the console too: there it waits for the line's start.
 - **The gate** stands where the race ends: when a stage's list runs out it's read again from its start, which is the gate, so there's a road with scenery behind it too (`seg_make`).
 - A computer's car that's home keeps its line. Drawn to the middle of the road at a standstill, near rows and far ones moved at different times, and its picture trembled.
-- **The best of three**: a star for each race won. After the finish a button goes on to the next road, on the title, and another press starts the race. Both have to be new presses (`btnhit`): one press used to do it all. RESET starts a new match.
+- **The best of seven** (`MATCH`; it was three, too short for Jason): a star for each race won. After the finish a button goes on to the next road, on the title, and another press starts the race. Both have to be new presses (`btnhit`): one press used to do it all. When somebody has four, a screen says who won: PLAYER 1 WINS!, PLAYER 2 WINS! or COMPUTER WINS!, the races, and the one-player title's tune.
+  It comes with a press, or by itself 8 seconds after the race, and a press there (after 4) goes on to the next road and a new match. RESET starts a new match.
 
 `TWO=1 tools/play.sh` plays it in the emulator: the mouse is player 1's paddle. PAUSE gives the computer the other car.
 
@@ -51,6 +52,8 @@ half the height are in `src/gen2` (`tools/build.py --two --assets`).
 - **The screen**, 243 lines: 10 blank; the top player's two rows of text; 30 of sky; 32 rows of road; 2 black; 30 of sky; 32 rows; the bottom player's text; 11 blank. That's the 64 rows of road there always were. The bottom
   one's text is below the road, not above it, for the paddles' sake:
 - **The paddles** are timed by an interrupt every four lines. With nothing but sky in the middle of the screen, they go on evenly through it. `tests/two_paddles.py` turns each from end to end.
+- **The big letters**, on the title and for who won (`champ`), are the font's last 64 cells, in the top two rows of text. They and the code for the rows (`huds6`) are in bank 6 (`src/boot.asm`), and it runs on a black screen,
+  700 us after the switch. The black lines' 20 bytes used to be in those cells and are now in bank 0 (`SOLID`, `tools/gfx.py`).
 - **What the interrupts do** is a list for each buffer (`ev_c`, `ev_col`, `ev_w`), made with the picture (`picture_two`). An interrupt writes down what's next before it waits for a line, as the next one can
   come meanwhile. Next to rows of road MARIA may leave little of the line, so there the wait is always for the line
   after. The sky's colours must change at the same lines in both buffers, though their interrupts are two lines apart, or they bounce, as Jason saw: `tests/two_sky.py` looks for it.
@@ -75,4 +78,5 @@ With `--solo` (and `--hard`) the computer drives. On NORMAL it won 7 of 18 races
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 18 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.
+- One cartridge for both. A SuperGame has one fixed bank, and each game nearly fills it, with the same source made differently: 39 bytes are left in this one (which has no time limit, scores, names, SaveKey or what comes after a gate), and 359 in the other.
+  It would take the songs out of the fixed bank and much of the engine written again. Recommended against on December 28; it's for Jason to decide.

@@ -26,7 +26,7 @@ python3 tests/flow.py OUT                       every screen, paddle and joystic
                                                 The two-player cart (docs/TWO_PLAYER.md) is from the same source: after a change to src/, test both
 python3 tests/two.py                            two bots race on all six roads (1 minute). --solo (the computer; and --hard), --slow2 20
 .venv/bin/python tests/two_sky.py OUT           its skies' colours change at the same lines in every frame (20 s)
-python3 tests/two_shove.py OUT                  the two cars side by side, one into the other's back, a match, after the first is home, and the title's modes (1 minute)
+python3 tests/two_shove.py OUT                  the two cars side by side, one into the other's back, a match, after the first is home, the title's modes, and who won the match (1 minute)
 python3 tests/two_cars.py OUT                   the traffic both share: none comes or goes in sight, or through anybody from behind (30 s). --apart, --solo
 python3 tests/two_paddles.py OUT                each paddle from end to end, through the middle of the screen (10 s).  And lost.py OUT --two
 .venv/bin/python tools/shots.py DIR OUT.png     a run's pictures side by side
@@ -41,7 +41,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 | | |
 |---|---|
 | `src/main.asm` | start, main loop, NMI (palettes, the paddle), display lists of lists |
-| `src/boot.asm` | what runs once, when the power comes on, from bank 6: the lists of lists, and the row loop on its way to RAM |
+| `src/boot.asm` | what runs from bank 6: once, when the power comes on, the lists of lists, and the row loop on its way to RAM. For two players, also the text for each new screen |
 | `src/road.asm` | the road and the mountains |
 | `src/sprite.asm` | scenery, cars, our car |
 | `src/track.asm` | loading a stage, on a black screen or on the move; the gates; making its segments |

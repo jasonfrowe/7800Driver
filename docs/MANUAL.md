@@ -124,7 +124,7 @@ There's a second cartridge, `7800_Driver_2P.a78`, for a race between two on a sp
 
 **Your clock** runs below your speed, and stops when you're through the gate, to a tenth of a second. Second place gets a time too: keep driving, you have 30 seconds. (A race that's won by a big lead has no times.)
 
-**Two races win the match.** The stars by your place are the races you've won. When both cars are home, wait a moment and press a button: that brings up the next road, and another press starts the race.
+**Four races win the match**: it's the best of seven, enough for all six roads and one more. The stars by your place are the races you've won, and at the end a screen says who's the winner. Press there for a new match. When both cars are home, wait a moment and press a button: that brings up the next road, and another press starts the race.
 
 **Side by side, you can shove**: steer into the other car and it goes sideways, onto the grass or into the traffic. If you both lean in, you bounce off each other. Running into the *back* of the
 other car is a bump, and it's you who pays for it. Bends, bumps and crashes are as they are for one.

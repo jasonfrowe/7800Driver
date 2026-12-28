@@ -445,11 +445,11 @@ def big_digits():
     return cells(im)
 
 
-def logo():
+def logo(text="7800 DRIVER"):
     f = ImageFont.truetype(FONT, 150)
     im = Image.new("L", (1600, 200))
     d = ImageDraw.Draw(im)
-    d.text((10, 0), "7800 DRIVER", font=f, fill=255)
+    d.text((10, 0), text, font=f, fill=255)
     x0, y0, x1, y1 = im.getbbox()
     a = np.asarray(im.crop((x0, y0, x1, y1)).resize((122 * 8, 14 * 8))) > 127
     m = a.reshape(14, 8, 122, 8).mean((1, 3)) > .5
@@ -489,15 +489,13 @@ if TWO:
     TEXT = {'m0': '3', 'm1': '2', 'm2': '1', 'm3': 'GO!',
             'm4': 'YOU WIN!  RACES 0-0',             # (two.asm puts the numbers in)
             'm5': 'YOU LOSE  RACES 0-0',
-            'm6': 'PRESS TO RACE   SELECT: ANOTHER ROAD',
-            'm7': 'YOU WIN THE MATCH!  0-0',
-            'm11': 'YOU LOSE THE MATCH  0-0',
+            'm6': 'YOU WIN THE MATCH!  0-0',
+            'm7': 'YOU LOSE THE MATCH  0-0',
             'm8': 'PLAYER VS CPU (NORMAL)   PAUSE: CHANGE',     # (these three are as long as each other: they're written over each other)
             'm9': 'PLAYER VS CPU (HARD)     PAUSE: CHANGE',
             'm10': 'PLAYER VS PLAYER         PAUSE: CHANGE',
             's_first': '1ST', 's_second': '2ND',
-            's_p': 'PLAYER', 's_cpu': 'COMPUTER',
-            's_kmh': 'KM/H'}
+            's_cpu': 'COMPUTER'}                     # (the rest is in boot.asm)
 
 
 # ----------------------------------------------------------------
@@ -551,6 +549,7 @@ def main():
         lut += bytes(pals[i] << 5 | (-len(every[i][1][0][0]) & 31) for i in range(64))
         lut += bytes(len(p[0][0]) for _, p in every) + bytes(len(p) for _, p in every)
         (GEN / f"stage{n}.bin").write_bytes(ram.tobytes()[:0x2000] + lut + data(st))
+    solid = gaps.put([([255] * 20, [255] * 20)]) if TWO else 0          # the black lines between the halves
     # the text the program shows, in what's left there: any byte of those tails, on either line's page
     holes = [[0x8000 + (s[0] + k) * 256 + s[1], s[2] - s[1]] for s in gaps.at for k in (0, 1)]
     strings = []
@@ -566,6 +565,8 @@ def main():
     f[:, 192:] = big_digits()
     (GEN / "font.bin").write_bytes(f.tobytes())
     (GEN / "logo.bin").write_bytes(logo().tobytes())
+    if TWO:
+        (GEN / "wins.bin").write_bytes(b"".join(logo(t).tobytes() for t in ("PLAYER 1 WINS!", "PLAYER 2 WINS!", "COMPUTER WINS!")))
 
     # tables by 2 x half a road's width in pixels, 0-199
     lo, hi, z, mask, size = [], [], [], [], []
@@ -583,6 +584,8 @@ def main():
     out.append("patterns")
     out += ["    .byte " + ",".join(map(str, p)) + f"      ; {n}" for n, p in PATTERNS.items()]
     out += ["; text, each ending with a 0"] + strings
+    if TWO:
+        out.append(f"SOLID   = ${solid:04X}   ; 20 bytes, in two pages")
     out += ["; what's copied for the next stage: its pages in PICS, in pairs", f"TALL_AT = {4 * 2}", f"TALL_N  = {(t_end + 255) // 256 * 2 - 8}",
             f"LOW_AT  = {s_end // 256 * 2}", f"LOW_N   = {(l_end + 255) // 256 * 2 - s_end // 256 * 2}"]
     (GEN / "gfx.asm").write_text("\n".join(out) + "\n")

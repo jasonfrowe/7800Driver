@@ -87,12 +87,16 @@ START
     if TWO == 0
     jsr save_init
     endif
+    if TWO
+    jsr bank6
+    else
     lda #6                  ; display_init is in there (boot.asm)
     sta BANKSW
     ldx #0                  ; the AstroCart takes 243 us to bring a bank in: this is 700, before anything runs from it
 .bank
     dex
     bne .bank
+    endif
     jsr display_init
     if TWO
     jsr wait_enter

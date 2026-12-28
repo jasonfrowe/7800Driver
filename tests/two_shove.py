@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import two  # noqa: E402
 
-two.NAMES += ["shove", "beside", "wins", "autop"]
+two.NAMES += ["shove", "beside", "wins", "autop", "champ"]
 
 # Player 1 starts on the left. Each wheel's turn (right is +), from when they're at speed
 SHOVE = """
@@ -190,19 +190,51 @@ def again(name):
     return a == ["3", "3", "0", "0", "1"], f"held from the race, let go, held again, let go, pressed: states {' '.join(a)}"
 
 
+CHAMP = """
+  local st = r("state")
+  if st == 1 then mem:write_u8(A.wins, 3) mem:write_u8(A.wins + 1, 3) end
+  if st == 2 then
+    mem:write_u8(A.gate_at, 30) mem:write_u8(A.gate_at + 1, 0)
+    if own(1 - WINNER, "pos", 2) > 20 and own(WINNER, "pos", 2) < 31 then gas[1 - WINNER]:set_value(0) end
+    raced = true
+  end
+  if raced and st ~= 2 then
+    gas[0]:set_value(0) gas[1]:set_value(0)
+    t = (t or 0) + 1
+    if r("champ") > 0 then c = (c or 0) + 1 end
+    if c and (c == 100 or c >= 310 and c < 316) then gas[0]:set_value(1) end      -- (the first is too soon)
+    if c and (c == 200) then manager:machine().screens[":screen"]:snapshot() end
+    said = said or io.open(os.getenv("BOT_OUT") .. ".champ", "w")
+    local now = st .. " " .. r("champ") .. " " .. r("wins") .. " " .. r("wins", 1) .. " " .. r("stage")
+    if now ~= before then said:write(t, " ", now, "\\n") said:flush() before = now end
+  end"""
+
+
+def champ(name, winner, **kw):
+    """3-3, and then one wins the match: a screen says so by itself after 8 seconds, and a press goes on to the next road and a new match"""
+    d = run(name, CHAMP.replace("WINNER", str(winner)), 2600, **kw)
+    a = [tuple(map(int, x.split())) for x in (d / "log.txt.champ").read_text().splitlines()]
+    w = (4, 3) if winner == 0 else (3, 4)
+    shown = [x for x in a if x[2]]
+    end = a[-1]
+    ok = bool(shown) and all(x[1:] == (0, winner + 1, *w, 0) for x in shown[-1:]) and end[1:] == (0, 0, 0, 0, 1) and 290 < end[0] - shown[0][0] < 350
+    return ok, f"frame, state, champion, races, road: {a}"
+
+
 def match(name, **kw):
-    d = run(name, MATCH, 3000, slow2=20, snaps=(int(x) for x in sys.argv[2:]))     # (and pictures of these frames)
+    d = run(name, MATCH, 6800, slow2=20, snaps=(int(x) for x in sys.argv[2:]))     # (and pictures of these frames)
     a = [tuple(map(int, x.split()))[1:] for x in (d / "log.txt.wins").read_text().splitlines()]
     won = [x for x in a if x[0] == 3]
     a = a[next(i for i, x in enumerate(a) if x[0] == 3):]
-    ok = [x[1:3] for x in won[:3]] == [(1, 0), (2, 0), (1, 0)] and [x[3] for x in won[:3]] == [0, 1, 2]
+    ok = [x[1:3] for x in won[:5]] == [(1, 0), (2, 0), (3, 0), (4, 0), (1, 0)] and [x[3] for x in won[:5]] == [0, 1, 2, 3, 4]
     return ok, f"races won, and road, at each finish: {[x[1:] for x in won]}"
 
 
 if __name__ == "__main__":
     jobs = [("nobody", straight, {}), ("right", lambda n: one(n, "20, 0"), {}), ("left", lambda n: one(n, "0, -20"), {}), ("both", both, {}), ("back", back, {}),
             ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {}), ("patience", patience, {}), ("parked", parked, {}), ("parked hard", parked, {"hard": 1}), ("modes", modes, {}),
-            ("alone", lambda n: who(n, ("0 0",), solo=True, hard=2), {}), ("two against the computer", lambda n: who(n, ("0 1", "1 0"), hard=0), {}), ("again", again, {})]
+            ("alone", lambda n: who(n, ("0 0",), solo=True, hard=2), {}), ("two against the computer", lambda n: who(n, ("0 1", "1 0"), hard=0), {}), ("again", again, {}),
+            ("champion 1", lambda n: champ(n, 0), {}), ("champion 2", lambda n: champ(n, 1), {}), ("champion computer", lambda n: champ(n, 1, solo=True, hard=1), {})]
     with ThreadPoolExecutor(7) as ex:
         res = list(ex.map(lambda j: j[1](j[0], **j[2]), jobs))
     for j, (ok, t) in zip(jobs, res):

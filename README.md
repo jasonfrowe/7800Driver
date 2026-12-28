@@ -38,7 +38,7 @@ the console is switched off.
 
 ## Two players
 
-A cartridge of its own, `7800_Driver_2P.a78`: a race on a split screen, one paddle each, the best of three. Side by side you can shove the other car off the road. On your own, the computer
+A cartridge of its own, `7800_Driver_2P.a78`: a race on a split screen, one paddle each, the best of seven. Side by side you can shove the other car off the road. On your own, the computer
 drives against you. [The manual](docs/MANUAL.md#two-players) has the rules, and [docs/TWO_PLAYER.md](docs/TWO_PLAYER.md) how it's made.
 
 ![Two players](docs/two_player.png)

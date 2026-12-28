@@ -1,6 +1,6 @@
 ; ===========================================================================
-; What's needed once, when the power comes on: it makes the lists of display lists, and copies the font and the row loop to RAM. It's in
-; bank 6, after the title's letters, to leave room at $C000: START switches the bank in, with the display off. Nothing here can be used later,
+; What's needed once, when the power comes on, and (two players) the text for a new screen: it makes the lists of display lists, and copies the font and the row loop to RAM. It's in
+; bank 6, after the title's letters, to leave room at $C000: START switches the bank in, with the display off. Nothing here can be used while there's a picture,
 ; by the program or by MARIA.
 ; ===========================================================================
 
@@ -144,13 +144,6 @@ hud_dl
 ; dll_two: the two lists of lists
     SUBROUTINE
 dll_two
-    lda #$FF
-    ldx #19
-.s
-    sta SOLID,x
-    sta SOLID+256,x
-    dex
-    bpl .s
     ldx #0
     stx t1                  ; the buffer
 .buf
@@ -287,12 +280,126 @@ two_top
     .byte $87,>emptydl,<emptydl
     .byte $87,>emptydl,<emptydl
     .byte $85,>emptydl,<emptydl
-SOLID = FONTRAM+192         ; 20 bytes, in two pages. (The big numbers' cells: there are none here)
 two_bottom
     .byte $87,>[textdl+24],<[textdl+24]
     .byte $07,>[textdl+36],<[textdl+36]
     .byte $0A,>emptydl,<emptydl
     .byte $0F,>emptydl,<emptydl
+
+; huds6: the four rows of text, on a black screen: a race's, the title's, or for who's won the match
+    SUBROUTINE
+huds6
+    ldx #0
+    txa
+.z
+    sta txt,x
+    inx
+    cpx #240
+    bne .z
+    sta msg_t
+    ldx state
+    beq .title
+    INK INK1
+    ldx #0
+.p
+    lda .rows,x             ; PLAYER 1, KM/H, and the same below
+    jsr text_at
+    lda .what,x
+    ldy .what_h,x
+    jsr print
+    inx
+    cpx #4
+    bne .p
+    INK INK2
+    lda #<[txt+T_HUD+8]
+    jsr text_at
+    lda #1
+    jsr digit
+    lda #<[txt+T_HUD2+8]
+    jsr text_at
+    lda #2
+    jsr digit
+    jmp stars
+.rows   .byte <[txt+T_HUD+1],<[txt+T_HUD2+1],<[txt+T_HUD+35],<[txt+T_HUD2+35]
+.what   .byte <s_p,<s_p,<s_kmh,<s_kmh
+.what_h .byte >s_p,>s_p,>s_kmh,>s_kmh
+
+.title                      ; big letters, two rows of 32 of the font's last 64 cells
+    ldx #31
+.c
+    txa
+    ora #192
+    sta txt+T_HUD+4,x
+    ora #32
+    sta txt+T_MSG+4,x
+    dex
+    bpl .c
+    INK INK2
+    ldy #0                  ; 7800 DRIVER
+    ldx champ
+    beq .big
+    dex
+    ldy #3                  ; COMPUTER WINS!
+    lda human,x
+    beq .big
+    ldy champ               ; PLAYER 1, or 2
+.big
+    lda .big_l,y
+    sta tp
+    lda .big_h,y
+    sta tp+1
+    lda #192
+    sta sp
+    lda #>FONTRAM
+    sta sp+1
+    ldx #8
+.l
+    ldy #63
+.b
+    lda (tp),y
+    sta (sp),y
+    dey
+    bpl .b
+    inc sp+1
+    lda tp
+    clc
+    adc #64
+    sta tp
+    bcc .n
+    inc tp+1
+.n
+    dex
+    bne .l
+    ldx champ
+    bne .won
+    AT txt+T_MSG2+2
+    TXT s_go
+    rts
+.won
+    AT txt+T_HUD2+9
+    TXT s_best
+    ldx champ
+    lda wins-1,x
+    jsr digit
+    lda #45                 ; -
+    jsr putc
+    lda champ
+    eor #3
+    tax
+    lda wins-1,x
+    jsr digit
+    AT txt+T_MSG2+9
+    TXT s_new
+    rts
+.big_l  .byte <logo_rom,<wins_rom,<[wins_rom+512],<[wins_rom+1024]
+.big_h  .byte >logo_rom,>wins_rom,>[wins_rom+512],>[wins_rom+1024]
+s_p     .byte "PLAYER",0
+s_kmh   .byte "KM/H",0
+s_go    .byte "PRESS TO RACE   SELECT: ANOTHER ROAD",0
+s_best  .byte "THE BEST OF SEVEN: ",0
+s_new   .byte "PRESS FOR A NEW MATCH",0
+wins_rom
+    incbin "wins.bin"       ; PLAYER 1 WINS!  PLAYER 2 WINS!  COMPUTER WINS!
 
     endif
 

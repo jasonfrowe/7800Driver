@@ -67,23 +67,21 @@ patterns
     .byte 130,67,0,131,66,131,0,67      ; lamps
     .byte 198,198,198,198,198,198,198,198      ; gate
 ; text, each ending with a 0
-m8      = $B6D0   ; PLAYER VS CPU (NORMAL)   PAUSE: CHANGE
-m9      = $B7D0   ; PLAYER VS CPU (HARD)     PAUSE: CHANGE
-m10     = $B8D0   ; PLAYER VS PLAYER         PAUSE: CHANGE
-m6      = $B9D0   ; PRESS TO RACE   SELECT: ANOTHER ROAD
-m7      = $BAD0   ; YOU WIN THE MATCH!  0-0
-m11     = $BAE8   ; YOU LOSE THE MATCH  0-0
+m8      = $B8D0   ; PLAYER VS CPU (NORMAL)   PAUSE: CHANGE
+m9      = $B9D0   ; PLAYER VS CPU (HARD)     PAUSE: CHANGE
+m10     = $BAD0   ; PLAYER VS PLAYER         PAUSE: CHANGE
+m6      = $B6E4   ; YOU WIN THE MATCH!  0-0
+m7      = $B7E4   ; YOU LOSE THE MATCH  0-0
 m4      = $BBD0   ; YOU WIN!  RACES 0-0
 m5      = $BBE4   ; YOU LOSE  RACES 0-0
-s_cpu   = $B6F7   ; COMPUTER
-s_p     = $BBF8   ; PLAYER
-s_kmh   = $B7F7   ; KM/H
-m3      = $B7FC   ; GO!
-s_first = $B8F7   ; 1ST
-s_second= $B8FB   ; 2ND
-m0      = $B9F5   ; 3
-m1      = $B9F7   ; 2
-m2      = $B9F9   ; 1
+s_cpu   = $B8F7   ; COMPUTER
+m3      = $B6FC   ; GO!
+s_first = $B7FC   ; 1ST
+s_second= $BBF8   ; 2ND
+m0      = $BBFC   ; 3
+m1      = $BBFE   ; 2
+m2      = $B9F7   ; 1
+SOLID   = $B6D0   ; 20 bytes, in two pages
 ; what's copied for the next stage: its pages in PICS, in pairs
 TALL_AT = 8
 TALL_N  = 2

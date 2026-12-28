@@ -277,6 +277,7 @@ ai_lane     ds 1    ; where it wants to be, 0 to 2
 ai_t        ds 1    ; steps until it looks at the road again
 hard        ds 1    ; its level: 0 is NORMAL and 1 HARD, and 2 (VERSUS) is player against player. PAUSE on the title
 wins        ds 2    ; races, of the match
+champ       ds 1    ; who won the match, 1 or 2, while the screen for that is on
 beside      ds 2    ; this one was alongside the other at its last step
 shove       ds 2    ; and is being pushed, pixels a step
 behind      ds 1    ; the picture's a frame ahead of the last step

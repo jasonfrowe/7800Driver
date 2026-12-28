@@ -8,9 +8,8 @@
 
 ROW_WIN  = 4
 ROW_LOSE = 5
-ROW_JOIN = 6
-ROW_MWIN = 7
-ROW_MLOSE = 11
+ROW_MWIN = 6
+ROW_MLOSE = 7
 ROW_SEL  = 8                ; who plays: this and `hard`, 0 to 2. (It's ORed)
 VERSUS   = 2                ; `hard`, when it's player against player
 T_HUD    = 0                ; the rows of text: the top player's two, and the bottom one's
@@ -21,7 +20,7 @@ T_CLOCK  = 33               ; the clock's place in the messages' rows, which onl
 AHEAD    = 4                ; how many cars each has ahead: the same ones, when they're near each other
 DIVWAIT  = 23               ; x 5 cycles
 DIVIDER  = $40              ; in ev_w
-MATCH    = 2                ; races won, and it's over: the best of three
+MATCH    = 4                ; races won, and it's over: the best of seven
 PATIENCE = 225              ; how long the other has to get home too, in fours of steps: 30 seconds
 LEAD     = 200              ; segments, and the race is won: 17 seconds at full speed
 
@@ -493,6 +492,10 @@ game_step
     lda state
     bne .nosel              ; (only while choosing a road)
 next_road
+    lda champ               ; after a match, a new one
+    beq .same
+    jsr new_match
+.same
     ldx stage
     inx
     cpx #NSTAGE
@@ -505,6 +508,7 @@ next_road
     tax                     ; (pause, or the state)
     beq .nolev
     lda state
+    ora champ
     bne .nolev
     ldx hard                ; who plays: two players, or one and the computer on NORMAL, or on HARD
     inx
@@ -1109,10 +1113,8 @@ centre
 wait_enter
     lda first
     sta stage
-    lda #0
-    sta wins
-    sta wins+1
-wait_stage
+    jsr new_match
+wait_stage                  ; the title. Or, with champ, who's won the match: that's the same but for the text and the tune
     lda #ST_TITLE
     jsr set_state
     jsr black
@@ -1121,17 +1123,26 @@ wait_stage
     ldx #1
     stx autop
     stx own_sv+[autop-steer]
-    dex
-    stx human
-    stx human+1
-    jsr huds
-    lda #T_MSG
-    ldx #ROW_JOIN
-    jsr msg
+    jsr huds                ; (it wants to know if the champion was human)
+    lda #0
+    sta human
+    sta human+1
+    ldx #MUS_TITLE
+    lda champ
+    bne .m
     jsr say_level
-    lda i_song              ; and the road's tune
+    ldx i_song              ; the road's tune
+.m
+    txa
     jsr mus_play
     jmp light
+
+new_match
+    lda #0
+    sta champ
+    sta wins
+    sta wins+1
+    rts
 
 ; race_load: the stage, and both at its start
     SUBROUTINE
@@ -1189,6 +1200,12 @@ race_load
     rts
 
 s_wait
+    lda champ
+    beq .title
+    jsr pressed
+    beq .both
+    jmp next_road
+.title
     ldx #1
 .w
     lda btnhit,x            ; (a new press: the one that ended the last race doesn't start this one)
@@ -1198,6 +1215,7 @@ s_wait
 .n
     dex
     bpl .w
+.both
     jmp both
 
     SUBROUTINE
@@ -1481,27 +1499,36 @@ clock
 
     SUBROUTINE
 s_home
-    lda st_t+1
-    beq .on
-    lda btnhit              ; again. (A new press: the second one home has the gas on)
-    ora btnhit+1
-    beq .on
-next_race
-    ldx #1                  ; the next race: a new match, if this one's won
+    ldx #1
 .m
     lda wins,x
     cmp #MATCH
-    bcs .new
+    bcs .champ
     dex
     bpl .m
+    jsr pressed
+    beq .on
     jmp next_road
-.new
-    lda #0
-    sta wins
-    sta wins+1
-    jmp next_road
+.champ                      ; the match is won: a screen for that, after a press or 8 seconds
+    lda st_t+1
+    cmp #2
+    bcs .go
+    jsr pressed
+    beq .on
+.go
+    inx
+    stx champ
+    jmp wait_stage
 .on
     jmp both
+
+pressed                     ; has anybody pressed, 4 seconds or more into this state? (A new press: the second one home has the gas on)
+    lda st_t+1
+    beq .r
+    lda btnhit
+    ora btnhit+1
+.r
+    rts
 
 ; ---------------------------------------------------------------------------
 ; The text
@@ -1510,7 +1537,7 @@ say_level
     lda hard
     ora #ROW_SEL
     tax
-    lda #T_MSG2
+    lda #T_HUD2
     bne msg
 say2                        ; message X to both
     txa
@@ -1563,37 +1590,23 @@ msg                         ; message X in the middle of the row at txt + A
     lda sp
     ldy sp+1
     jmp print
-msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9,<m10,<m11
-msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9,>m10,>m11
+msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9,<m10
+msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9,>m10
 
-huds                        ; what stays in the two rows
-    ldx #0
-    txa
-.z
-    sta txt,x
-    inx
-    cpx #240
-    bne .z
-    lda #0
-    sta msg_t
-    INK INK1
-    lda #<[txt+T_HUD+1]
-    jsr say_p
-    lda #<[txt+T_HUD2+1]
-    jsr say_p
-    lda #<[txt+T_HUD+35]
-    jsr say_kmh
-    lda #<[txt+T_HUD2+35]
-    jsr say_kmh
-    INK INK2
-    lda #<[txt+T_HUD+8]
-    jsr text_at
-    lda #1
-    jsr digit
-    lda #<[txt+T_HUD2+8]
-    jsr text_at
-    lda #2
-    jsr digit
+huds                        ; what stays in the rows of text: huds6 is in bank 6 (boot.asm). Only on a black screen
+    jsr bank6
+    jsr huds6
+    lda #0                  ; the road, and the strings
+    sta BANKSW
+    rts
+bank6                       ; to run code there, once the cart has copied it
+    lda #6
+    sta BANKSW
+    ldx #0                  ; the AstroCart takes 243 us to bring a bank in: this is 700, before anything runs from it
+.bank
+    dex
+    bne .bank
+    rts
 stars                       ; one for each race won
     ldx #MATCH
 .st
@@ -1604,7 +1617,7 @@ stars                       ; one for each race won
 .s1
     lda #STAR
 .s2
-    sta txt+T_HUD+14,x
+    sta txt+T_HUD+13,x
     lda #0
     cpx wins+1
     beq .s3
@@ -1612,22 +1625,12 @@ stars                       ; one for each race won
 .s3
     lda #STAR
 .s4
-    sta txt+T_HUD2+14,x
+    sta txt+T_HUD2+13,x
     dex
     bne .st
     rts
 STAR = INK2+10              ; *
 
-say_p
-    jsr text_at
-    lda #<s_p
-    ldy #>s_p
-    jmp print
-say_kmh
-    jsr text_at
-    lda #<s_kmh
-    ldy #>s_kmh
-    jmp print
 say_cpu
     jsr text_at
     INK INK1
@@ -1662,6 +1665,10 @@ hud_step
     rts
     SUBROUTINE
 hud_show                    ; for the one whose half is being drawn: they take turns
+    lda state
+    bne .on
+    rts                     ; (the title has other things there)
+.on
     lda turn
     eor me
     lsr
@@ -1704,7 +1711,7 @@ hud_show                    ; for the one whose half is being drawn: they take t
     ; first or second
     lda t4
     clc
-    adc #<[txt+11]
+    adc #<[txt+10]
     jsr text_at
     ldy won                 ; when it's over the second may roll further than the first
     beq .racing
