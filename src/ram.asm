@@ -267,6 +267,7 @@ after       ds 1    ; since the first was home, in fours
 ai_cap      ds 1    ; the computer's car: how fast it cares to go
 ai_lane     ds 1    ; where it wants to be, 0 to 2
 ai_t        ds 1    ; steps until it looks at the road again
+hard        ds 1    ; its level: 1 is HARD. PAUSE on the title
 wins        ds 2    ; races, of the match
 beside      ds 2    ; this one was alongside the other at its last step
 shove       ds 2    ; and is being pushed, pixels a step

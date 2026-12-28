@@ -116,7 +116,8 @@ There's a second cartridge, `7800_Driver_2P.a78`, for a race between two on a sp
 ![Two players](two_player.png)
 
 1. **SELECT** picks the road, and you hear its tune.
-2. Turn your wheel to the middle and **press your button**. 3, 2, 1, GO! The other player has until GO to press theirs. If nobody does, the computer drives that car, for practice.
+2. Turn your wheel to the middle and **press your button**. 3, 2, 1, GO! The other player has until GO to press theirs. If nobody does, the computer drives that car.
+   **PAUSE** on the title sets how well: NORMAL waits for you and is for practice, and HARD doesn't. It drives as you have to, with a wheel and the gas, and gets home in about 1:07.
 3. **Player 1** has the red car, in the top half. **Player 2** has the blue one, in the bottom half. (The wrong way round? Swap paddles.) Each has traffic of their own, in yellow.
 
 **To win a race**, be first through the gate, or get so far ahead that the other's out of the race: about 17 seconds at full speed. There's no score, and no clock to beat.

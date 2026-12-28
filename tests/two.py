@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The two-player cart (tools/build.py --two): two bots race, headless, on every stage at once.
-tests/two.py [--stage N] [--frames N] [--snaps F,F] [--solo] [--slow2 V] [--out DIR]"""
+tests/two.py [--stage N] [--frames N] [--snaps F,F] [--solo [--hard]] [--slow2 V] [--out DIR]"""
 import argparse
 import os
 import subprocess
@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import symbols  # noqa: E402
 
 EMU = Path(os.environ.get("EMU", Path.home() / "Software/a7800"))
-NAMES = "state stage first won late pics me steer own_sv own2 own2_sv pos px speed crash hurt pval wcentre car_h car_x t_cl t_ch done race_t t_it gate_at".split()
+NAMES = "state stage first won late pics me steer own_sv own2 own2_sv pos px speed crash hurt pval wcentre car_h car_x t_cl t_ch done race_t t_it gate_at hard".split()
 
 
 def race(out, stage, frames, snaps=(), solo=False, slow2=99, lua=ROOT / "tests/two.lua"):
@@ -36,11 +36,13 @@ def main():
     ap.add_argument("--frames", type=int, default=5600)
     ap.add_argument("--snaps", default="")
     ap.add_argument("--solo", action="store_true", help="nobody at the second wheel: the computer drives")
+    ap.add_argument("--hard", action="store_true", help="and on HARD")
     ap.add_argument("--slow2", type=int, default=99, help="player 2 goes no faster than this (48 is the most)")
     ap.add_argument("--slow1", type=int, default=99, help="and player 1")
     ap.add_argument("--out", default=str(ROOT / "build/two"))
     a = ap.parse_args()
     os.environ["BOT_SLOW1"] = str(a.slow1)
+    os.environ["BOT_HARD"] = str(int(a.hard))
     stages = [a.stage - 1] if a.stage else range(6)
     snaps = [int(x) for x in a.snaps.split(",") if x]
     with ThreadPoolExecutor(6) as ex:

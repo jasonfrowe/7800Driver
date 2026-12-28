@@ -54,7 +54,8 @@ assert lua.count(END) == 1
 def run(name, add, frames, **kw):
     d = out / name
     d.mkdir(parents=True, exist_ok=True)
-    (d / "bot.lua").write_text(lua.replace(END, add.replace("\n  if snaps[f] then", "") + END))
+    bot = lua.replace('os.getenv("BOT_HARD") or "0"', f'"{int(kw.pop("hard", 0))}"')
+    (d / "bot.lua").write_text(bot.replace(END, add.replace("\n  if snaps[f] then", "") + END))
     two.race(d, kw.pop("stage", 0), frames, lua=d / "bot.lua", **kw)
     return d
 
@@ -122,12 +123,29 @@ PARK = """if r("done", 1) == 1 and own(1, "speed", 1) == 0 and own(1, "speed") =
   end"""
 
 
-def parked(name):
-    """The computer comes second, and then its car must stand still. (It was drawn to the middle of the road, and the picture trembled)"""
-    d = run(name, MATCH.replace('if r("state") == 3 then gas[0]:set_value(f % 40 < 6 and 1 or 0) end', PARK).replace('A.gate_at, 30', 'A.gate_at, 90'), 1600, solo=True)
+def parked(name, **kw):
+    """The computer comes second, and then its car must stand still. (It was drawn to the middle of the road, and the picture trembled).
+    The gate comes to it late: on HARD it paces itself by where the gate is"""
+    d = run(name, MATCH.replace('if r("state") == 3 then gas[0]:set_value(f % 40 < 6 and 1 or 0) end', PARK).replace('A.gate_at, 30', 'A.gate_at, 90').replace('if r("state") == 2 then', 'if r("state") == 2 and own(1, "pos", 2) > 74 then'), 1600, solo=True, **kw)
     a = (d / "log.txt.at").read_text().split()
     same = max(map(a.count, set(a)))
     return len(a) == 200 and same > 160, f"the computer's car, home second, is in one place in {same} of {len(a)} frames"      # (the rest are crossed)
+
+
+LEVEL = """
+  if not pause then for _, port in pairs(manager:machine():ioport().ports) do for n, field in pairs(port.fields) do if n == "Pause" then pause = field end end end end
+  pause:set_value((f % 200 >= 100 and f % 200 < 106) and 1 or 0)
+  said = said or io.open(os.getenv("BOT_OUT") .. ".level", "w")
+  if f % 200 == 150 then said:write(r("state"), " ", r("hard"), "\\n") said:flush() end"""
+
+
+def level(name):
+    """PAUSE on the title changes the computer's level, and in a race it doesn't. (The bot sets it to 0 at 145, and starts at 160)"""
+    d = run(name, LEVEL, 1000, solo=True)
+    a = [tuple(map(int, x.split())) for x in (d / "log.txt.level").read_text().splitlines()]
+    d = run(name + "2", LEVEL.replace("f % 200", "(f - 53) % 200"), 1000, solo=True)       # pressed at 153
+    b = [tuple(map(int, x.split())) for x in (d / "log.txt.level").read_text().splitlines()]
+    return {x[1] for x in a if x[0] == 2} == {0} and {x[1] for x in b if x[0] == 2} == {1}, f"PAUSE on the title or not, state and level: {b}, {a}"
 
 
 def match(name, **kw):
@@ -141,7 +159,7 @@ def match(name, **kw):
 
 if __name__ == "__main__":
     jobs = [("nobody", straight, {}), ("right", lambda n: one(n, "20, 0"), {}), ("left", lambda n: one(n, "0, -20"), {}), ("both", both, {}), ("back", back, {}),
-            ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {}), ("patience", patience, {}), ("parked", parked, {})]
+            ("computer", lambda n: one(n, "20, 0", solo=True), {}), ("match", match, {}), ("patience", patience, {}), ("parked", parked, {}), ("parked hard", parked, {"hard": 1}), ("level", level, {})]
     with ThreadPoolExecutor(7) as ex:
         res = list(ex.map(lambda j: j[1](j[0], **j[2]), jobs))
     for j, (ok, t) in zip(jobs, res):

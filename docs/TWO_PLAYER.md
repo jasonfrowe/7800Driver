@@ -19,8 +19,14 @@ changes to both: "the black line is better", "the computer is probably fine. It'
 - Into the back of the other car: a bump, as any other, and it gives them a push.
 - **Side by side you shove each other** across the road, each 3 to 10 pixels in the first step and less in each after it: the harder for how far the other's wheel is turned towards you. It costs no speed.
 - A wreck, or a car that's slower than 50 km/h, can be driven through from behind, or nobody could get away from it.
-- **The computer's car** goes by the same rules: it slows down for bends, sees some cars too late and bumps into them, or into you, and can be shoved. It's slower when it's ahead and a little faster when it's behind,
+- **PAUSE** on the title changes the computer's level: NORMAL or HARD.
+- **The computer's car**, on NORMAL, goes by the same rules: it slows down for bends, sees some cars too late and bumps into them, or into you, and can be shoved. It's slower when it's ahead and a little faster when it's behind,
   so that the race is close, but never as fast as you can go (`ai`, and its numbers `AI_`..., in `src/two.asm`).
+- **On HARD** it has a wheel and the gas, and nothing else: `ai` sets `steer` and `joy`, and then `drive` does with them what it does with a player's, tyres, slides, scenery and all. It isn't slowed when it's ahead
+  of you, or helped when it's behind. It lifts off for the sharpest bend within 7 segments (`AI_BEND`), sooner with traffic near, to have some wheel left to dodge with (`AI_CARE`). It takes the lane that's clear
+  the furthest, up to 8 segments, and lifts off when there's none (`AI_LIFT`). Two things a person can't do: it turns the wheel at once, and in the fog it sees cars before you would. Jason takes about 64 s for a race
+  and NORMAL 72 to 74. HARD took 60 to 64 against Jason, too fast, who asked for 66 to 68. A lower top speed changed nothing (it's always in a bend or near traffic), so it has a schedule: the road's length x `race_t` / 2048, and
+  the further ahead of that it is, the slower it goes (`AI_TOP`). It has nothing to do with where the player is. Now it takes 66 to 69 s on every road but Neon City, where it's 71 to 74: that one's bends are the limit.
 - **Times**: the first through the gate wins and rolls to a stop, and the other drives on for a time of their own, for 30 seconds at most (`PATIENCE`). Each one's clock runs in their row of messages
   (`T_CLOCK`) until they're home. A lead of 200 segments ends the race at once, and whoever isn't through the gate has no time. Once somebody's home there are no more bumps or shoves between the two.
 - **The ground's top** is under the mountains, so its colour may change in the middle of a line (`.now` in `n_row`). In the fog there are none, and that flickered, on the console too: there it waits for the line's start.
@@ -55,7 +61,7 @@ half the height are in `src/gen2` (`tools/build.py --two --assets`).
 ## Measured, in the emulator
 
 Two bots, on all six roads (`tests/two.py`): 3.03 to 3.17 frames a picture, **18.9 to 19.8 a second**, and 30 in the fog. Races take 64 to 74 s. No line of the screen takes MARIA too long.
-With `--solo` the computer won 7 of 18 races against bots of three speeds, with as many bumps as they had.
+With `--solo` (and `--hard`) the computer drives. On NORMAL it won 7 of 18 races against bots of three speeds, with as many bumps as they had.
 `tests/two_shove.py`: who shoves whom, a bump from behind, and a match.
 `tests/lost.py --two`: the count of interrupts, made wrong 57 times, comes right, with the paddles, in 8 frames at most.
 
@@ -64,4 +70,4 @@ With `--solo` the computer won 7 of 18 races against bots of three speeds, with 
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 345 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 31 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.

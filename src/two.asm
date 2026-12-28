@@ -11,7 +11,7 @@ ROW_LOSE = 5
 ROW_JOIN = 6
 ROW_MWIN = 7
 ROW_MLOSE = 9
-ROW_SEL  = 8
+ROW_SEL  = 8                ; the computer's level: NORMAL, and 10 is HARD
 T_HUD    = 0                ; the rows of text: the top player's two, and the bottom one's
 T_MSG    = 40
 T_HUD2   = 80
@@ -345,7 +345,7 @@ game_step
 .t
     lda SWCHB
     eor #$FF
-    and #$03                ; reset, select
+    and #$0B                ; reset, select, pause
     tax
     eor joyold
     stx joyold
@@ -369,6 +369,15 @@ next_road
     stx stage
     jmp wait_stage
 .nosel
+    tax                     ; (pause, or the state)
+    beq .nolev
+    lda state
+    bne .nolev
+    lda hard                ; the computer's level
+    eor #1
+    sta hard
+    jsr say_level
+.nolev
     lda SWCHA               ; the paddles' buttons: a joystick's right is INPT0's, left INPT1's. 0 is down
     ldx #0
     asl
@@ -407,8 +416,7 @@ both
     lda state
     cmp #ST_COUNT
     beq .still
-    jsr ai
-    jsr drive
+    jsr ai                  ; (and drive)
     jsr traffic
     jsr meet
     jsr home
@@ -417,6 +425,8 @@ both
     lda #0
     ldy state
     beq .q
+    ldy autop               ; (the computer's is silent)
+    bne .q
     lda eng_v
 .q
     sta eng2_v,x
@@ -448,8 +458,60 @@ ai
     sta steer
     sta skid
 .r
-    rts
+    jmp drive
 .go
+    lda hard
+    beq .easy
+    ldx #AI_AHEAD           ; HARD: only the bends slow it, and it lifts off for the sharpest one near
+    ldy lastseg
+    lda #0
+    sta t0
+.m
+    iny
+    lda t_ch,y
+    bpl .m1
+    jsr neg
+.m1
+    cmp t0
+    bcc .m2
+    sta t0
+.m2
+    dex
+    bne .m
+    lda #AI_BEND
+    sec
+    sbc t0
+    sta ai_cap
+    lda race_t              ; and it isn't in a hurry: the road's length x race_t / 2048 is where it means to be, for a race of 68 s
+    sta M_A
+    lda race_t+1
+    sta M_A+1
+    lda gate_at
+    sta M_B
+    lda gate_at+1
+    sta M_B+1
+    lda M_P+2
+    sta t1
+    lda M_P+1
+    lsr t1
+    ror
+    lsr t1
+    ror
+    lsr t1
+    ror
+    sta t1
+    lda pos+2
+    sec
+    sbc t1
+    bmi .look
+    sta t1                  ; ahead of that: the further, the slower
+    lda #AI_TOP
+    sbc t1                  ; (carry's set)
+    cmp ai_cap
+    bcs .look
+    sta ai_cap
+    bcc .look               ; (always)
+.easy
     sec
     lda pos+2
     sbc own_sv+POS+2
@@ -505,6 +567,54 @@ ai
     bcs .look
     sta ai_cap
 .look
+    ldx hard
+    lda ai_sees,x
+    sta t1
+    dex
+    bne .now
+    ldy #2                  ; HARD: how far is each lane clear?
+.h
+    jsr .clear
+    sta t3,y
+    dey
+    bpl .h
+    ldy ai_lane
+    lda t3,y
+    sta t6                  ; the best so far
+    cmp #AI_FAR
+    bcs .open               ; traffic: it goes into a bend slower, to have some wheel left to dodge with
+    lda ai_cap
+    sbc #AI_CARE-1          ; (carry clear)
+    sta ai_cap
+.open
+    ldx #2
+.h1
+    lda t6
+    cmp t3,x
+    bcs .h3
+    cpx #1
+    beq .h2
+    cpy #1
+    beq .h2
+    lda t4                  ; to the other side it's through the middle
+    cmp #AI_CROSS
+    bcc .h3
+.h2
+    lda t3,x
+    sta t6
+    stx ai_lane
+.h3
+    dex
+    bpl .h1
+    lda t6
+    cmp #AI_LIFT            ; nowhere to go: it lifts off
+    bcs .on
+    lda #AI_STUCK
+    cmp ai_cap
+    bcs .on
+    sta ai_cap
+    bcc .on                 ; (always)
+.now
     dec ai_t                ; something in the way? It looks now and then only
     bne .on
     lda M_RND
@@ -533,7 +643,12 @@ ai
 .to
     sty ai_lane
 .on
-    ldy ai_lane             ; that way, 2 pixels a step at most
+    ldx hard                ; that way, 2 pixels a step at most. Or on HARD by its wheel, which is turned by 4 for each it's off, to 40
+    lda ai_most,x
+    sta t1
+    jsr neg
+    sta t2
+    ldy ai_lane
     ldx #0
     lda lanes,y
     bpl .l
@@ -546,20 +661,21 @@ ai
     sbc px+2
     bmi .left
     bne .r2
-    cpy #3
+    cpy t1
     bcc .by
 .r2
-    ldy #2
+    ldy t1
     bne .by
 .left
     cmp #$FF
     bne .l2
-    cpy #$FE
+    cpy t2
     bcs .by
 .l2
-    ldy #$FE
+    ldy t2
 .by
-    ldx #0
+    ldx hard
+    bne .wheel
     tya
     bpl .p
     dex
@@ -582,14 +698,46 @@ ai
     sta steer
     lda #0
     sta skid
+    jmp drive
+.wheel
+    tya
+    asl
+    asl
+    ldy lastseg             ; and as much as the bend needs
+    iny
+    clc
+    adc t_ch,y
+    bmi .neg                ; no further than full lock
+    cmp #64
+    bcc .low
+    lda #64
+    bne .low
+.neg
+    cmp #256-64
+    bcs .low
+    lda #256-64
+.low
+    sta steer
+    ldx #0                  ; the gas
+    lda speed+1
+    cmp ai_cap
+    bcs .lift
+    ldx #$10
+.lift
+    stx joy
+    dec autop               ; and then it's driven as anybody's
+    jsr drive
+    inc autop
     rts
-.clear                      ; carry: there's no car near in lane Y
+.clear                      ; A: how far lane Y is clear, up to t1, and then there's carry
     lda lanes,y
     sta t2
+    lda t1
+    sta t7
     ldx carhi
 .o
     lda car_h,x
-    cmp #AI_SEES
+    cmp t7
     bcs .n
     lda car_x,x
     sec
@@ -599,21 +747,33 @@ ai
     jsr neg
 .d
     cmp #40
-    bcc .no                 ; (carry clear)
+    bcs .n
+    lda car_h,x
+    sta t7
 .n
     cpx carlo
     beq .yes
     dex
     bpl .o
 .yes
-    sec
-.no
+    lda t7
+    cmp t1
     rts
 AI_PACE = 41                ; level with the other
 AI_EASE = 9                 ; how much slower at most, when it's ahead: by 1 for 2 segments
 AI_PUSH = 5                 ; and faster, behind: by 1 for 4
-AI_LOOK = 14                ; steps between looks, and up to 16 more
-AI_SEES = 3                 ; segments
+AI_LOOK = 14                ; NORMAL: steps between looks at the traffic, and up to 16 more
+AI_BEND = 60                ; HARD: how fast into a bend, less how sharp it is. Up to 48 less 5/8 there's hardly a slide
+AI_CARE = 7                 ; and so much slower with traffic nearer than AI_FAR
+AI_FAR = 8
+AI_CROSS = 3                ; segments clear in the middle, to cross it
+AI_LIFT = 2                 ; and fewer than this in the best lane: it lifts off
+AI_STUCK = 24               ; as fast as the traffic
+AI_TOP  = 48                ; its speed when it's just where it means to be, and 1 less for each segment ahead of that. The average's 34
+AI_AHEAD = 7                ; segments it looks ahead for bends
+                            ; NORMAL and HARD:
+ai_sees .byte 3,8           ; segments of traffic
+ai_most .byte 2,16          ; pixels to the side
 
 ; meet: the other player's car. From behind it's a bump, as touch. Side by side they shove each other across the road, and who's steering
 ; into the other shoves harder. What tells them apart is whether we were beside it already when we touched
@@ -825,9 +985,7 @@ wait_stage
     lda #T_MSG
     ldx #ROW_JOIN
     jsr msg
-    lda #T_MSG2
-    ldx #ROW_SEL
-    jsr msg
+    jsr say_level
     lda i_song              ; and the road's tune
     jsr mus_play
     jmp light
@@ -1197,6 +1355,14 @@ next_race
 ; ---------------------------------------------------------------------------
 ; The text
     SUBROUTINE
+say_level
+    ldx #ROW_SEL
+    lda hard
+    beq .lv
+    ldx #ROW_SEL+2
+.lv
+    lda #T_MSG2
+    bne msg
 say2                        ; message X to both
     txa
     pha
@@ -1248,8 +1414,8 @@ msg                         ; message X in the middle of the row at txt + A
     lda sp
     ldy sp+1
     jmp print
-msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9
-msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9
+msg_lo .byte <m0,<m1,<m2,<m3,<m4,<m5,<m6,<m7,<m8,<m9,<m10
+msg_hi .byte >m0,>m1,>m2,>m3,>m4,>m5,>m6,>m7,>m8,>m9,>m10
 
 huds                        ; what stays in the two rows
     ldx #0

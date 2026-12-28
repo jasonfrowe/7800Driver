@@ -489,10 +489,11 @@ if TWO:
     TEXT = {'m0': '3', 'm1': '2', 'm2': '1', 'm3': 'GO!',
             'm4': 'YOU WIN!  RACES 0-0',             # (two.asm puts the numbers in)
             'm5': 'YOU LOSE  RACES 0-0',
-            'm6': 'PRESS YOUR BUTTON TO RACE',
+            'm6': 'PRESS TO RACE   SELECT: ANOTHER ROAD',
             'm7': 'YOU WIN THE MATCH!  0-0',
             'm9': 'YOU LOSE THE MATCH  0-0',
-            'm8': 'SELECT: ANOTHER ROAD',
+            'm8': 'COMPUTER: NORMAL   PAUSE TO CHANGE',
+            'm10': 'COMPUTER: HARD     PAUSE TO CHANGE',        # (as long as the other, which it's written over)
             's_first': '1ST', 's_second': '2ND',
             's_p': 'PLAYER', 's_cpu': 'COMPUTER',
             's_kmh': 'KM/H'}

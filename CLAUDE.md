@@ -24,7 +24,7 @@ python3 tests/paddles.py OUT                    either wheel with either button 
 .venv/bin/python tests/fog.py OUT                the ground's top line is steady in the fog (15 s)
 python3 tests/flow.py OUT                       every screen, paddle and joystick, SaveKey, with pictures in OUT (30 s)
                                                 The two-player cart (docs/TWO_PLAYER.md) is from the same source: after a change to src/, test both
-python3 tests/two.py                            two bots race on all six roads (1 minute). --solo, --slow2 20
+python3 tests/two.py                            two bots race on all six roads (1 minute). --solo (the computer; and --hard), --slow2 20
 .venv/bin/python tests/two_sky.py OUT           its skies' colours change at the same lines in every frame (20 s)
 python3 tests/two_shove.py OUT                  the two cars side by side, one into the other's back, a match, and after the first is home (1 minute)
 python3 tests/two_paddles.py OUT                each paddle from end to end, through the middle of the screen (10 s).  And lost.py OUT --two
