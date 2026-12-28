@@ -8,7 +8,7 @@
 |---|---|
 | 0 | the road's pictures; mapped at `$8000` whenever a picture is showing |
 | 1-6 | a stage each: scenery, cars, mountains, palettes, the road. Copied to RAM on a black screen when a game starts, then while we drive |
-| 6 | (after the sixth stage, from `$A200`) the font, the clock's big numbers and the title's letters |
+| 6 | (after the sixth stage, from `$A200`) the font, the clock's big numbers and the title's letters. Then, from `$AC00`, what runs once when the power comes on (`src/boot.asm`), with the display off |
 | 7 | fixed at `$C000`: all the code, the music, the tables |
 
 Cart RAM: two sets of the rows' display lists (`$4000`, `$4B00`), the font (`$5600`), the stage's pictures (`$5E00-$7FFF`). `src/ram.asm` has
@@ -76,7 +76,7 @@ The strings the program shows are in bank 0, beside the pictures of the road (`T
 
 Not like the emulator's. The cart copies the new bank into fast memory, which takes 243 us, four lines and a bit. MARIA can't read the bank until that's
 done, and if the cart was loaded over USB the 6502 is stopped meanwhile: a display list interrupt that comes then is lost. So the only place for a switch while
-there's a picture is `n_end`, which has no other interrupt for 58 lines.
+there's a picture is `n_end`, which has no other interrupt for 58 lines. `START` waits 700 us after its switch to bank 6, as it runs code from there.
 
 The interrupts are told apart by counting, and one lost used to leave the sky's colours and the paddle wrong for good. Now `n_end` starts a timer of 43 lines, which must have
 run out by the next interrupt. If not, `n_sync` looks for the one that does come after such a gap: it's the first of a frame. `tests/lost.py` upsets the count and

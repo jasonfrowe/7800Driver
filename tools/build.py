@@ -6,7 +6,7 @@
     python3 tools/build.py --two      only the two-player cart: build/7800_Driver_2P.a78
     python3 tools/build.py --assets   first make src/gen and src/gen2 again (the pictures need numpy and Pillow). With --one or --two, just that one's
 
-Each is 128K: seven 16K banks at $8000 (the road, six stages, the font after the last), and 16K fixed at $C000.
+Each is 128K: seven 16K banks at $8000 (the road, six stages, the font and what START runs, src/boot.asm, after the last), and 16K fixed at $C000.
 """
 import re
 import subprocess
@@ -19,6 +19,7 @@ GEN = ROOT / "src/gen"
 TWO = "--two" in sys.argv
 PICS = ROOT / "src/gen2" if TWO else GEN      # the two-player cart's pictures are half as high
 NAME = "7800_Driver_2P" if TWO else "7800_Driver"
+BOOT = 0xAC00                                 # in bank 6, as in src/main.asm
 WORK = "two" if TWO else "driver"
 TITLE = "7800 Driver"
 
@@ -60,11 +61,15 @@ def main():
     (B / f"{WORK}.log").write_text(log)
     if not out.exists() or re.search(r"error|unresolved|not found|overflow", log, re.I):
         sys.exit("\n".join([x for x in log.splitlines() if x.strip()][-40:]) + "\nASSEMBLY FAILED")
-    main16 = out.read_bytes()
-    if len(main16) != 0x4000:
-        sys.exit(f"the main part is {len(main16)} bytes, not 16K")
+    code = out.read_bytes()                     # from BOOT to the end
+    if len(code) != 0x10000 - BOOT:
+        sys.exit(f"the program is {len(code)} bytes, not {0x10000 - BOOT}")
+    boot, main16 = code[:-0x4000], code[-0x4000:]
     banks = [(PICS / "road.bin").read_bytes()] + [(PICS / f"stage{n}.bin").read_bytes() for n in range(1, 7)]
     banks[6] += ((PICS / "font.bin").read_bytes() + (PICS / "logo.bin").read_bytes())
+    if len(banks[6]) != BOOT - 0x8000:
+        sys.exit(f"bank 6 has {len(banks[6])} bytes before BOOT, not {BOOT - 0x8000}")
+    banks[6] += boot
     out.write_bytes(b"".join(b.ljust(0x4000, b"\0") for b in banks) + main16)
     r = wasm(B, str(ROOT / "tools/dasm/7800sign.wasm"), "-w", f"{WORK}.bin")
     if r.returncode:
@@ -72,7 +77,7 @@ def main():
     rom = out.read_bytes()
     (B / f"{NAME}.a78").write_bytes(header(len(rom)) + rom)
     s = symbols()
-    ends = [("code", "END_C000", 0xFF7A), ("zero page", "ZP_END", 0xB0), ("and", "ZP2_END", 0xF8), ("vars2", "VARS2_END", 0x2040),
+    ends = [("code", "END_C000", 0xFF7A), ("bank 6", "BOOT_END", 0xC000), ("zero page", "ZP_END", 0xB0), ("and", "ZP2_END", 0xF8), ("vars2", "VARS2_END", 0x2040),
             ("vars3", "VARS3_END", 0x2140), ("vars4", "VARS4_END", 0x2800)]
     print("free: " + ", ".join(f"{n} {top - s[e]}" for n, e, top in ends))
     print(f"built build/{NAME}.a78")

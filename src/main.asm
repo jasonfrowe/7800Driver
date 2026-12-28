@@ -10,6 +10,7 @@
 ;   $4000-$7FFF  the cartridge's RAM: the rows' display lists, font, pictures (ram.asm)
 ;   $8000-$BFFF  the road's pictures, whenever there's a picture
 ;   $C000-$FFFF  this
+; What's only needed when the power comes on is in bank 6, after the font (boot.asm)
 ; ===========================================================================
 
     processor 6502
@@ -17,7 +18,9 @@
     include "ram.asm"
 
     SEG ROM
-    ORG $C000
+    ORG BOOT
+    include "boot.asm"
+    ORG $C000,0
     include "road.asm"
     include "sprite.asm"
     include "track.asm"
@@ -81,12 +84,19 @@ START
     lda #1                  ; math unit: signed
     sta M_CTRL
     jsr snd_init
-    if TWO
+    if TWO == 0
+    jsr save_init
+    endif
+    lda #6                  ; display_init is in there (boot.asm)
+    sta BANKSW
+    ldx #0                  ; the AstroCart takes 243 us to bring a bank in: this is 700, before anything runs from it
+.bank
+    dex
+    bne .bank
     jsr display_init
+    if TWO
     jsr wait_enter
     else
-    jsr save_init
-    jsr display_init
     jsr title_enter
     endif
 
@@ -575,98 +585,6 @@ S_ROWS = 5
 S_FREE = 4                  ; the sky's colour changes: this one's 28 lines before the rows
 S_ROWS = 6
     endif
-    SUBROUTINE
-display_init
-    ; the font, and the title
-    lda #<font_rom
-    sta tp
-    lda #>font_rom
-    sta tp+1
-    lda #>FONTRAM
-    sta sp+1
-    sta CHARBASE
-    lda #0
-    lda #6
-    sta BANKSW
-    lda #0
-    sta sp
-    ldx #8
-    jsr copy_pages
-    ; the lists of lists
-    if TWO == 0
-    ldx #DLLROWS-1
-.t
-    lda dll_top,x
-    sta dll0,x
-    sta dll1,x
-    dex
-    bpl .t
-    ldx #0
-    ldy #63
-.rows
-    lda #$01                ; two lines
-    pha
-    tya
-    lsr
-    pla
-    bcc .even
-    ora #$80
-.even
-    sta dll0+DLLROWS,x
-    eor #$80
-    sta dll1+DLLROWS,x
-    lda row_hi,y
-    sta dll0+DLLROWS+1,x
-    lda row_hi+64,y
-    sta dll1+DLLROWS+1,x
-    lda row_full,y
-    sec
-    sbc #28
-    sta dll0+DLLROWS+2,x
-    sta dll1+DLLROWS+2,x
-    inx
-    inx
-    inx
-    dey
-    bpl .rows
-    lda #$81                ; both have one on the top row, for the last of the sky
-    sta dll1+DLLROWS
-    ldx #5
-.b
-    lda dll_bottom,x
-    sta dll0+DLLROWS+192,x
-    sta dll1+DLLROWS+192,x
-    dex
-    bpl .b
-    else
-    jsr dll_two
-    endif
-    ldx #ROWLOOP_LEN-1
-.rl
-    lda rowloop_rom,x
-    sta rowloop,x
-    dex
-    cpx #$FF
-    bne .rl
-    lda #$FF
-    sta rowdli
-    sta rowdli+1
-    ; the text's
-    ldx #71
-.d
-    lda text_dl,x
-    sta textdl,x
-    dex
-    bpl .d
-    if TWO == 0
-    ldx #23
-.h
-    lda hud_dl,x
-    sta huddl,x
-    dex
-    bpl .h
-    endif
-    rts
 
 ; copy_pages: X pages from (tp) to (sp)
     SUBROUTINE
@@ -682,50 +600,6 @@ copy_pages
     dex
     bne .c
     rts
-
-    if TWO == 0
-dll_top
-    .byte $09,>emptydl,<emptydl
-    .byte $07,>huddl,<huddl
-    .byte $07,>[huddl+12],<[huddl+12]
-    .byte $01,>emptydl,<emptydl
-    .byte $87,>textdl,<textdl
-    .byte $07,>[textdl+12],<[textdl+12]
-    .byte $87,>[textdl+24],<[textdl+24]
-    .byte $07,>[textdl+36],<[textdl+36]
-    .byte $87,>[textdl+48],<[textdl+48]
-    .byte $07,>[textdl+60],<[textdl+60]
-    .byte $8F,>emptydl,<emptydl
-    .byte $8B,>emptydl,<emptydl
-dll_bottom
-    .byte $8A,>emptydl,<emptydl
-    .byte $0F,>emptydl,<emptydl
-    endif
-
-    MAC TEXTROW             ; 40 characters, palette 7. {2}: $60, or 0 for none
-    .byte <[{1}],{2},>[{1}],$E0|12,0
-    .byte <[{1}+20],$60,>[{1}+20],$E0|12,80
-    .byte 0,0
-    ENDM
-text_dl
-    if TWO
-    TEXTROW txt,$60
-    TEXTROW txt+40,$60
-    TEXTROW txt+80,$60
-    TEXTROW txt+120,$60
-    TEXTROW txt+160,$60
-    TEXTROW txt+200,0
-    else
-    TEXTROW txt,0
-    TEXTROW txt+40,0
-    TEXTROW txt+80,0
-    TEXTROW txt+120,0
-    TEXTROW txt+160,0
-    TEXTROW txt+200,0
-hud_dl
-    TEXTROW hudtext,$60
-    TEXTROW hudtext+40,$60
-    endif
 
 ; black: the display off, for loading. light: on again, in vblank
     SUBROUTINE
@@ -776,6 +650,7 @@ light
 
 font_rom = $A200           ; (after the sixth stage)
 logo_rom = $AA00
+BOOT     = $AC00           ; (tools/build.py has this too)
 
 END_C000 = .
     if . > $FF7A

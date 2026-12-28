@@ -19,7 +19,7 @@ playing it:
 7. On the real console with the AstroCart, the sky went black or grey at a gate and the car stuck, though the game went on. What fits: bank switches in the middle of the picture cost
    display list interrupts, and nothing put the count of them right. One dropped on purpose in the emulator did much the same. Now switches are in `n_end` only, and the count mends itself
    (docs/ENGINE.md, "Bank switches on the AstroCart"). Jason, on the console, loaded over USB: "It's working
-   well now". The SD card hasn't been tried.
+   well now". The SD card works too (2026-12-27).
 8. Jason finished all five stages at the first try, with 120620: the bends didn't look hard, crashes were rare, and it hardly got harder. Now bends look twice as sharp and the hard ones
    tighten, up to 127; sliding points the nose into the bend and goes on into the signs; lifting off slows it twice as fast; and cars change lanes from 2 (stage 1) to 14 (stage 5)
    times in 256 steps, where it was 2 to 6. Then: "skidding and corners are a bit better now", but still beaten at the first try.
@@ -78,4 +78,5 @@ emulator, and the computer's car was unfair; both are better, and the computer i
 
 - Palm Coast's late pictures: profile it (`A7800_PROFILE`). `road` itself is the biggest part, then `sprite`.
 - A browser version, like Mega Racer 7800's. js7800 has no paddle as far as this was looked into, so it would be the joystick's.
-- 2 bytes are left in the fixed bank: make room before adding anything. The songs and their tables are the biggest thing in it, nearly 5K.
+- 432 bytes are left in the fixed bank, and 590 in the two-player cartridge's (it was 2 and 58): what runs once, when the power comes on, is in bank 6 now (`src/boot.asm`), where 4.5K more is free for such things.
+  Jason has tried both cartridges on the console, loaded over USB and from the SD card: no issues. The songs and their tables are the biggest thing in the fixed bank, nearly 5K.

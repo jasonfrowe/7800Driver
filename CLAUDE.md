@@ -39,6 +39,7 @@ a7800 fork in `~/Software/a7800` (`EMU` to change that). Give the emulator `< /d
 | | |
 |---|---|
 | `src/main.asm` | start, main loop, NMI (palettes, the paddle), display lists of lists |
+| `src/boot.asm` | what runs once, when the power comes on, from bank 6: the lists of lists, and the row loop on its way to RAM |
 | `src/road.asm` | the road and the mountains |
 | `src/sprite.asm` | scenery, cars, our car |
 | `src/track.asm` | loading a stage, on a black screen or on the move; the gates; making its segments |

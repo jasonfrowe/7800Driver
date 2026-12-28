@@ -57,4 +57,4 @@ With `--solo` the computer won 7 of 18 races against bots of three speeds, with 
 ## Not done
 
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 58 bytes left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 590 bytes left in this one, without the clock, scores, names, SaveKey and gates. The songs would have to leave the fixed bank.
