@@ -250,7 +250,7 @@ n_row
     sta ev_cnt
     inc ev_p
     pla
-    beq .now                ; the ground's top: under the mountains, it needn't be exact
+    beq .now                ; the ground's top
     cmp #DIVIDER
     beq .divide
     ; Between rows with nothing in them the interrupt comes early in the line, and by here that's nearly over: sometimes just, and sometimes
@@ -275,8 +275,13 @@ n_row
     sta WSYNC
     sta BACKGRND
     jmp .out
-.now
-    lda ev_col,x
+.now                        ; under the mountains, it needn't be exact. In fog there are none, and it has to be a line's start. We're in the middle of
+    lda ev_col,x            ; the line before, 45 to 60 cycles of its 113 (measured), so there's room for the console to differ
+    ldx i_far
+    cpx #CLEAR
+    bcs .hidden
+    sta WSYNC
+.hidden
     sta BACKGRND
 .out
     pla

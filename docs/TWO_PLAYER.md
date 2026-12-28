@@ -23,6 +23,7 @@ changes to both: "the black line is better", "the computer is probably fine. It'
   so that the race is close, but never as fast as you can go (`ai`, and its numbers `AI_`..., in `src/two.asm`).
 - **Times**: the first through the gate wins and rolls to a stop, and the other drives on for a time of their own, for 30 seconds at most (`PATIENCE`). Each one's clock runs in their row of messages
   (`T_CLOCK`) until they're home. A lead of 200 segments ends the race at once, and whoever isn't through the gate has no time. Once somebody's home there are no more bumps or shoves between the two.
+- **The ground's top** is under the mountains, so its colour may change in the middle of a line (`.now` in `n_row`). In the fog there are none, and that flickered, on the console too: there it waits for the line's start.
 - **The gate** stands where the race ends: when a stage's list runs out it's read again from its start, which is the gate, so there's a road with scenery behind it too (`seg_make`).
 - A computer's car that's home keeps its line. Drawn to the middle of the road at a standstill, near rows and far ones moved at different times, and its picture trembled.
 - **The best of three**: a star for each race won. After the finish a button goes on to the next road. RESET starts a new match.
@@ -62,6 +63,5 @@ With `--solo` the computer won 7 of 18 races against bots of three speeds, with 
 
 ## Not done
 
-- In the fog, the left quarter of the ground's top line flickers in the emulator: the colour is changed in the middle of the line in one of the two buffers (`.now` in `n_row`). Mountains hide it elsewhere.
 - The effects share the TIA's two channels, one for each player, with that one's engine.
-- One cartridge for both. There are 354 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.
+- One cartridge for both. There are 345 bytes left in this one, without the time limit, scores, names, SaveKey and what comes after a gate. The songs would have to leave the fixed bank.

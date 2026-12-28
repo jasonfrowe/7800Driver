@@ -31,6 +31,15 @@ def run(out, n):
                 seen.add(tuple(a + i for i in range(1, len(c)) if c[i] != c[i - 1]))
         ok &= len(seen) == 1
         said.append(f"{name} {' or '.join(str(list(s)) for s in sorted(seen))}")
+    if n == 3:                                          # the fog has no mountains to hide the ground's top: none of its colour in the line above, and no sky in its own
+        im = ims[0]
+        fog = im.getpixel((3, int((SKIES["bottom"][1] + 10.5) * k)))
+        for y in (84, 180):
+            line = lambda im, y: [im.getpixel((x, int((y + .5) * k))) for x in range(im.width)]
+            road = max(set(line(im, y)) - {fog}, key=lambda c: (c[0] == c[1] == c[2] and c < fog, line(im, y).count(c)))
+            early, late = sum(road in line(im, y - 1) for im in ims), sum(line(im, y).count(fog) > im.width // 8 for im in ims)
+            ok = ok and not early and not late
+            said.append(f"the ground's top is early in {early} and late in {late} of {len(ims)}")
     return ok, f"stage {n + 1}: colours change at lines: " + "; ".join(said)
 
 
