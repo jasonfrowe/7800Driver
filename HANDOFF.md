@@ -48,6 +48,9 @@ playing it:
    smooth enough. The title's words are plainer since: LEVEL: HARD, SELECT TO CHANGE.
 16. In the fog the ground's top line flickered, as Jason had seen on the console: its colour was changed in the middle of the line. Now it waits for the next one's start (`n_row` in `src/main.asm`), with 32 cycles to spare
    on one side and 60 on the other. Jason: "the flicker is gone".
+17. Jason: the effects are hard to hear over the music. Measured from the emulator (A-weighted), they were 4 to 8 dB under it. The music, drums and all, is 2.4 dB down and the effects are back at full
+   level: passing cars and the tyres 2 to 3 dB under it, the crash level with it, the start and the gate over it. The engine's own level is as it was. `MUSIC_VOL`, `DRUM_VOL` and `SFX_VOL` in `tools/music.py` set
+   the balance. Jason, on the console: "much better".
 
 **So the one-player game's tuning is done for now.** The manual is `docs/MANUAL.md`: change it with the rules, the clock or the stages. Then came a two-player mode, a second
 cartridge from the same source: see `docs/TWO_PLAYER.md`. `tools/build.py` makes both. Jason: head to head, traffic for each, a cartridge of its own. It can be

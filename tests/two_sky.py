@@ -36,8 +36,9 @@ def run(out, n):
         fog = im.getpixel((3, int((SKIES["bottom"][1] + 10.5) * k)))
         for y in (84, 180):
             line = lambda im, y: [im.getpixel((x, int((y + .5) * k))) for x in range(im.width)]
-            road = max(set(line(im, y)) - {fog}, key=lambda c: (c[0] == c[1] == c[2] and c < fog, line(im, y).count(c)))
-            early, late = sum(road in line(im, y - 1) for im in ims), sum(line(im, y).count(fog) > im.width // 8 for im in ims)
+            # the tarmac's colour, which is the background's. (Not the verge's: far cars have that grey too)
+            early = sum(line(im, y - 1).count((0x33, 0x33, 0x33)) > im.width // 16 for im in ims)
+            late = sum(line(im, y).count(fog) > im.width // 8 for im in ims)
             ok = ok and not early and not late
             said.append(f"the ground's top is early in {early} and late in {late} of {len(ims)}")
     return ok, f"stage {n + 1}: colours change at lines: " + "; ".join(said)

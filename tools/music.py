@@ -18,7 +18,8 @@ QUALITIES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 
 BASE = 24                                     # note 0 is C1
 
 # name: wave (square, or the 4-bit polynomial's rasp), vibrato, volumes a frame (the last is held), and semitones a frame at the start
-MUSIC_VOL = 1.12
+MUSIC_VOL = .85                               # the guitars and the bass
+DRUM_VOL = .76                                # as much quieter as they are
 INSTR = {
     "lead": ("square", 1, [12, 12, 11, 11, 10, 10, 10, 9], [-2, -1]),      # a bend up into the note
     "synth": ("square", 1, [8, 10, 12, 12, 11, 11, 10, 10, 9, 9, 8], [12]),
@@ -187,13 +188,13 @@ def tune(c, fs, each, v):
     return [(c, f, v) for f in fs for _ in range(each)]
 
 
-SFX_VOL = .6                                  # under the music
+SFX_VOL = 1                                   # to be heard over the music
 SFX = [
-    ("BUMP", 1, 5, [(12, 20, 13), (8, 12, 12), (8, 16, 9), (8, 20, 6), (8, 24, 3)]),
+    ("BUMP", 1, 5, [(12, 20, 15), (8, 12, 15), (8, 16, 13), (8, 20, 9), (8, 24, 5)]),
     ("PASS", 1, 3, sweep(8, 2, 9, 9, 1, 14)),
     ("CLOSE", 1, 4, sweep(8, 2, 9, 11, 3, 8) + tune(4, [11, 7], 4, 11)),
-    ("BEEP", 1, 6, [(4, 15, 10)] * 6),
-    ("GO", 1, 7, [(4, 7, 13)] * 24),
+    ("BEEP", 1, 6, [(4, 15, 8)] * 6),
+    ("GO", 1, 7, [(4, 7, 9)] * 24),
     ("GOAL", 1, 8, tune(4, [14, 11, 9, 7, 9, 7], 6, 12)),
     ("CRASH", 0, 9, sweep(8, 4, 31, 15, 1, 50)),
 ]
@@ -235,7 +236,7 @@ def main():
         table(f"ins_{t}_hi", [f">ins_{t}_{i}" for i in n])
     table("ins_flag", [str((128 if w == "rasp" else 0) + (64 if x else 0)) for w, x, _, _ in INSTR.values()])
     for i, (_, mac) in enumerate(DRUMS):
-        table(f"drum_{i}", [f"${c:02X},{f}" for c, f in mac] + ["0"])
+        table(f"drum_{i}", [f"${c:02X},{f}" for c, f in ((c & 0xF0 | max(1, round((c & 15) * DRUM_VOL)), f) for c, f in mac)] + ["0"])
     table("drum_lo", [f"<drum_{i}" for i in range(len(DRUMS))])
     table("drum_hi", [f">drum_{i}" for i in range(len(DRUMS))])
     for nm, fr in (("f16", [f16(k) for k in range(80)]), ("f15", [f15(k) for k in range(48)])):

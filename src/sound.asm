@@ -530,7 +530,7 @@ sfx_tick
     and #3
     adc #6
     sta AUDF0,x
-    lda #3
+    lda #4
     bne .v
 .engine
     lda #3
@@ -549,7 +549,7 @@ sfx_tick
     and #3
     adc #6
     sta AUDF1
-    lda #3
+    lda #4
 .quiet
     cpx #0                  ; channel 0 has the engine, when there's nothing louder
     bne .v
